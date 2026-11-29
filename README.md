@@ -98,13 +98,24 @@ The 3D model fills the screen, and the controls float on top of it so they don't
 - **Measure tool** on the plan.
 - **Layouts.** Undo and redo, autosave, named layouts, and a layout code for sharing.
 
+## Rendering
+
+The 3D view borrows techniques from architectural and product visualisation tools (Enscape, Twinmotion, KeyShot):
+
+- **Contact shadows.** Soft shadows where walls meet the floor and under furniture make the model read as solid. They're calculated once and only re-calculated when walls or furniture change, so they cost nothing per frame.
+- **Progressive refinement.** While the camera moves, resolution adapts to keep motion smooth. When it stops, one sharper frame is drawn at full screen resolution.
+- **Two-point perspective.** In first person, walls stay vertical when you look up or down, as in architectural photography.
+- **Natural lens.** First person uses about a 24 mm lens (about 75° across the screen), not an ultra-wide view that distorts rooms.
+- **Interior-photo viewpoints.** Going to a room in first person puts you in a corner or doorway, looking across the room.
+- **Hacking layer.** Removable partitions are green and wet-area walls are amber, each tagged with its length on the plan. Structural walls stay black.
+
 ## Performance
 
 - The 3D scene is built once and then updated incrementally. Only the furniture that changed is rebuilt.
 - Shared geometry keeps memory low.
 - Shadows recalculate only when the scene changes. There are no per-lamp point lights.
 - Resolution adjusts itself to keep motion smooth on slower devices.
-- Frames are drawn only while something is moving, so the page does no work while idle.
+- Frames are drawn only while something is moving, plus one sharper frame when it stops, so the page does no work while idle.
 - The 3D engine (three.js r128) loads from a CDN. If it can't load, the app falls back to the plan view.
 
 ## Keyboard shortcuts

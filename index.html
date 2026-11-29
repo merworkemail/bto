@@ -351,10 +351,11 @@ textarea { width: 100%; min-height: 72px; border: 1px solid var(--line-strong); 
 .win-line { stroke: var(--ink); stroke-width: .7px; vector-effect: non-scaling-stroke; }
 .door-leaf { stroke: var(--ink); stroke-width: 1.4px; fill: none; vector-effect: non-scaling-stroke; }
 .door-arc { stroke: var(--muted); stroke-width: .9px; stroke-dasharray: 4 3; fill: none; vector-effect: non-scaling-stroke; }
-.room-label { font: 600 220px var(--font); fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--paper); stroke-width: 50px; stroke-linejoin: round; pointer-events: none; letter-spacing: 6px; }
-.room-sub { font: 400 150px var(--mono); fill: var(--muted); text-anchor: middle; paint-order: stroke; stroke: var(--paper); stroke-width: 40px; pointer-events: none; }
+.room-label { font: 600 220px var(--font); font-size: calc(var(--fz, 220) * 1px); fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--paper); stroke-width: calc(var(--fz, 220) * .23px); stroke-linejoin: round; pointer-events: none; letter-spacing: 6px; }
+.room-label .room-sub-t { font-family: var(--mono); font-weight: 400; font-size: .68em; fill: var(--muted); letter-spacing: 0; }
+.room-sub { font: 400 150px var(--mono); font-size: calc(var(--fs, 150) * 1px); fill: var(--muted); text-anchor: middle; paint-order: stroke; stroke: var(--paper); stroke-width: 40px; pointer-events: none; }
 .dim { stroke: var(--muted); stroke-width: .8px; vector-effect: non-scaling-stroke; fill: none; }
-.dim-t { font: 400 170px var(--mono); fill: var(--muted); text-anchor: middle; }
+.dim-t { font: 400 170px var(--mono); font-size: calc(var(--fs, 150) * 1.13px); fill: var(--muted); text-anchor: middle; }
 .gridline { stroke: var(--grid); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .item { cursor: grab; }
 .item .hit { fill: transparent; }
@@ -365,7 +366,12 @@ textarea { width: 100%; min-height: 72px; border: 1px solid var(--line-strong); 
 .rugf { fill: var(--rug); stroke: var(--furn-line); stroke-width: .8px; vector-effect: non-scaling-stroke; opacity: .9; }
 .item.built .fl { fill: var(--built); }
 #plan.layer-hack .item { opacity: .18; }
-#plan.layer-hack .wall.k-part rect, #plan.layer-hack .wall.k-wet rect { fill: var(--accent); }
+#plan.layer-hack .wall.k-part rect { fill: var(--accent); stroke: var(--accent); stroke-width: 5px; vector-effect: non-scaling-stroke; }
+#plan.layer-hack .wall.k-wet rect { fill: var(--warn); stroke: var(--warn); stroke-width: 5px; vector-effect: non-scaling-stroke; }
+#plan.layer-hack #g-floor, #plan.layer-hack #g-paint { opacity: .45; }
+.hack-t { font: 600 230px var(--font); text-anchor: middle; fill: var(--accent); paint-order: stroke; stroke: var(--paper); stroke-width: 70px; pointer-events: none; }
+.hack-t.wet { fill: var(--warn); }
+#plan.is-mini .hack-t { display: none; }
 #plan.layer-elec .item:not(.elec) { opacity: .2; }
 #plan.layer-elec .item.elec .el, #plan.layer-elec .item.elec .el-l { stroke-width: 2.2px; }
 .el { fill: var(--paper); stroke: var(--elec); stroke-width: 1.4px; vector-effect: non-scaling-stroke; }
@@ -429,6 +435,7 @@ textarea { width: 100%; min-height: 72px; border: 1px solid var(--line-strong); 
   .selbar .sep { display: none; }
   .selbar .dims { display: none; }
 
+  .selbar { align-self: stretch; }
   .selbar .who { padding: 0 6px 0 2px; gap: 8px; flex: 1; min-width: 0; }
   .selbar .who .th { display: none; }
   .selbar .who b { max-width: none; }
@@ -464,6 +471,7 @@ textarea { width: 100%; min-height: 72px; border: 1px solid var(--line-strong); 
   .drawer-head { padding-top: 16px; }
   .bottom-zone { left: var(--gl); right: var(--gr); bottom: calc(var(--gb) + 70px); }
   .app.drawer-open .bottom-zone { display: none; }
+  .app.mini-collapsed .bottom-zone { right: var(--gr); }
   .mini.collapsed { top: calc(var(--gt) + 54px); }
 }
 @media (max-width: 360px) { .ba button { padding: 0 6px; font-size: 12px; } .tr { gap: 4px; } .pill { padding: 5px 7px; } }
@@ -1560,7 +1568,12 @@ function renderGrid() {
 function renderWalls() {
   G('g-walls').innerHTML = WALLS.map(w => {
     const rem = S.walls[w.id] && S.walls[w.id].removed, sel = UI.sel && UI.sel.kind === 'wall' && UI.sel.id === w.id;
-    return `<g class="wall k-${w.kind}${rem ? ' removed' : ''}${sel ? ' sel' : ''}" data-wall="${w.id}">${w.rects.map(r => `<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}"/>`).join('')}</g>`;
+    let tag = '';
+    if (UI.layer === 'hack' && (w.kind === 'part' || w.kind === 'wet')) { // length tag on each wall you could remove
+      const x0 = Math.min(...w.rects.map(r => r[0])), x1 = Math.max(...w.rects.map(r => r[0] + r[2])), y0 = Math.min(...w.rects.map(r => r[1])), y1 = Math.max(...w.rects.map(r => r[1] + r[3]));
+      const len = w.len || Math.max(x1 - x0, y1 - y0); tag = `<text x="${(x0 + x1) / 2}" y="${(y0 + y1) / 2 + 70}" class="hack-t${w.kind === 'wet' ? ' wet' : ''}">${rem ? 'removed' : (len / 1000).toFixed(2) + ' m'}</text>`;
+    }
+    return `<g class="wall k-${w.kind}${rem ? ' removed' : ''}${sel ? ' sel' : ''}" data-wall="${w.id}">${w.rects.map(r => `<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}"/>`).join('')}${tag}</g>`;
   }).join('');
 }
 function WINDOW_FACE_PLAN(w) { const hz = w.y1 === w.y2, mx = (w.x1 + w.x2) / 2, my = (w.y1 + w.y2) / 2; if (hz) { const outUp = !!roomAt(mx, my + 300); return { x: mx, y: my + (outUp ? -260 : 400) }; } const outLeft = !!roomAt(mx + 300, my); return { x: mx + (outLeft ? -330 : 330), y: my + 60 }; }
@@ -1592,8 +1605,9 @@ function renderOpenings() {
 function renderLabels() {
   G('g-labels').innerHTML = ROOMS.map(r => {
     const name = r.name.toUpperCase(), parts = name.length > 12 && name.includes(' ') ? splitTwo(name) : [name];
-    let t = parts.map((p, i) => `<text x="${r.lx}" y="${r.ly + i * 250}" class="room-label">${esc(p)}</text>`).join('');
-    t += `<text x="${r.lx}" y="${r.ly + parts.length * 250 - 20}" class="room-sub">${fmtArea(r.area)}</text>`;
+    const xs = r.poly.map(q => q[0]), room = 2 * Math.min(r.lx - Math.min(...xs), Math.max(...xs) - r.lx), longest = Math.max(...parts.map(p => p.length));
+    const fit = Math.max(120, Math.round(room * 0.9 / (longest * 0.66 + 0.4))); // never wider than its room
+    let t = `<text x="${r.lx}" y="${r.ly}" class="room-label" style="font-size: min(calc(var(--fz, 220) * 1px), ${fit}px); stroke-width: min(calc(var(--fz, 220) * .23px), ${Math.round(fit * 0.23)}px)">${parts.map((p, i) => `<tspan x="${r.lx}" dy="${i ? '1.14em' : 0}">${esc(p)}</tspan>`).join('')}<tspan x="${r.lx}" dy="1.2em" class="room-sub-t">${fmtArea(r.area)}</tspan></text>`;
     return t;
   }).join('');
 }
@@ -1666,7 +1680,11 @@ function renderPlan() { renderDefs(); renderFloors(); renderGrid(); renderWalls(
 ================================================================ */
 const VB = { x: -1500, y: -1500, w: 15300, h: 11700 };
 const isMini = () => svg.classList.contains('is-mini');
-function applyVB() { svg.setAttribute('viewBox', `${VB.x} ${VB.y} ${VB.w} ${VB.h}`); }
+function applyVB() {
+  svg.setAttribute('viewBox', `${VB.x} ${VB.y} ${VB.w} ${VB.h}`);
+  const k = VB.w / (svg.getBoundingClientRect().width || 800); // mm per screen pixel: keep plan text readable when zoomed out on small screens
+  svg.style.setProperty('--fz', Math.round(Math.max(220, Math.min(420, 10.5 * k)))); svg.style.setProperty('--fs', Math.round(Math.max(150, Math.min(300, 8.5 * k))));
+}
 function fitView() {
   const box = isMini() ? { x: -250, y: -250, w: 13250, h: 9550 } : { x: -1450, y: -1400, w: 15100, h: 11550 };
   const r = svg.getBoundingClientRect(), W = r.width || 800, Hh = r.height || 600;
@@ -1850,8 +1868,25 @@ const PERF = { pr: 1, max: 1.5, ema: 16, last: 0, prevT: 0 };
 let frameReq = false, lastT = 0;
 const keys = new Set(), tw = { on: false }, JOY = { on: false, x: 0, y: 0 };
 function requestRender() { if (!frameReq && V3.ready) { frameReq = true; requestAnimationFrame(renderFrame); } }
+const REF = { t: 0, on: false }, _tp = { on: false, d: null, v: null };
+function refine() { // once the camera stops, draw one sharper frame at full screen resolution
+  REF.t = 0; if (!renderer || frameReq || tw.on) return;
+  const full = Math.min(2, window.devicePixelRatio || 1); if (full <= PERF.pr + 0.01) return;
+  renderer.setPixelRatio(full); const r = cv.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); renderer.render(scene, camera); REF.on = true;
+}
+function lensFov() { const a = camera.aspect || 1.6; return Math.min(72, Math.max(50, 2 * Math.atan(Math.tan(37.5 * Math.PI / 180) / a) * 180 / Math.PI)); } // about a 24 mm lens across the screen, like architectural photography
+function twoPoint() { // first person: keep walls vertical (architectural two-point perspective) by levelling the camera and shifting the lens
+  if (UI.cam === 'walk' && UI.pov === 'first' && !tw.on && UI.twoPoint !== false) {
+    if (!_tp.d) { _tp.d = new THREE.Vector3(); _tp.v = new THREE.Vector3(); }
+    const d = _tp.d; camera.getWorldDirection(d); const pitch = Math.asin(Math.max(-0.95, Math.min(0.95, d.y))), h = Math.hypot(d.x, d.z) || 1;
+    _tp.v.set(camera.position.x + d.x / h, camera.position.y, camera.position.z + d.z / h); camera.lookAt(_tp.v); camera.updateMatrixWorld();
+    camera.updateProjectionMatrix(); camera.projectionMatrix.elements[9] = Math.tan(pitch) / Math.tan(camera.fov * Math.PI / 360); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); _tp.on = true;
+  } else if (_tp.on) { _tp.on = false; camera.updateProjectionMatrix(); }
+}
 function renderFrame(t) {
   frameReq = false;
+  if (REF.t) { clearTimeout(REF.t); REF.t = 0; }
+  if (REF.on) { REF.on = false; renderer.setPixelRatio(PERF.pr); const r = cv.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); }
   const dt = Math.min(0.05, lastT ? (t - lastT) / 1000 : 0.016); lastT = t;
   let busy = false;
   if (tw.on) { busy = stepTween(t) || busy; }
@@ -1860,13 +1895,14 @@ function renderFrame(t) {
   if (controls.update()) busy = true;
   if (UI.cam === 'walk' && UI.pov === 'third' && !tw.on) fitThirdCam();
   if (UI.main === '3d') applyCutaway();
+  twoPoint();
   renderer.render(scene, camera);
   if (PERF.prevT && t - PERF.prevT < 200) { PERF.ema = PERF.ema * 0.92 + (t - PERF.prevT) * 0.08;
     if (t - PERF.last > 1500) { PERF.last = t; const np = PERF.ema > 26 ? Math.max(1, PERF.pr - 0.25) : PERF.ema < 13 ? Math.min(PERF.max, PERF.pr + 0.25) : PERF.pr; if (np !== PERF.pr) { PERF.pr = np; renderer.setPixelRatio(np); size3D(); } } }
   PERF.prevT = t;
   updateLabels(); updateNorth();
   if (UI.main === '3d') renderCamThrottled();
-  if (busy) requestRender(); else { lastT = 0; PERF.prevT = 0; }
+  if (busy) requestRender(); else { lastT = 0; PERF.prevT = 0; if (UI.main === '3d') REF.t = setTimeout(refine, 220); }
 }
 let camPending = false;
 function updateNorth() { // screen-space angle of true north for the current camera
@@ -1997,12 +2033,12 @@ function groundAt(x, z) { // standing height: the floor, or the top of low furni
 }
 function jump() { if (UI.cam !== 'walk' || AV.vy !== 0 || AV.y > groundAt(AV.x, AV.z) + 0.01) return; AV.vy = 3.2; requestRender(); }
 function walkPose(dir) {
-  if (UI.pov === 'first') { const pos = V3v(AV.x, eyeH(), AV.z); return { pos, tgt: pos.clone().addScaledVector(dir, 0.05), fov: 70 }; }
+  if (UI.pov === 'first') { const pos = V3v(AV.x, eyeH(), AV.z); return { pos, tgt: pos.clone().addScaledVector(dir, 0.05), fov: lensFov() }; }
   const P = 0.28 * Math.PI, tgt = V3v(AV.x, pivotH(), AV.z); return { pos: tgt.clone().addScaledVector(dir, -AV.dist * Math.sin(P)).add(V3v(0, AV.dist * Math.cos(P), 0)), tgt, fov: 58 };
 }
 function walkControls() {
   return UI.pov === 'first'
-    ? { enableDamping: false, minDistance: 0.05, maxDistance: 0.05, enablePan: false, enableZoom: false, rotateSpeed: -0.3, maxPolarAngle: Math.PI * 0.75, minPolarAngle: Math.PI * 0.27 }
+    ? { enableDamping: false, minDistance: 0.05, maxDistance: 0.05, enablePan: false, enableZoom: false, rotateSpeed: -0.3, maxPolarAngle: Math.PI * 0.68, minPolarAngle: Math.PI * 0.32 }
     : { enableDamping: false, minDistance: 0.3, maxDistance: 12, enablePan: false, enableZoom: false, rotateSpeed: 0.5, maxPolarAngle: Math.PI * 0.47, minPolarAngle: Math.PI * 0.14 };
 }
 function fadeJump(fn) { const f = $('#fade'); f.classList.add('on'); setTimeout(() => { fn(); requestRender(); setTimeout(() => f.classList.remove('on'), 40); }, 170); }
@@ -2103,7 +2139,7 @@ function fadeOccluders() { // any furniture near the camera, or near the line fr
   const ends = [V3v(AV.x, AV.y + 0.2, AV.z), V3v(AV.x, AV.y + h * 0.95, AV.z)];
   ITEMS3D.forEach(e => {
     if (!e.g.visible) return; B.setFromObject(e.g); if (B.isEmpty()) return;
-    let hit = B.distanceToPoint(C) < 0.7;
+    let hit = B.distanceToPoint(C) < 1.5;
     for (let i = 1; i <= 8 && !hit; i++) for (const E of ends) { P.lerpVectors(C, E, i / 9); if (B.distanceToPoint(P) < 0.3) { hit = true; break; } }
     if (hit) e.g.traverse(o => { if (o.isMesh) now.add(o); });
   });
@@ -2432,7 +2468,7 @@ function faceMat(px, py) {
   return mat(p && p.c ? p.c : '#efeee9');
 }
 function wallMats(x, y, w, h, kind, hl) {
-  const top = mat(hl && (kind === 'part' || kind === 'wet') ? cssVar('--accent') : kind === 'struct' ? '#2b2f2d' : kind === 'ext' ? '#6b736e' : '#9aa29c');
+  const top = mat(hl && kind === 'part' ? cssVar('--accent') : hl && kind === 'wet' ? cssVar('--warn') : kind === 'struct' ? '#4f5652' : kind === 'ext' ? '#7a827c' : '#a7aea8');
   return [faceMat(x + w + 40, y + h / 2), faceMat(x - 40, y + h / 2), top, top, faceMat(x + w / 2, y + h + 40), faceMat(x + w / 2, y - 40)];
 }
 function disposeOwn(g) { g.traverse(o => { if (o.userData && o.userData.ownGeo && o.geometry) o.geometry.dispose(); }); while (g.children.length) g.remove(g.children[0]); }
@@ -2729,12 +2765,37 @@ function buildMarks() {
   if (UI.tool === 'checks') walkways().forEach(w => { const [x1, y1, x2, y2] = w.line; const hz = y1 === y2; pad(Math.min(x1, x2) - (hz ? 0 : 60), Math.min(y1, y2) - (hz ? 60 : 0), hz ? Math.abs(x2 - x1) : 120, hz ? 120 : Math.abs(y2 - y1), cssVar('--warn'), 0.55); });
   if (UI.sel && UI.sel.kind === 'wall') WALL_BY[UI.sel.id].rects.forEach(([x, y, w, h]) => box(x - 25, y - 25, w + 50, h + 50, 0, (S.walls[UI.sel.id] || {}).removed ? 40 : H + 25, acc));
 }
+/* Baked contact shadows: soft darkening where walls meet the floor and under furniture, as archviz renderers do.
+   Static, so it costs nothing per frame; re-baked only when walls or furniture change. */
+const AO = { mesh: null, cv: null, tex: null, key: '', x0: -400, y0: -400, w: 13500, h: 9900, ppm: 48 };
+function bakeAO() {
+  const items = S.items.filter(it => { const t = CAT[it.type]; return UI.layer !== 'hack' && UI.layer !== 'elec' && !t.elec && !t.over && !t.under && it.type !== 'bi_ktop'; });
+  const key = JSON.stringify([S.walls, items.map(it => [it.type, it.x, it.y, it.w, it.d, it.rot]), UI.low]);
+  if (key === AO.key && AO.mesh) return; AO.key = key;
+  const k = AO.ppm / 1000, W = Math.round(AO.w * k), H = Math.round(AO.h * k);
+  if (!AO.cv) { AO.cv = document.createElement('canvas'); AO.cv.width = W; AO.cv.height = H; }
+  const c = AO.cv.getContext('2d'), X = x => (x - AO.x0) * k, Y = y => (y - AO.y0) * k;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.save();
+  c.beginPath(); ROOMS.forEach(r => { r.poly.forEach(([x, y], i) => i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y))); c.closePath(); });
+  [ALCOVE].forEach(a => c.rect(X(a.x), Y(a.y), a.w * k, a.h * k)); c.clip(); // only on the flat's own floor
+  const OFF = 4000; // draw shapes far off-canvas and keep only their blurred shadow (works in every browser, unlike ctx.filter)
+  const blob = (rects, blur, alpha) => { c.shadowColor = `rgba(20,22,21,${alpha})`; c.shadowBlur = blur; c.shadowOffsetX = OFF; c.fillStyle = '#000'; rects.forEach(r => c.fillRect(X(r.x) - OFF, Y(r.y), r.w * k, r.h * k)); };
+  blob(activeWallRects(), 0.32 * AO.ppm, 0.55); blob(activeWallRects(), 0.08 * AO.ppm, 0.35);
+  blob(items.map(it => { const f = fp(it), t = CAT[it.type], tall = !t.under && (it.h || t.h || 800) > 1200; const ins = tall ? 0 : 60; return { x: f.x + ins, y: f.y + ins, w: f.w - 2 * ins, h: f.h - 2 * ins }; }), 0.14 * AO.ppm, 0.45);
+  c.restore();
+  if (!AO.mesh) {
+    AO.tex = new THREE.CanvasTexture(AO.cv); AO.tex.encoding = THREE.sRGBEncoding;
+    const m = new THREE.MeshBasicMaterial({ map: AO.tex, transparent: true, depthWrite: false, toneMapped: false, opacity: 0.9 });
+    AO.mesh = new THREE.Mesh(new THREE.PlaneGeometry(AO.w, AO.h), m); AO.mesh.rotation.x = -Math.PI / 2; AO.mesh.position.set(AO.x0 + AO.w / 2, 4, AO.y0 + AO.h / 2); AO.mesh.renderOrder = 1; root.add(AO.mesh);
+  } else AO.tex.needsUpdate = true;
+}
 function sync3D() {
   if (!V3.ready) return;
   const a = buildStatic(), b = syncItems();
   if (a) applyTOD(false);
   syncDoors();
   OBST = obstacleRects();
+  bakeAO();
   ITEM_MESHES = []; gItems.traverse(o => { if (o.isMesh) ITEM_MESHES.push(o); });
   if (FADED.size) restoreFaded();
   buildMarks();
@@ -2879,7 +2940,7 @@ $('#tc').addEventListener('click', e => {
     else { if (UI.main !== '3d') setMain('3d'); if (m === '3d' && UI.cam === 'walk') camOrbit(); if (m === 'walk' && UI.cam !== 'walk') camWalk(11.4, 4.7, V3v(-1, 0, -0.15), 'fade'); }
     renderTC(); return; }
   if (e.target.closest('[data-tc="view"]')) { UI.viewOpen = !UI.viewOpen; renderTC(); return; }
-  const ly = e.target.closest('[data-layer]'); if (ly) { UI.layer = ly.dataset.layer; svg.classList.toggle('layer-hack', UI.layer === 'hack'); svg.classList.toggle('layer-elec', UI.layer === 'elec'); if (UI.layer === 'elec') UI.show.elec = true; renderPlan(); sync3D(); renderTC(); return; }
+  const ly = e.target.closest('[data-layer]'); if (ly) { UI.layer = ly.dataset.layer; svg.classList.toggle('layer-hack', UI.layer === 'hack'); svg.classList.toggle('layer-elec', UI.layer === 'elec'); if (UI.layer === 'elec') UI.show.elec = true; renderPlan(); sync3D(); renderTC(); renderHint(); return; }
   const wl = e.target.closest('[data-walls]'); if (wl) { UI.walls = wl.dataset.walls; UI.low = UI.walls === 'low'; saveUI(); sync3D(); setScenery(); requestRender(); renderTC(); return; }
   const pv = e.target.closest('[data-povset]'); if (pv) { if (UI.pov !== pv.dataset.povset) setPov(pv.dataset.povset); renderTC(); return; }
   const ds = e.target.closest('[data-doorsset]'); if (ds) { const close = ds.dataset.doorsset === 'closed'; mutate(() => { activeDoors().forEach(d => { S.doors[d.id] = close ? 'closed' : 'open'; }); }); renderTC(); return; }
@@ -3061,6 +3122,7 @@ function renderHint() {
   let msg = '';
   let tipKey = null;
   if (UI.placing) msg = coarse ? 'Drag to position it.' : 'Move to position it · click to place · R rotates · Esc cancels';
+  else if (UI.layer === 'hack' && !UI.sel) msg = 'Hacking layer: green walls can be removed (HDB permit), amber are wet-area walls (HDB approval), black can’t be touched. Tap a wall for details.';
   else if (UI.tool === 'measure') msg = 'Drag across the plan to measure. Press Esc when you’re done.';
   else if (UI.moveId && selItem()) msg = `Drag the ${(selItem().label || CAT[selItem().type].name).toLowerCase()} to move it, then tap Done.`;
   else if (UI.cam === 'walk' && UI.main === '3d' && selItem()) msg = 'Press Move to reposition it.';
@@ -3410,6 +3472,15 @@ function goRoom(id) {
     if (roomAt(x, y) !== r || collide(x / 1000, y / 1000, 0)) continue; const d = Math.hypot(x / 1000 - lx, y / 1000 - lz); if (!spot || d < spot.d) spot = { x: x / 1000, z: y / 1000, d };
   }
   if (!spot) spot = { x: lx, z: lz };
+  if (UI.pov === 'first') { // like an interior photo: stand in a corner or doorway and look across the room to its centre
+    const clear = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0); for (let d = 0.2; d < L; d += 0.1) { const px = (x0 + (x1 - x0) * d / L) * 1000, pz = (z0 + (z1 - z0) * d / L) * 1000; if (OBST.some(o => o.top > 1.0 && px > o.x && px < o.x + o.w && pz > o.y && pz < o.y + o.h)) return false; } return true; };
+    let pick = null;
+    for (let x = Math.min(...xs) + 300; x < Math.max(...xs) - 250; x += 150) for (let y = Math.min(...ys) + 300; y < Math.max(...ys) - 250; y += 150) {
+      if (roomAt(x, y) !== r || collide(x / 1000, y / 1000, 0)) continue; const X = x / 1000, Z = y / 1000, d = Math.hypot(cx - X, cz - Z);
+      if (d > (pick ? pick.d : 0.6) && clear(X, Z, cx, cz)) pick = { x: X, z: Z, d };
+    }
+    if (pick) return camWalk(pick.x, pick.z, V3v(cx - pick.x, 0, cz - pick.z), 'fade');
+  }
   const tall = OBST.filter(o => o.item && o.top > 1.2);
   let best = null; // camera direction: behind the figure where nothing tall stands, looking into the room
   for (let k = 0; k < 16; k++) {
