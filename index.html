@@ -307,6 +307,7 @@ details.more > summary::-webkit-details-marker { display: none; }
 .zoom { display: none !important; }
 .mini.collapsed .mini-n, .mini.collapsed [data-mz] { display: none; }
 .mini-head .iconbtn { width: 30px; height: 30px; background: var(--surface); box-shadow: var(--shadow-sm); border-radius: 8px; }
+@media (hover: hover) { .mini:not(.collapsed) .mini-head .iconbtn { opacity: 0; transition: opacity .15s; } .mini:hover .mini-head .iconbtn, .mini:focus-within .mini-head .iconbtn { opacity: 1; } }
 .view-mini { position: absolute; inset: 0; background: var(--paper); cursor: pointer; overflow: hidden; overflow: clip; }
 .view-mini > svg, .view-mini > canvas { width: 100%; height: 100%; display: block; }
 .view-mini > canvas { pointer-events: none; }
@@ -642,6 +643,11 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border: 1px soli
 .arow .bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
 .arow .bar i { display: block; height: 100%; background: var(--accent); opacity: .55; }
 .arow span:last-child { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.arow.head { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding-top: 0; }
+.arow.head span:nth-child(2) { font-size: 11px; }
+.arow.sub span:first-child { color: var(--muted); }
+.arow.tot { border-bottom: 0; font-weight: 600; }
+.arow.tot span:last-child { color: var(--ink); }
 .abig { display: flex; gap: 18px; }
 .abig div b { display: block; font-size: 22px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .abig div small { color: var(--muted); font-size: 12px; }
@@ -809,8 +815,6 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border: 1px soli
       <span class="mini-label" id="mini-label">Plan</span>
       <span style="display:flex;gap:4px">
         <svg class="mini-n" viewBox="-12 -12 24 24" role="img" aria-label="North"><g transform="rotate(21)"><path d="M0 -9 L4 3 L0 1 L-4 3 Z" fill="var(--danger)"/></g><text x="0" y="10" text-anchor="middle" font-size="6" font-weight="700" fill="var(--ink)" font-family="Inter, sans-serif">N</text></svg>
-        <button class="iconbtn" data-mz="out" title="Zoom out" aria-label="Zoom out"><svg class="ic sm"><use href="#i-minus"/></svg></button>
-        <button class="iconbtn" data-mz="in" title="Zoom in" aria-label="Zoom in"><svg class="ic sm"><use href="#i-plus"/></svg></button>
         <button class="iconbtn" data-mz="fit" title="Reset view" aria-label="Reset view"><svg class="ic sm"><use href="#i-focus"/></svg></button>
         <button class="iconbtn" id="mini-swap" title="Swap views (Tab)" aria-label="Make this the main view"><svg class="ic sm"><use href="#i-expand"/></svg></button>
         <button class="iconbtn" id="mini-toggle" title="Hide map" aria-label="Hide or show the inset"><svg class="ic sm"><use href="#i-map"/></svg></button>
@@ -1281,6 +1285,19 @@ function roomAt(x, y) {
   }
   return null;
 }
+// Room areas to the inside face of the walls (the sales-plan outlines run along wall centrelines)
+(function netAreas() {
+  const G = 50, rects = WALLS.flatMap(w => w.rects);
+  ROOMS.forEach(r => {
+    const xs = r.poly.map(q => q[0]), ys = r.poly.map(q => q[1]), p = r.poly; let n = 0;
+    r.minDim = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+    for (let x = Math.min(...xs) + G / 2; x < Math.max(...xs); x += G) for (let y = Math.min(...ys) + G / 2; y < Math.max(...ys); y += G) {
+      let inside = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, yi] = p[i], [xj, yj] = p[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside; }
+      if (inside && !rects.some(q => x > q[0] && x < q[0] + q[2] && y > q[1] && y < q[1] + q[3])) n++;
+    }
+    r.gross = r.area; r.area = n * G * G / 1e6;
+  });
+})();
 
 /* ---------------- State, history, persistence ---------------- */
 const KEY_CUR = 'bto74a.current', KEY_SAVES = 'bto74a.layouts', KEY_UI = 'bto74a.ui';
@@ -1853,16 +1870,45 @@ function camOrbit(animate = true) {
   if (animate) tweenTo(pos, tgt, fov, 700, fin); else { camera.position.copy(pos); controls.target.copy(tgt); camera.fov = fov; camera.updateProjectionMatrix(); fin(); controls.update(); }
   renderTC(); renderHint(); if (typeof renderSelBar === 'function') renderSelBar();
 }
-// Frame the whole flat for this screen: portrait screens view it from the east so its long side runs down the screen.
+// Frame the whole flat inside the part of the screen the floating controls leave free.
+// Portrait screens view it from the east so its long side runs down the screen.
+const OV_PTS = []; // corners of the flat, made on first use (three.js may still be loading)
+function safeRects() { // free screen area as fractions of the 3D canvas; one candidate per way of dodging the minimap
+  const c = cv.getBoundingClientRect(), W = c.width || innerWidth, H = c.height || innerHeight;
+  const R = sel => { const e = $(sel); if (!e || e.hidden || !e.offsetParent) return null; const r = e.getBoundingClientRect(); return r.width && r.height ? r : null; };
+  let l = 14, t = 14, r = W - 14, b = H - 14;
+  const tb = R('#topbar'); if (tb) t = Math.max(t, tb.bottom - c.top + 12);
+  const rail = R('#rail'); if (rail) { if (rail.height > rail.width) l = Math.max(l, rail.right - c.left + 12); else b = Math.min(b, rail.top - c.top - 12); }
+  if (!compactUI()) b = Math.min(b, H - 60); // hint / selection bar
+  const out = [{ l, t, r, b }], mi = R('#mini');
+  if (mi) {
+    out.length = 0; const top = mi.top - c.top < H / 2;
+    out.push({ l, t, r: Math.min(r, mi.left - c.left - 12), b });
+    out.push(top ? { l, t: Math.max(t, mi.bottom - c.top + 12), r, b } : { l, t, r, b: Math.min(b, mi.top - c.top - 12) });
+  }
+  return out.filter(q => q.r - q.l > 80 && q.b - q.t > 80).map(q => ({ l: q.l / W, t: q.t / H, r: q.r / W, b: q.b / H }));
+}
+function fitOverview(a, sr, fov, dir) {
+  const cam = new THREE.PerspectiveCamera(fov, a, 0.1, 500), tgt = new THREE.Vector3(6.3, 0, 4.5), v = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3();
+  if (!OV_PTS.length) [-0.1, 12.75].forEach(x => [-0.1, 9.15].forEach(z => [0, 2.6].forEach(y => OV_PTS.push(new THREE.Vector3(x, y, z)))));
+  const m = 0.012, L = sr.l + m, T = sr.t + m, Rr = sr.r - m, B = sr.b - m; let d = 25;
+  for (let i = 0; i < 14; i++) {
+    cam.position.copy(tgt).addScaledVector(dir, d); cam.lookAt(tgt); cam.updateMatrixWorld();
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    OV_PTS.forEach(p => { v.copy(p).project(cam); const sx = (v.x + 1) / 2, sy = (1 - v.y) / 2; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); });
+    const vh = 2 * d * Math.tan(fov * Math.PI / 360), vw = vh * a;
+    right.setFromMatrixColumn(cam.matrixWorld, 0); up.setFromMatrixColumn(cam.matrixWorld, 1);
+    tgt.addScaledVector(right, ((x0 + x1) / 2 - (L + Rr) / 2) * vw).addScaledVector(up, -((y0 + y1) / 2 - (T + B) / 2) * vh);
+    d *= Math.max((x1 - x0) / (Rr - L), (y1 - y0) / (B - T));
+  }
+  return { pos: tgt.clone().addScaledVector(dir, d), tgt, fov, d };
+}
 function overviewPose(aspect) {
-  const a = aspect || camera.aspect || 1.6, portrait = a < 0.9, compact = compactUI();
-  const fov = portrait ? 46 : 40, tgt = portrait ? new THREE.Vector3(5.7, 0, 4.0) : new THREE.Vector3(6.3, 0, 4.5);
-  const dir = (portrait ? new THREE.Vector3(1, 1.25, 0.18) : new THREE.Vector3(0.3, 1.1, 1)).normalize();
-  const halfV = fov * Math.PI / 360, halfH = Math.atan(Math.tan(halfV) * a);
-  const across = portrait ? 5.2 : 7.2, along = portrait ? 5.6 : 4.9; // half-extents seen across / up the screen (m, foreshortened)
-  const use = compact ? 0.78 : 0.9; // leave room for floating controls
-  const dist = Math.max(across / Math.tan(halfH * use), along / Math.tan(halfV * use)) * 0.86;
-  return { pos: tgt.clone().add(dir.multiplyScalar(dist)), tgt, fov };
+  const a = aspect || camera.aspect || 1.6, portrait = a < 0.9;
+  const fov = portrait ? 46 : 40, dir = (portrait ? new THREE.Vector3(1, 1.6, 0.15) : new THREE.Vector3(0.22, 1.6, 1)).normalize(); // ~57° down: reads like a plan, still shows height
+  const rects = aspect ? [{ l: 0.03, t: 0.03, r: 0.97, b: 0.97 }] : safeRects();
+  if (!rects.length) rects.push({ l: 0.05, t: 0.1, r: 0.95, b: 0.9 });
+  return rects.map(sr => fitOverview(a, sr, fov, dir)).sort((p, q) => p.d - q.d)[0];
 }
 /* ---- Walk mode: third-person avatar (default) or first person; eased, collision-aware movement ---- */
 const AV = { x: 11.4, z: 4.7, y: 0, vy: 0, yaw: -Math.PI / 2, vx: 0, vz: 0, dest: null, dist: 3.4, t: 0, blockedT: 0, lastTip: 0 };
@@ -1923,7 +1969,7 @@ function groundAt(x, z) { // standing height: the floor, or the top of low furni
 function jump() { if (UI.cam !== 'walk' || AV.vy !== 0 || AV.y > groundAt(AV.x, AV.z) + 0.01) return; AV.vy = 3.2; requestRender(); }
 function walkPose(dir) {
   if (UI.pov === 'first') { const pos = V3v(AV.x, eyeH(), AV.z); return { pos, tgt: pos.clone().addScaledVector(dir, 0.05), fov: 70 }; }
-  const P = 0.34 * Math.PI, tgt = V3v(AV.x, pivotH(), AV.z); return { pos: tgt.clone().addScaledVector(dir, -AV.dist * Math.sin(P)).add(V3v(0, AV.dist * Math.cos(P), 0)), tgt, fov: 58 };
+  const P = 0.28 * Math.PI, tgt = V3v(AV.x, pivotH(), AV.z); return { pos: tgt.clone().addScaledVector(dir, -AV.dist * Math.sin(P)).add(V3v(0, AV.dist * Math.cos(P), 0)), tgt, fov: 58 };
 }
 function walkControls() {
   return UI.pov === 'first'
@@ -1994,7 +2040,7 @@ const camRay = { r: null };
 /* Automatic cut-away (as in The Sims / Planner 5D): walls between the camera and what you're looking at drop to low stubs */
 let CUTTABLE = [];
 const CUT_STUB = 320;
-function cutBox(m) { if (!m.userData.box) { const was = m.userData.cut; if (was) setCut(m, false); m.updateMatrixWorld(true); m.userData.box = new THREE.Box3().setFromObject(m); if (was) setCut(m, true); } return m.userData.box; }
+function cutBox(m) { if (!m.userData.box) { const was = m.userData.cut; if (was) setCut(m, false); m.updateWorldMatrix(true, false); m.userData.box = new THREE.Box3().setFromObject(m); if (was) setCut(m, true); } return m.userData.box; }
 function setCut(m, on) {
   if (!!m.userData.cut === on) return false; m.userData.cut = on; const o = m.userData.o; if (!o) return false;
   if (on) { const z0 = o.py - o.sy / 2; if (z0 > 60 || m.userData.hideOnCut) m.visible = false; else { const h = Math.min(o.sy, CUT_STUB); m.scale.y = h; m.position.y = z0 + h / 2; } }
@@ -2021,13 +2067,16 @@ function applyCutaway() {
 let GHOST = null; const FADED = new Set(); let ITEM_MESHES = [];
 function ghostMat() { if (!GHOST) GHOST = new THREE.MeshStandardMaterial({ color: new THREE.Color('#ffffff'), transparent: true, opacity: 0.13, depthWrite: false, roughness: 1 }); return GHOST; }
 function restoreFaded(keep) { FADED.forEach(m => { if (keep && keep.has(m)) return; if (m.userData.om) { m.material = m.userData.om; delete m.userData.om; } FADED.delete(m); }); }
-function fadeOccluders() {
-  if (!camRay.o) camRay.o = new THREE.Raycaster();
-  const cand = ITEM_MESHES, now = new Set(), h = charH();
-  [0.95, 0.55, 0.15].forEach(f => { // rays to the head, waist and feet
-    const p = V3v(AV.x, AV.y + h * f, AV.z), dir = p.clone().sub(camera.position), L = dir.length(); if (L < 0.1) return; dir.normalize();
-    camRay.o.set(camera.position, dir); camRay.o.far = L - 0.25;
-    camRay.o.intersectObjects(cand, false).forEach(hit => now.add(hit.object));
+const _bx = { b: null, p: null };
+function fadeOccluders() { // any furniture near the camera, or near the line from the camera to the figure, turns see-through
+  if (!_bx.b) { _bx.b = new THREE.Box3(); _bx.p = new THREE.Vector3(); }
+  const B = _bx.b, P = _bx.p, C = camera.position, now = new Set(), h = charH();
+  const ends = [V3v(AV.x, AV.y + 0.2, AV.z), V3v(AV.x, AV.y + h * 0.95, AV.z)];
+  ITEMS3D.forEach(e => {
+    if (!e.g.visible) return; B.setFromObject(e.g); if (B.isEmpty()) return;
+    let hit = B.distanceToPoint(C) < 0.7;
+    for (let i = 1; i <= 8 && !hit; i++) for (const E of ends) { P.lerpVectors(C, E, i / 9); if (B.distanceToPoint(P) < 0.3) { hit = true; break; } }
+    if (hit) e.g.traverse(o => { if (o.isMesh) now.add(o); });
   });
   restoreFaded(now);
   now.forEach(m => { if (FADED.has(m)) return; m.userData.om = m.material; m.material = ghostMat(); FADED.add(m); });
@@ -2035,7 +2084,14 @@ function fadeOccluders() {
 function fitThirdCam() { // follow camera: pivot on the figure, steady distance, no sway
   const want = V3v(AV.x, pivotH() + AV.y, AV.z), shift = want.sub(controls.target); controls.target.add(shift); camera.position.add(shift);
   const tgt = controls.target, dir = camera.position.clone().sub(tgt); if (dir.lengthSq() < 1e-8) return; dir.normalize();
-  camera.position.copy(tgt).addScaledVector(dir, AV.dist);
+  // small rooms (bathrooms, yard, shelter): look down more steeply so walls never fill the view
+  const rm = roomAt(AV.x * 1000, AV.z * 1000), maxPhi = rm && rm.minDim < 2000 ? 0.22 * Math.PI : 0.47 * Math.PI;
+  controls.maxPolarAngle = maxPhi;
+  const phi = Math.acos(Math.max(-1, Math.min(1, dir.y)));
+  if (phi > maxPhi + 0.004) { const np = phi + (maxPhi - phi) * 0.14, h = Math.sqrt(Math.max(1e-6, 1 - dir.y * dir.y)), k = Math.sin(np) / h; dir.set(dir.x * k, Math.cos(np), dir.z * k); requestRender(); }
+  camera.position.copy(tgt).addScaledVector(dir, rm && rm.minDim < 2000 ? Math.max(AV.dist, 3.6) : AV.dist);
+  // looking down from above, the high-floor panorama reads as stripes: show the plain ground instead until the view tips toward the horizon
+  if (dome) { const ph = Math.acos(Math.max(-1, Math.min(1, dir.y))), sky = ph > (dome.visible ? 0.33 : 0.37) * Math.PI; if (dome.visible !== sky) { dome.visible = sky; if (nbGroup) nbGroup.visible = sky; if (groundMesh) groundMesh.visible = !sky; } }
   const above = camera.position.y > S.rates.ceiling / 1000 - 0.15;
   if (gCeil && gCeil.visible === above && !UI.low) { gCeil.visible = !above; ITEMS3D.forEach((e, id) => { const it = S.items.find(i => i.id === id); if (it && CAT[it.type].elec === 'ceil') e.g.visible = !above; }); }
   avatarOpacity(0.95);
@@ -2222,8 +2278,9 @@ function setScenery() {
     dome.position.set(6.3, 1.6, 4.5); dome.renderOrder = -1; scene.add(dome);
   }
   const walk = UI.cam === 'walk';
-  dome.visible = walk; if (groundMesh) groundMesh.visible = !walk;
-  if (!nbGroup) buildNeighbours(); nbGroup.visible = walk;
+  const sky = walk && UI.pov === 'first';
+  dome.visible = sky; if (groundMesh) groundMesh.visible = !sky;
+  if (!nbGroup) buildNeighbours(); nbGroup.visible = sky;
   if (gCeil) gCeil.visible = walk && !UI.low;
   gMarks.visible = true; // only the selected item is marked while walking
   if (avatar) { avatar.visible = walk && UI.pov === 'third'; avatarOpacity(0.9); }
@@ -2276,19 +2333,28 @@ function updateLabels() {
   if (UI.main === '3d' && UI.cam === 'walk') {
     const r = roomAt(AV.x * 1000, AV.z * 1000);
     const txt = r ? r.name : (AV.z * 1000 > CORRIDOR.y ? 'Common corridor' : 'Entrance');
-    if (where.dataset.t !== txt) { where.dataset.t = txt; where.innerHTML = `<small>You’re in</small><b>${esc(txt)}</b><svg class="ic sm" style="transform:rotate(90deg)"><use href="#i-chev"/></svg>`; }
+    if (where.dataset.t !== txt) {
+      const it = where.dataset.t && !UI.moveId && !UI.placing && selItem();
+      if (it) { const f = fp(it); if (roomAt(f.x + f.w / 2, f.y + f.h / 2) !== r) setTimeout(() => select(null)); }
+      where.dataset.t = txt; where.innerHTML = `<small>You’re in</small><b>${esc(txt)}</b><svg class="ic sm" style="transform:rotate(90deg)"><use href="#i-chev"/></svg>`; }
     where.hidden = false;
   } else where.hidden = true;
   if (!show) return;
   const W = cv.clientWidth, H = cv.clientHeight, v = new THREE.Vector3();
+  const placed = [];
   LABELS.forEach(L => {
     v.set(L.x, 0.05, L.z).project(camera);
     const off = v.z > 1 || v.x < -1.2 || v.x > 1.2 || v.y < -1.2 || v.y > 1.2;
     L.el.style.display = off ? 'none' : '';
     if (off) return;
-    L.el.style.transform = `translate3d(${((v.x + 1) / 2 * W).toFixed(1)}px, ${((1 - v.y) / 2 * H).toFixed(1)}px, 0) translate(-50%, -50%)`;
+    if (!L.w) { L.w = L.el.offsetWidth; L.h = L.el.offsetHeight; }
+    L.sx = (v.x + 1) / 2 * W; L.sy = (1 - v.y) / 2 * H; placed.push(L);
     L.el.classList.toggle('sel', !!(UI.sel && UI.sel.kind === 'room' && UI.sel.id === L.id));
   });
+  // keep labels from sitting on top of each other: nudge the lower one down
+  placed.sort((a, b) => a.sy - b.sy);
+  placed.forEach((L, i) => { for (let pass = 0; pass < 4; pass++) { let moved = false; for (let j = 0; j < i; j++) { const M = placed[j]; if (Math.abs(L.sx - M.sx) < (L.w + M.w) / 2 + 4 && Math.abs(L.sy - M.sy) < (L.h + M.h) / 2 + 2) { L.sy = M.sy + (L.h + M.h) / 2 + 3; moved = true; } } if (!moved) break; } });
+  placed.forEach(L => { L.el.style.transform = `translate3d(${L.sx.toFixed(1)}px, ${L.sy.toFixed(1)}px, 0) translate(-50%, -50%)`; });
 }
 
 /* materials, textures */
@@ -2770,10 +2836,10 @@ document.addEventListener('pointerdown', e => {
   if (UI.viewOpen && !e.target.closest('#tc')) { UI.viewOpen = false; renderTC(); }
   if (!$('#area-pop').hidden && !e.target.closest('#area-pop, #area-chip')) { $('#area-pop').hidden = true; $('#area-chip').setAttribute('aria-expanded', 'false'); }
 }, true);
-$('#tc').addEventListener('change', e => { const g = e.target.closest('[data-goto]'); if (!g) return; UI.viewOpen = false; renderTC(); const id = g.value; if (id === 'entrance') return camWalk(9.7, 7.35, V3v(0, 0, -1), 'fade'); if (id === 'corridor') return camWalk(9.7, 9.9, V3v(0, 0, -1), 'fade'); const [x, z] = LABEL_AT[id]; camWalk(x, z, null, 'fade'); });
+$('#tc').addEventListener('change', e => { const g = e.target.closest('[data-goto]'); if (!g) return; UI.viewOpen = false; renderTC(); const id = g.value; if (id === 'entrance') return camWalk(9.7, 7.35, V3v(0, 0, -1), 'fade'); if (id === 'corridor') return camWalk(9.7, 9.9, V3v(0, 0, -1), 'fade'); goRoom(id); });
 $('#tc').addEventListener('click', e => {
   const md = e.target.closest('[data-mode]');
-  if (md) { const m = md.dataset.mode; UI.viewOpen = false;
+  if (md) { const m = md.dataset.mode; UI.viewOpen = false; if (UI.sbExpand) { UI.sbExpand = false; renderSelBar(); }
     if (m === 'plan') { if (UI.main !== '2d') setMain('2d'); }
     else if (!V3.ready) toast('3D is still loading.');
     else { if (UI.main !== '3d') setMain('3d'); if (m === '3d' && UI.cam === 'walk') camOrbit(); if (m === 'walk' && UI.cam !== 'walk') camWalk(11.4, 4.7, V3v(-1, 0, -0.15), 'fade'); }
@@ -2962,8 +3028,8 @@ function renderHint() {
   if (UI.placing) msg = coarse ? 'Drag to position it.' : 'Move to position it · click to place · R rotates · Esc cancels';
   else if (UI.tool === 'measure') msg = 'Drag across the plan to measure. Press Esc when you’re done.';
   else if (UI.moveId && selItem()) msg = `Drag the ${(selItem().label || CAT[selItem().type].name).toLowerCase()} to move it, then tap Done.`;
-  else if (UI.cam === 'walk' && UI.main === '3d' && selItem()) msg = 'Tap Move to reposition this item. Dragging elsewhere just looks around.';
-  else if (!UI.hintOff && !UI.sel && !UI.seen[tipKey = UI.main === '2d' ? 'plan' : UI.cam === 'walk' ? 'walk' : '3d']) msg = UI.main === '3d' ? (UI.cam === 'walk' ? (coarse ? 'Tap the floor to walk there · joystick to steer · drag to look around · Jump hops over things' : 'Click the floor to walk · W A S D to move · right-drag or Q / E to turn · scroll to zoom out · Space to jump') : (coarse ? 'Drag to orbit · pinch to zoom · tap to edit · double-tap a floor to walk in' : 'Right-drag to orbit · middle-drag to pan · scroll to zoom · click to edit · double-click a floor to walk in')) : 'Drag to pan · scroll to zoom · drag furniture to move it';
+  else if (UI.cam === 'walk' && UI.main === '3d' && selItem()) msg = 'Press Move to reposition it.';
+  else if (!UI.hintOff && !UI.sel && !UI.seen[tipKey = UI.main === '2d' ? 'plan' : UI.cam === 'walk' ? 'walk' : '3d']) msg = UI.main === '3d' ? (UI.cam === 'walk' ? (coarse ? 'Tap the floor to walk · drag to look around' : 'Click the floor or use W A S D to walk · right-drag to look · ? for all keys') : (coarse ? 'Drag to turn · pinch to zoom · double-tap a floor to walk in' : 'Right-drag to turn · scroll to zoom · double-click a floor to walk in · ? for all keys')) : 'Drag to pan · scroll to zoom · drag furniture to move it';
   h.hidden = !msg;
   clearTimeout(window.__tipT); if (msg && tipKey) window.__tipT = setTimeout(() => { UI.seen[tipKey] = 1; saveUI(); renderHint(); }, 9000);
   if (msg) h.innerHTML = `<span>${msg}</span><button data-hint="x" aria-label="Dismiss"><svg class="ic sm"><use href="#i-close"/></svg></button>`;
@@ -3171,26 +3237,29 @@ body.addEventListener('dragstart', e => { const b = e.target.closest('[data-add]
 /* ---------------- Top bar: history + budget pill ---------------- */
 function areaStats() {
   const rooms = ROOMS.map(r => { const cover = S.items.filter(it => { const t = CAT[it.type]; if (t.elec || t.under || t.over) return false; const f = fp(it); return roomAt(f.x + f.w / 2, f.y + f.h / 2) === r; }).reduce((a, it) => { const f = fp(it); return a + f.w * f.h / 1e6; }, 0); return { r, cover: Math.min(cover, r.area) }; });
-  const sum = rooms.reduce((a, x) => a + x.r.area, 0), cover = rooms.reduce((a, x) => a + x.cover, 0), openShare = sum ? 1 - cover / sum : 1;
-  return { rooms, sum, cover, openShare, total: 89, internal: 86, open: 86 * openShare };
+  const sum = rooms.reduce((a, x) => a + x.r.area, 0), cover = rooms.reduce((a, x) => a + x.cover, 0);
+  return { rooms, sum, cover, total: 89, internal: 86, ledge: 89 - 86, walls: Math.max(0, 86 - sum), free: Math.max(0, sum - cover) };
 }
 function renderAreaPop() {
   const el = $('#area-pop'); if (el.hidden) return; const a = areaStats();
   el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h3>Floor area · ${SITE.unit}</h3><button class="iconbtn" data-areaclose="1" aria-label="Close"><svg class="ic sm"><use href="#i-close"/></svg></button></div>
-    <div class="abig"><div><b>${fmtArea(a.total)}</b><small>Total (HDB), incl. A/C ledge</small></div><div><b>${fmtArea(a.open)}</b><small>Open floor now (${Math.round(a.openShare * 100)}%)</small></div></div>
-    <p class="hint">Internal floor area is ${fmtArea(a.internal)}. Open floor is what isn’t covered by furniture or built-ins, and updates as you add or move things.</p>
-    <div>${a.rooms.map(x => `<div class="arow"><span>${esc(x.r.name)}</span><span class="bar" title="Furnished ${Math.round(x.cover / x.r.area * 100)}%"><i style="width:${Math.round(x.cover / x.r.area * 100)}%"></i></span><span>${fmtArea(x.r.area)}</span></div>`).join('')}</div>
+    <div class="abig"><div><b>${fmtArea(a.total)}</b><small>Total (HDB)</small></div><div><b>${fmtArea(a.free)}</b><small>Free floor, not under furniture</small></div></div>
+    <div class="arow head"><span>Room</span><span>Furnished</span><span>Floor</span></div>
+    <div>${a.rooms.map(x => `<div class="arow"><span>${esc(x.r.name)}</span><span class="bar" title="${fmtArea(x.r.area - x.cover)} free"><i style="width:${Math.round(x.cover / x.r.area * 100)}%"></i></span><span>${fmtArea(x.r.area)}</span></div>`).join('')}
+      <div class="arow sub"><span>Walls and columns</span><span></span><span>${fmtArea(a.walls)}</span></div>
+      <div class="arow sub"><span>A/C ledge</span><span></span><span>${fmtArea(a.ledge)}</span></div>
+      <div class="arow tot"><span>Total</span><span></span><span>${fmtArea(a.total)}</span></div></div>
     <div class="vrow2"><span>Units</span><div class="seg"><button data-units="ft" aria-pressed="${UI.units === 'ft'}"><span>sq ft</span></button><button data-units="m" aria-pressed="${UI.units === 'm'}"><span>m²</span></button></div></div>
-    <p class="hint">Room sizes are measured to wall centrelines from the sales plan, so they add up slightly above HDB’s figure. Bars show how much of each room is furnished.</p>`;
+    <p class="hint">Rooms are measured to the inside face of the walls: the floor you can actually use. With walls and the A/C ledge they add up to HDB’s ${fmtArea(a.total)}.</p>`;
 }
 $('#keys-pop').addEventListener('click', e => { if (e.target.closest('[data-keysclose]')) $('#keys-pop').hidden = true; });
 $('#area-chip').onclick = () => { const el = $('#area-pop'); el.hidden = !el.hidden; $('#area-chip').setAttribute('aria-expanded', String(!el.hidden)); renderAreaPop(); };
 $('#area-pop').addEventListener('click', e => {
   if (e.target.closest('[data-areaclose]')) { $('#area-pop').hidden = true; $('#area-chip').setAttribute('aria-expanded', 'false'); return; }
-  const u = e.target.closest('[data-units]'); if (u) { UI.units = u.dataset.units; saveUI(); LABELS.forEach(L => { L.el.innerHTML = labelText(L); }); renderPlan(); renderTop(); renderAreaPop(); if (UI.tool) renderDrawer(); renderSelBar(); }
+  const u = e.target.closest('[data-units]'); if (u) { UI.units = u.dataset.units; saveUI(); LABELS.forEach(L => { L.el.innerHTML = labelText(L); L.w = 0; }); renderPlan(); renderTop(); renderAreaPop(); if (UI.tool) renderDrawer(); renderSelBar(); }
 });
 function renderTop() {
-  { const a = areaStats(); $('#area-main').textContent = fmtArea(a.total); $('#area-sub').textContent = `${fmtArea(a.open)} open`; renderAreaPop(); }
+  { const a = areaStats(); $('#area-main').textContent = fmtArea(a.total); $('#area-sub').textContent = `${fmtArea(a.free)} free floor`; renderAreaPop(); }
   $('#undo').disabled = !undoStack.length || UI.before; $('#redo').disabled = !redoStack.length || UI.before;
   const dn = DS.list[DS.active].name;
   $('#brand-sub').innerHTML = `<span class="dsn">${esc(dn)}<svg class="ic"><use href="#i-chev"/></svg></span> · 4-Room Type 2`;
@@ -3294,9 +3363,29 @@ $('#where-list').addEventListener('click', e => {
   const b = e.target.closest('[data-go]'); if (!b) return; $('#where-list').hidden = true;
   if (b.dataset.go === 'entrance') return camWalk(9.7, 7.35, V3v(0, 0, -1), 'fade');
   if (b.dataset.go === 'corridor') return camWalk(9.7, 9.9, V3v(0, 0, -1), 'fade');
-  const [x, z] = LABEL_AT[b.dataset.go]; camWalk(x, z, null, 'fade');
+  goRoom(b.dataset.go);
 });
 
+function goRoom(id) {
+  const r = ROOM_BY[id]; if (!r) { const [x, z] = LABEL_AT[id]; return camWalk(x, z, null, 'fade'); }
+  const [lx, lz] = LABEL_AT[id], xs = r.poly.map(q => q[0]), ys = r.poly.map(q => q[1]);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2000, cz = (Math.min(...ys) + Math.max(...ys)) / 2000;
+  let spot = null; // the free floor point nearest the room's label
+  for (let x = Math.min(...xs) + 250; x < Math.max(...xs) - 200; x += 150) for (let y = Math.min(...ys) + 250; y < Math.max(...ys) - 200; y += 150) {
+    if (roomAt(x, y) !== r || collide(x / 1000, y / 1000, 0)) continue; const d = Math.hypot(x / 1000 - lx, y / 1000 - lz); if (!spot || d < spot.d) spot = { x: x / 1000, z: y / 1000, d };
+  }
+  if (!spot) spot = { x: lx, z: lz };
+  const tall = OBST.filter(o => o.item && o.top > 1.2);
+  let best = null; // camera direction: behind the figure where nothing tall stands, looking into the room
+  for (let k = 0; k < 16; k++) {
+    const yaw = k * Math.PI / 8, dx = Math.sin(yaw), dz = Math.cos(yaw), camX = spot.x - dx * 2.2, camZ = spot.z - dz * 2.2;
+    const tc = Math.hypot(cx - spot.x, cz - spot.z) > 0.3 ? ((cx - spot.x) * dx + (cz - spot.z) * dz) / Math.hypot(cx - spot.x, cz - spot.z) : 0;
+    let sc = tc + (roomAt(camX * 1000, camZ * 1000) === r ? 1 : 0);
+    for (let i = 1; i <= 6; i++) { const px = (spot.x - dx * 2.2 * i / 6) * 1000, pz = (spot.z - dz * 2.2 * i / 6) * 1000; if (tall.some(o => px > o.x - 300 && px < o.x + o.w + 300 && pz > o.y - 300 && pz < o.y + o.h + 300)) { sc -= 1.5; break; } }
+    if (!best || sc > best.sc) best = { sc, dir: V3v(dx, 0, dz) };
+  }
+  camWalk(spot.x, spot.z, best.dir, 'fade');
+}
 function figSVG(fem, col) { return `<svg class="fig" viewBox="0 0 34 44" aria-hidden="true"><circle cx="17" cy="7" r="5.5" fill="${fem ? '#3a2a22' : '#2a2522'}"/><circle cx="17" cy="8" r="4.6" fill="#e6c9ae"/>${fem ? '<rect x="11.5" y="7" width="11" height="9" rx="4" fill="#3a2a22" opacity=".9"/><circle cx="17" cy="8.4" r="4.2" fill="#e6c9ae"/>' : ''}<rect x="${fem ? 11 : 10}" y="14" width="${fem ? 12 : 14}" height="14" rx="4" fill="${col}"/><rect x="${fem ? 12 : 11.5}" y="27" width="4.5" height="15" rx="2" fill="#394047"/><rect x="${fem ? 17.5 : 18.5}" y="27" width="4.5" height="15" rx="2" fill="#394047"/></svg>`; }
 function renderCharPop() {
   const el = $('#char-pop'); el.hidden = !(UI.charOpen && UI.cam === 'walk' && UI.main === '3d'); if (el.hidden) return;

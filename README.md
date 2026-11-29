@@ -20,17 +20,18 @@ The 3D model fills the screen, and the controls float on top of it so they don't
   - the **Layout / Hacking / Electrical** layer;
   - doors open or closed;
   - in Walk mode, the room to jump to, first or third person, and the character.
-- **Live floor area.** The top bar always shows the total area, in square feet or m². Click it for the breakdown:
-  - total, internal and open-plan area;
-  - every room, with a bar showing its share.
+- **Live floor area.** The top bar always shows the total area (958 sq ft) and how much floor is free of furniture, in square feet or m². Click it for the breakdown:
+  - every room, measured to the inside face of its walls, with a bar showing how much of it is furnished;
+  - walls and columns, and the A/C ledge.
 
-  Room areas everywhere in the app use the same units.
-- **Automatic cut-away.** Walls on the camera's side of the flat drop to low stubs, the way life-sim games do it, so you can always see into the room you're looking at. In Walk mode, only walls between the camera and your figure are cut, and furniture in the way turns see-through.
-- **Plan inset (bottom right).** A live floor plan with your position and view cone. It has zoom in, zoom out and fit buttons. Click a room on it to go there, or press **Tab** to swap the plan and the 3D view.
+  These lines add up to HDB's total. Room areas everywhere in the app use the same units.
+- **Automatic cut-away.** Walls on the camera's side of the flat drop to low stubs, the way life-sim games do it, so you can always see into the room you're looking at. The 3D view opens fitted to the screen, with the whole flat visible between the controls. In Walk mode, only walls between the camera and your figure are cut, and furniture near the camera or in the line of sight turns see-through. In small rooms like the bathrooms, the camera looks down more steeply. **Go to** a room places you on free floor, with the camera where nothing tall is in the way.
+- **Plan inset (bottom right).** A live floor plan with your position and view cone. Its buttons appear when you hover over it; scroll or pinch to zoom it. Click a room on it to go there, or press **Tab** to swap the plan and the 3D view.
 - **Tool rail (left).** Furnish, Finishes, Walls, Measure and Checks. Each tool opens one panel, and only that panel.
 - **Selection bar (bottom).** A single row with the selected thing's name and its actions. Size and colour appear in a small card above it.
 - **Click to place.** Click an item in the catalogue and it follows your cursor. Press **R** to rotate it, click to drop it, or press **Esc** to cancel. On touch screens the item is added in the room you're looking at.
-- **Hints.** Instructions show when you need them. Tips show only the first time you use each mode.
+- **Hints.** Instructions show when you need them. Tips are one line and show only the first time you use each mode.
+- **Tidy selection.** When you walk into another room, the item you had selected is deselected. Its size and colour card opens only when you ask for it, and closes when you switch modes.
 
 ## Features
 
@@ -49,7 +50,7 @@ The 3D model fills the screen, and the controls float on top of it so they don't
   - Pick a month and time to see where the sun is and which windows get direct sun.
   - See how many afternoon hours of sun each room gets.
   - Day, Sunset and Night are real times. The plan inset shows north.
-  - The view outside the windows is drawn from level 25.
+  - The view outside the windows is drawn from level 25. It shows in first person, and in third person when you look toward the horizon; from above you see plain ground instead.
 - **Neighbouring blocks.** Blocks 74A (its other wings), 74B, 75A and 75B are modelled from the site plan at their planned heights. The sun study says which windows they put in shadow, and the blocks are visible through your windows when walking.
 - **Window heights.** The W1 three-quarter-height windows (bedrooms and living front) and the standard windows match the HDB plan in 3D, and are labelled on the plan.
 - **Share by link.** **File → Share a link** creates a short link to the exact design, using the system share sheet on phones. Opening it adds the design as a new option.
