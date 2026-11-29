@@ -633,6 +633,8 @@ button.brand:hover { border-color: var(--line-strong); }
 .areachip:hover, .areachip[aria-expanded="true"] { background: var(--surface-2); }
 .topbar .seg.ba { padding: 3px; background: var(--surface-2); border-radius: 11px; }
 .topbar .seg.ba button { height: 32px; }
+#ba-after[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+#ba-before[aria-pressed="true"] { background: var(--warn, #b45309); color: #fff; }
 .topbar .iconbar { padding: 0; }
 .pop.keyspop { left: 50%; transform: translateX(-50%); top: calc(var(--gt) + 64px); width: min(520px, calc(100vw - 32px)); }
 .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 13px; align-items: center; }
@@ -652,6 +654,19 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border: 1px soli
 .abig div b { display: block; font-size: 22px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .abig div small { color: var(--muted); font-size: 12px; }
 .northarrow { display: none !important; }
+.welcome-bg { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: rgba(20, 24, 22, .32); }
+.welcome-bg[hidden] { display: none; }
+.welcome { width: min(520px, 100%); padding: 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow); }
+.welcome h2 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
+.welcome .eyebrow { margin: 0; }
+.wl-sub { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.wl-choices { display: grid; gap: 10px; }
+.wl-c { text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.wl-c b { font-size: 15px; } .wl-c small { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.wl-c:hover, .wl-c:focus-visible { border-color: var(--accent); background: var(--accent-weak); }
+.wl-c[data-wl="bare"] { border-color: var(--accent); }
+.wl-tips { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--muted); }
+.wl-tips span { display: inline-flex; align-items: center; gap: 6px; } .wl-tips b { color: var(--ink); font-weight: 600; }
 @media (max-width: 1100px) { .topbar .brand > div:not(.mark) { display: none; } }
 @media (max-width: 760px) {
   .topbar { height: 52px; gap: 2px; padding: 4px; }
@@ -836,6 +851,16 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border: 1px soli
 
   <div class="card menu" id="menu" hidden></div>
   <div class="toast" id="toast" hidden></div>
+  <div class="welcome-bg" id="welcome" hidden><div class="card welcome" role="dialog" aria-modal="true" aria-labelledby="wl-t">
+    <p class="eyebrow">Blk 74A · #25-509 · 4-Room Type 2</p>
+    <h2 id="wl-t">Plan your flat, to scale</h2>
+    <p class="wl-sub">Drawn from HDB’s plans for your unit: 958 sq ft, every wall and window where it really is. Nothing you do here changes anything outside this device.</p>
+    <div class="wl-choices">
+      <button class="wl-c" data-wl="bare"><b>Start with my empty flat</b><small>The flat as handed over, ready for your own furniture</small></button>
+      <button class="wl-c" data-wl="example"><b>Explore an example layout</b><small>A furnished version to look around first. You can reset to the bare flat any time</small></button>
+    </div>
+    <div class="wl-tips"><span><svg class="ic sm"><use href="#i-map"/></svg><b>Plan</b> to arrange</span><span><svg class="ic sm"><use href="#i-orbit"/></svg><b>3D</b> to see it</span><span><svg class="ic sm"><use href="#i-walk"/></svg><b>Walk</b> to feel the space</span></div>
+  </div></div>
 </div>
 <div id="export" hidden></div>
 
@@ -852,10 +877,10 @@ const V = (x, y1, y2, t) => [x - t / 2, y1, t, y2 - y1];
 const Rc = (x, y, w, h) => [x, y, w, h];
 
 const ROOMS = [
-  { id: 'mb', name: 'Main Bedroom', poly: [[0,0],[3255,0],[3255,4950],[0,4950]], lx: 1700, ly: 3500 },
-  { id: 'br2', name: 'Bedroom 2', poly: [[3255,0],[6055,0],[6055,3850],[3255,3850]], lx: 4650, ly: 2700 },
-  { id: 'br3', name: 'Bedroom 3', poly: [[6055,0],[9355,0],[9355,3850],[6055,3850]], lx: 7300, ly: 2550 },
-  { id: 'liv', name: 'Living / Dining', poly: [[3255,3850],[9355,3850],[9355,1450],[12650,1450],[12650,5150],[10855,5150],[10855,7850],[9055,7850],[9055,6200],[6205,6200],[6205,4950],[3255,4950]], lx: 10850, ly: 4500 },
+  { id: 'mb', name: 'Main Bedroom', poly: [[0,0],[3255,0],[3255,3500],[4280,3500],[4280,4950],[0,4950]], lx: 1700, ly: 3500 },
+  { id: 'br2', name: 'Bedroom 2', poly: [[3255,0],[6055,0],[6055,3500],[3255,3500]], lx: 4650, ly: 2300 },
+  { id: 'br3', name: 'Bedroom 3', poly: [[6055,0],[8945,0],[8945,3500],[6055,3500]], lx: 7400, ly: 2200 },
+  { id: 'liv', name: 'Living / Dining', poly: [[4280,3500],[8945,3500],[8945,1450],[12650,1450],[12650,5150],[10855,5150],[10855,7850],[9055,7850],[9055,6200],[6205,6200],[6205,4950],[4280,4950]], lx: 10850, ly: 4500 },
   { id: 'kit', name: 'Kitchen', poly: [[6205,6200],[9055,6200],[9055,9050],[6205,9050]], lx: 7550, ly: 7650, tiled: true },
   { id: 'yard', name: 'Service Yard', poly: [[4785,6500],[6205,6500],[6205,9050],[4785,9050]], lx: 5500, ly: 7900, tiled: true },
   { id: 'b1', name: 'Bath / WC 1', poly: [[1500,4950],[3840,4950],[3840,6500],[1500,6500]], lx: 2450, ly: 5650, tiled: true, wet: true },
@@ -889,12 +914,12 @@ const WALLS = [
   { id: 'e_bath', kind: 'ext', name: 'Rear wall, bathrooms', rects: [H(1500,5765,6500,150)] },
   { id: 'e_yard', kind: 'ext', name: 'Yard wall, drying rack side', rects: [V(4785,6575,8925,150)] },
   // removable partitions
-  { id: 'p_mb_br2', kind: 'part', name: 'Main Bedroom / Bedroom 2', rects: [V(3255,75,3850,100)], len: 3850 },
-  { id: 'p_mb_cor', kind: 'part', name: 'Main Bedroom / corridor', rects: [V(3255,3850,4000,100), V(3255,4850,4900,100)], len: 1050, door: 'd_mb' },
-  { id: 'p_br2_bot', kind: 'part', name: 'Bedroom 2 / corridor', rects: [H(3305,5050,3850,100), H(5950,6055,3850,100)], len: 2800, door: 'd_br2' },
-  { id: 'p_br2_br3', kind: 'part', name: 'Bedroom 2 / Bedroom 3', rects: [V(6055,300,3850,100)], len: 3550 },
-  { id: 'p_br3_bot', kind: 'part', name: 'Bedroom 3 / corridor', rects: [H(6055,6150,3850,100), H(7050,9355,3850,100)], len: 3300, door: 'd_br3' },
-  { id: 'p_br3_liv', kind: 'part', name: 'Bedroom 3 / Living', rects: [V(9355,1525,3900,100)], len: 2400 },
+  { id: 'p_mb_br2', kind: 'part', name: 'Main Bedroom / Bedroom 2', rects: [V(3255,75,3550,100)], len: 3475 },
+  { id: 'p_mb_cor', kind: 'part', name: 'Main Bedroom / corridor', rects: [V(4280,3450,3640,100), V(4280,4540,4900,100)], len: 1450, door: 'd_mb' },
+  { id: 'p_br2_bot', kind: 'part', name: 'Bedroom 2 / corridor', rects: [H(3305,5050,3500,100), H(5950,6055,3500,100)], len: 2800, door: 'd_br2' },
+  { id: 'p_br2_br3', kind: 'part', name: 'Bedroom 2 / Bedroom 3', rects: [V(6055,300,3550,100)], len: 3200 },
+  { id: 'p_br3_bot', kind: 'part', name: 'Bedroom 3 / corridor', rects: [H(6055,6150,3500,100), H(7050,8995,3500,100)], len: 2890, door: 'd_br3' },
+  { id: 'p_br3_liv', kind: 'part', name: 'Bedroom 3 / Living', rects: [V(8945,1700,3550,100)], len: 1800 },
   { id: 'p_kit_yard', kind: 'part', name: 'Kitchen / Service Yard', rects: [V(6205,6500,7700,100), V(6205,8500,8925,100)], len: 2550, door: 'd_yard' },
   { id: 'w_b1', kind: 'wet', name: 'Bath 1 / Main Bedroom', rects: [H(1500,2500,4950,100), H(3200,3840,4950,100)], len: 2340, door: 'd_b1' },
   { id: 'w_b2', kind: 'wet', name: 'Bath 2 / corridor', rects: [H(3840,4950,4950,100), H(5650,5765,4950,100)], len: 1925, door: 'd_b2' },
@@ -915,11 +940,11 @@ const WINDOWS = [
 // hinge, leaf length, closed angle a0, open angle a1 (deg, SVG coords)
 const DOORS = [
   { id: 'd_main', hx: 9250, hy: 7850, len: 900, a0: 0, a1: -90, main: true },
-  { id: 'd_mb', hx: 3255, hy: 4850, len: 850, a0: -90, a1: 180 },
+  { id: 'd_mb', hx: 4280, hy: 3640, len: 900, a0: 90, a1: 180 },
   { id: 'd_b1', hx: 3200, hy: 4950, len: 700, a0: 180, a1: 90 },
   { id: 'd_b2', hx: 5650, hy: 4950, len: 700, a0: 180, a1: 90 },
-  { id: 'd_br2', hx: 5950, hy: 3850, len: 900, a0: 180, a1: -90 },
-  { id: 'd_br3', hx: 6150, hy: 3850, len: 900, a0: 0, a1: -90 },
+  { id: 'd_br2', hx: 5950, hy: 3500, len: 900, a0: 180, a1: -90 },
+  { id: 'd_br3', hx: 6150, hy: 3500, len: 900, a0: 0, a1: -90 },
   { id: 'd_yard', hx: 6205, hy: 8500, len: 800, a0: -90, a1: 180 },
   { id: 'd_hs', hx: 10855, hy: 5450, len: 800, a0: 90, a1: 180 },
 ];
@@ -1198,12 +1223,12 @@ function starterItems() {
     ['bed_queen', 1075, 1300, 90], ['bedside', 2805, 830, 90], ['bedside', 2805, 2950, 90],
     ['bi_wardrobe', 400, 4200, 180, 2000],
     // Bedroom 2
-    ['bed_ss', 3310, 80, 0], ['desk', 5400, 800, 90], ['ochair', 4700, 1075, 270], ['bi_wardrobe', 3310, 3200, 180, 1500],
+    ['bed_ss', 3310, 80, 0], ['desk', 5400, 800, 90], ['ochair', 4700, 1075, 270], ['bi_wardrobe', 3310, 2850, 180, 1500],
     // Bedroom 3 (study / guest)
-    ['bi_desk', 7000, 80, 0], ['ochair', 7475, 720, 0], ['bi_shelf', 6110, 800, 270], ['bed_single', 8300, 1750, 0],
+    ['bi_desk', 7000, 80, 0], ['ochair', 7475, 720, 0], ['bi_shelf', 6110, 800, 270], ['bed_single', 7775, 1450, 0],
     // Living & dining
-    ['bi_tv', 9405, 1600, 270, 2200], ['rug', 10050, 1700, 90], ['sofa3', 11300, 1650, 90], ['coffee', 10450, 2150, 90], ['plant', 9860, 1560, 0],
-    ['dining6', 6700, 4200, 0],
+    ['bi_tv', 8995, 1720, 270, 1800], ['rug', 9850, 1700, 90], ['sofa3', 11300, 1650, 90], ['coffee', 10250, 2150, 90], ['plant', 9450, 1520, 0],
+    ['dining6', 6840, 4150, 90],
     // Kitchen
     ['bi_kbase', 6330, 8325, 180, 2600], ['bi_kbase', 8330, 6825, 90, 1500], ['bi_ktop', 6330, 8575, 180, 2600],
     ['hob', 8380, 7200, 90], ['sink', 7000, 8425, 180], ['fridge', 6260, 6560, 270],
@@ -1216,14 +1241,14 @@ function starterItems() {
     ['toilet', 4100, 5000, 0], ['bi_vanity', 4950, 5925, 180, 600], ['shower', 3890, 5725, 0, 800, 700],
     // Electrical: ceiling points
     ['e_fan', 950, 1550, 0], ['e_light', 1450, 3650, 0], ['e_light', 4500, 1750, 0], ['e_light', 7550, 1750, 0], ['e_fan', 10250, 2050, 0],
-    ['e_pendant', 7400, 4850, 0], ['e_light', 4550, 4250, 0], ['e_light', 7450, 7350, 0], ['e_light', 5350, 7550, 0],
+    ['e_pendant', 7600, 4950, 0], ['e_light', 4550, 4250, 0], ['e_light', 7450, 7350, 0], ['e_light', 5350, 7550, 0],
     ['e_down', 2550, 5600, 0], ['e_down', 4700, 5600, 0], ['e_light', 9650, 6650, 0], ['e_light', 11600, 6350, 0],
     ['e_down', 9700, 4300, 0], ['e_down', 11900, 4300, 0],
     // Electrical: wall points (rotation puts the back edge on the wall)
     ['e_power', 3105, 950, 90], ['e_power', 3105, 3100, 90], ['e_power', 5905, 1300, 90], ['e_power', 7700, 75, 0],
-    ['e_power', 9405, 2600, 270], ['e_data', 9405, 2900, 270], ['e_power', 6600, 8825, 180], ['e_power', 8000, 8825, 180],
+    ['e_power', 8995, 2500, 270], ['e_data', 8995, 2800, 270], ['e_power', 6600, 8825, 180], ['e_power', 8000, 8825, 180],
     ['e_power', 6255, 7300, 270], ['e_power', 5100, 6575, 0], ['e_switch', 9180, 7600, 270],
-    ['e_ac', 2955, 1600, 90], ['e_ac', 10000, 1525, 0], ['e_ac', 3305, 2200, 270], ['e_ac', 9055, 2200, 90],
+    ['e_ac', 2955, 1600, 90], ['e_ac', 10000, 1525, 0], ['e_ac', 3305, 2200, 270], ['e_ac', 8645, 2200, 90],
   ];
   return L.map(([type, x, y, rot, w, d]) => ({ id: uid(), type, x, y, rot, w: w || CAT[type].w, d: d || CAT[type].d }));
 }
@@ -1353,7 +1378,7 @@ let lastAuto = 0;
 function autoVersion() { const now = Date.now(); if (now - lastAuto < AUTO_EVERY) return; lastAuto = now; addVersion(null, true); }
 /* design options: several complete layouts of the same flat */
 const KEY_DESIGNS = 'bto74a.designs';
-let DS;
+let DS, FRESH = false;
 function saveDesigns() { ls.set(KEY_DESIGNS, JSON.stringify(DS)); }
 (function loadDesigns() {
   try {
@@ -1363,7 +1388,7 @@ function saveDesigns() { ls.set(KEY_DESIGNS, JSON.stringify(DS)); }
       if (d.list.length) { DS = { active: Math.min(Math.max(0, d.active | 0), d.list.length - 1), list: d.list }; S = (hot && hot.data && hot.data.state) ? S : DS.list[DS.active].s; return; }
     }
   } catch (e) {}
-  DS = { active: 0, list: [{ id: uid(), name: 'Option A', s: S }] };
+  FRESH = !ls.get(KEY_CUR); DS = { active: 0, list: [{ id: uid(), name: 'Option A', s: S }] };
   try { Object.entries(JSON.parse(ls.get(KEY_SAVES) || '{}')).forEach(([n, v]) => { try { DS.list.push({ id: uid(), name: n, s: normalize(v.s) }); } catch (e) {} }); } catch (e) {}
 })();
 if (hot && hot.snapshot) { try { hot.snapshot(() => ({ state: S })); } catch (e) {} }
@@ -1374,6 +1399,7 @@ function fmtArea(m2) { return (typeof UI !== 'undefined' && UI.units === 'm') ? 
 const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 const UI = { sel: null, tool: null, main: '3d', cat: 'All', q: '', show: { dims: true, grid: false, furn: true, snap: true, labels: true, elec: true }, measure: null, cam: 'orbit', low: false, menu: null, hintOff: false, finRoom: 'liv', layer: 'layout', walls: 'auto', units: 'ft', seen: {}, tod: 'day', hour: 11, month: new Date().getMonth(), pov: 'third', char: { kind: 'm', m: 177, f: 170 } };
 try { const u = JSON.parse(ls.get(KEY_UI) || '{}'); if (u.show) Object.assign(UI.show, u.show); if (u.hintOff) UI.hintOff = true; if (u.main === '2d') UI.main = '2d'; if (['day', 'sunset', 'night'].includes(u.tod)) { UI.tod = u.tod; UI.hour = { day: 11, sunset: 18.75, night: 21 }[u.tod]; } if (u.hour >= 6 && u.hour <= 23) UI.hour = +u.hour; if (u.month >= 0 && u.month <= 11) UI.month = +u.month; if (u.pov === 'first') UI.pov = 'first'; if (u.ghost) UI.ghost = true; if (['auto', 'full', 'low'].includes(u.walls)) UI.walls = u.walls; if (u.units === 'm') UI.units = 'm'; if (u.seen && typeof u.seen === 'object') UI.seen = u.seen; UI.low = UI.walls === 'low'; if (u.char && (u.char.kind === 'm' || u.char.kind === 'f')) UI.char = { kind: u.char.kind, m: Math.min(220, Math.max(100, +u.char.m || 177)), f: Math.min(220, Math.max(100, +u.char.f || 170)) }; } catch (e) {}
+UI.seen = UI.seen || {}; if (!UI.seen.v3) { UI.show.elec = false; UI.seen.v3 = 1; }
 function saveUI() { ls.set(KEY_UI, JSON.stringify({ show: UI.show, hintOff: UI.hintOff, main: UI.main, tod: UI.tod, hour: UI.hour, month: UI.month, pov: UI.pov, char: UI.char, ghost: !!UI.ghost, walls: UI.walls, units: UI.units, seen: UI.seen })); }
 function validateSel() {
   if (!UI.sel) return;
@@ -1402,7 +1428,7 @@ function walkways() { // gaps between 150 and 600 mm next to furniture are too t
   const list = S.items.filter(it => { const t = CAT[it.type]; return !t.elec && !t.under && !t.over && !NO_WALK_CHECK.has(it.type); });
   const walls = activeWallRects().map(r => ({ r, id: null })), out = [], seen = new Set();
   list.forEach(it => {
-    const f = fp(it), obs = (WALL_GAP_TYPES.has(it.type) ? walls : []).concat(list.filter(o => o !== it).map(o => ({ r: fp(o), id: o.id })));
+    const f = fp(it), obs = walls.concat(list.filter(o => o !== it).map(o => ({ r: fp(o), id: o.id }))); // walls always count, so furniture on the other side of a wall is never 'next to' this item
     ['l', 'r', 't', 'b'].forEach(dir => {
       let best = null;
       obs.forEach(o => {
@@ -1412,7 +1438,7 @@ function walkways() { // gaps between 150 and 600 mm next to furniture are too t
         const gap = dir === 'l' ? f.x - (r.x + r.w) : dir === 'r' ? r.x - (f.x + f.w) : dir === 't' ? f.y - (r.y + r.h) : r.y - (f.y + f.h);
         if (gap < -5) return; if (!best || gap < best.gap) best = { gap, o };
       });
-      if (!best || best.gap < 150 || best.gap >= 600) return;
+      if (!best || best.gap < 150 || best.gap >= 600 || (!best.o.id && !WALL_GAP_TYPES.has(it.type))) return;
       const key = best.o.id ? [it.id, best.o.id].sort().join('|') : it.id + dir; if (seen.has(key)) return; seen.add(key);
       const r = best.o.r; let line;
       if (dir === 'l' || dir === 'r') { const y = (Math.max(f.y, r.y) + Math.min(f.y + f.h, r.y + r.h)) / 2; line = dir === 'l' ? [r.x + r.w, y, f.x, y] : [f.x + f.w, y, r.x, y]; }
@@ -1863,6 +1889,7 @@ function stepTween(t) {
   return true;
 }
 function camOrbit(animate = true) {
+  autoMini();
   UI.moveId = null; UI.charOpen = false; if (typeof renderCharPop === 'function') renderCharPop();
   UI.cam = 'orbit'; setScenery(); renderJoy();
   const { pos, tgt, fov } = overviewPose();
@@ -1880,7 +1907,9 @@ function safeRects() { // free screen area as fractions of the 3D canvas; one ca
   const tb = R('#topbar'); if (tb) t = Math.max(t, tb.bottom - c.top + 12);
   const rail = R('#rail'); if (rail) { if (rail.height > rail.width) l = Math.max(l, rail.right - c.left + 12); else b = Math.min(b, rail.top - c.top - 12); }
   if (!compactUI()) b = Math.min(b, H - 60); // hint / selection bar
-  const out = [{ l, t, r, b }], mi = R('#mini');
+  let mi = R('#mini');
+  if (mi && $('#mini').classList.contains('collapsed')) { const top = mi.top - c.top < H / 2; mi = { left: mi.right - 44, right: mi.right, top: top ? mi.top : mi.bottom - 44, bottom: top ? mi.top + 44 : mi.bottom }; } // it may still be shrinking
+  const out = [{ l, t, r, b }];
   if (mi) {
     out.length = 0; const top = mi.top - c.top < H / 2;
     out.push({ l, t, r: Math.min(r, mi.left - c.left - 12), b });
@@ -1981,7 +2010,7 @@ function camWalk(x, z, dir, how) {
   const entering = UI.cam !== 'walk';
   if (!dir) { if (!entering) dir = V3v(Math.sin(AV.yaw), 0, Math.cos(AV.yaw)); else { dir = new THREE.Vector3(); camera.getWorldDirection(dir); } }
   dir = V3v(dir.x, 0, dir.z); if (dir.lengthSq() < 1e-6) dir.set(0, 0, -1); dir.normalize();
-  UI.cam = 'walk'; AV.x = x; AV.z = z; AV.vx = AV.vz = 0; AV.y = 0; AV.vy = 0; AV.lastY = 0; AV.dest = null; if (destRing) destRing.visible = false; AV.yaw = Math.atan2(dir.x, dir.z); placeAvatar();
+  UI.cam = 'walk'; autoMini(); AV.x = x; AV.z = z; AV.vx = AV.vz = 0; AV.y = 0; AV.vy = 0; AV.lastY = 0; AV.dest = null; if (destRing) destRing.visible = false; AV.yaw = Math.atan2(dir.x, dir.z); placeAvatar();
   setScenery(); renderJoy();
   const pose = walkPose(dir), fin = () => setControls(walkControls());
   const jump = () => { camera.position.copy(pose.pos); controls.target.copy(pose.tgt); camera.fov = pose.fov; camera.updateProjectionMatrix(); fin(); controls.update(); };
@@ -2318,7 +2347,7 @@ function applyTOD(render = true) {
 
 /* ---- Room labels in 3D: HTML tags projected from floor positions ---- */
 const labelLayer = document.createElement('div'); labelLayer.className = 'labels3d'; labelLayer.setAttribute('aria-hidden', 'false');
-const LABEL_AT = { mb: [1.5, 3.3], br2: [4.65, 2.75], br3: [7.4, 2.75], liv: [10.9, 3.0], kit: [7.6, 7.3], yard: [5.5, 7.9], b1: [2.6, 5.75], b2: [4.85, 5.75], hs: [11.75, 6.5] };
+const LABEL_AT = { mb: [1.5, 3.3], br2: [4.65, 2.2], br3: [7.4, 2.2], liv: [10.9, 3.0], kit: [7.6, 7.3], yard: [5.5, 7.9], b1: [2.6, 5.75], b2: [4.85, 5.75], hs: [11.75, 6.5] };
 const LABELS = ROOMS.map(r => ({ id: r.id, x: LABEL_AT[r.id][0], z: LABEL_AT[r.id][1], html: `${esc(r.name)}<small>${fmtArea(r.area)}</small>` }))
   .concat([{ id: 'entrance', x: 9.7, z: 8.35, html: '<svg class="ic"><use href="#i-door"/></svg>Entrance', cls: 'entrance' }]);
 function labelText(L) { const r = ROOM_BY[L.id]; return r ? `${esc(r.name)}<small>${fmtArea(r.area)}</small>` : L.html; }
@@ -2785,7 +2814,7 @@ function bind3D() {
 ================================================================ */
 function setMain(m) {
   if (m === '3d' && !V3.ready) m = '2d';
-  UI.main = m; saveUI();
+  UI.main = m; saveUI(); autoMini();
   const main = $('#view-main'), mini = $('#view-mini');
   if (m === '3d') { main.appendChild(cv); mini.appendChild(svg); } else { main.appendChild(svg); mini.appendChild(cv); }
   main.appendChild(labelLayer); if (V3.ready) updateLabels();
@@ -2799,7 +2828,12 @@ function setMain(m) {
 }
 $('#mini-swap').onclick = e => { e.stopPropagation(); setMain(UI.main === '3d' ? '2d' : '3d'); };
 $('#view-mini').addEventListener('click', () => { if (UI.main === '2d' && V3.ready) setMain('3d'); });
-$('#mini-toggle').onclick = () => { const c = $('#mini').classList.toggle('collapsed'); $('#app').classList.toggle('mini-collapsed', c); $('#mini-toggle').title = c ? 'Show map' : 'Hide map'; if (!c) requestAnimationFrame(() => { fitView(); size3D(); }); };
+function setMini(c) { $('#mini').classList.toggle('collapsed', c); $('#app').classList.toggle('mini-collapsed', c); $('#mini-toggle').title = c ? 'Show map' : 'Hide map'; if (!c) requestAnimationFrame(() => { fitView(); size3D(); }); }
+function autoMini() { // phones: the overview gets the whole screen; the map comes back for walking and plan view
+  if (UI.miniUser || !window.matchMedia('(max-width: 760px)').matches) return;
+  const c = UI.main === '3d' && UI.cam !== 'walk'; if ($('#mini').classList.contains('collapsed') !== c) setMini(c);
+}
+$('#mini-toggle').onclick = () => { UI.miniUser = true; setMini(!$('#mini').classList.contains('collapsed')); };
 
 /* top-centre controls depend on the main view */
 function renderTC() {
@@ -2886,7 +2920,7 @@ function select(sel) {
 }
 /* Place mode: the new item follows the pointer; click to drop it, R rotates, Esc cancels */
 function startPlacing(type) {
-  if (readOnly()) return; cancelPlacing();
+  if (readOnly()) return; cancelPlacing(); if (CAT[type].elec && !UI.show.elec) { UI.show.elec = true; saveUI(); }
   const t = CAT[type], snap = JSON.stringify(S); let c = null;
   if (UI.main === '3d' && V3.ready) c = UI.cam === 'walk' ? { x: (AV.x + Math.sin(AV.yaw) * 1.4) * 1000, y: (AV.z + Math.cos(AV.yaw) * 1.4) * 1000 } : V3.floorAtCenter();
   if (!c) c = { x: VB.x + VB.w / 2, y: VB.y + VB.h / 2 };
@@ -2904,6 +2938,7 @@ function rotatePlacing(deg) { const it = S.items.find(i => i.id === UI.placing.i
 function commitPlacing() { const P = UI.placing; if (!P) return; UI.placing = null; pushUndo(P.snap); persist(); const it = S.items.find(i => i.id === P.id); renderAll(); if (it) toast(`${it.label || CAT[it.type].name} placed`); }
 function cancelPlacing() { const P = UI.placing; if (!P) return; UI.placing = null; S.items = S.items.filter(i => i.id !== P.id); if (UI.sel && UI.sel.id === P.id) UI.sel = null; renderAll(); }
 function addItem(type, cx, cy) {
+  if (CAT[type].elec && !UI.show.elec) { UI.show.elec = true; saveUI(); }
   if (cx == null) {
     let p = null;
     if (UI.main === '3d' && V3.ready && UI.cam === 'walk') p = { x: (AV.x + Math.sin(AV.yaw) * 1.4) * 1000, y: (AV.z + Math.cos(AV.yaw) * 1.4) * 1000 };
@@ -3656,7 +3691,7 @@ $('#export').addEventListener('click', e => {
 
 /* ---------------- Toast ---------------- */
 let toastT;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2200); }
+function toast(msg, ms) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, ms || 2200); }
 
 /* ---------------- Render orchestration ---------------- */
 function renderAll() {
@@ -3680,8 +3715,17 @@ $('#view-main').appendChild(cv);
 $('#view-main').appendChild(labelLayer); labelLayer.hidden = true;
 $('#loading').hidden = false;
 checkSharedLink();
-init3D().then(() => { $('#loading').hidden = true; setMain(UI.main === '2d' ? '2d' : '3d'); })
-  .catch(() => { $('#loading').hidden = true; V3.failed = true; cv.remove(); setMain('2d'); $('#mini').hidden = true; toast('3D couldn’t load, so you’re in plan view. Check your connection and reload.'); });
+function afterBoot() {
+  if (FRESH && !UI.seen.welcome && !location.hash.includes('d=')) { $('#welcome').hidden = false; return; }
+  if (!FRESH && !UI.seen.geo2) { UI.seen.geo2 = 1; saveUI(); const n = typeof allIssues === 'function' ? allIssues().red : 0; toast('Walls now match HDB’s plan for #25-509 exactly: Bedrooms 2 and 3 and the Main Bedroom door moved.' + (n ? ' Open Checks to see furniture that now overlaps.' : ''), 9000); }
+}
+$('#welcome').addEventListener('click', e => {
+  const b = e.target.closest('[data-wl]'); if (!b) return;
+  UI.seen.welcome = 1; UI.seen.geo2 = 1; saveUI(); $('#welcome').hidden = true;
+  if (b.dataset.wl === 'bare') { mutate(() => { S = bareHouse(); UI.sel = null; }); undoStack.length = 0; renderTop(); toast('Your empty flat. Open Furnish to add things.', 4000); }
+});
+init3D().then(() => { $('#loading').hidden = true; setMain(UI.main === '2d' ? '2d' : '3d'); afterBoot(); })
+  .catch(() => { $('#loading').hidden = true; V3.failed = true; cv.remove(); setMain('2d'); $('#mini').hidden = true; toast('3D couldn’t load, so you’re in plan view. Check your connection and reload.'); afterBoot(); });
 })();
 </script>
 </body><!--shell-->

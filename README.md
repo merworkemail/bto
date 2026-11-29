@@ -4,7 +4,12 @@ An in-browser renovation planner for the HDB **4-Room Type 2** unit **#25-509** 
 
 It's a single `index.html` file with no build step. Open it in a browser to use it.
 
+**Accuracy.** The walls were checked by overlaying them on HDB's Blk 74A floor plan for storeys 16 to 47 (the plan that covers level 25), at the plan's own scale bar. Outer walls, columns, bedrooms, bathrooms, kitchen, yard, shelter and entrance line up to within about 0.1 m. The Main Bedroom is L-shaped, with a small lobby in front of its en-suite (Bath / WC 1) and its door on the far side of that lobby, as on HDB's plan.
+
 ## How it works
+
+On your first visit, choose **Start with my empty flat** or **Explore an example layout**. You can switch later with File → Reset.
+
 
 The 3D model fills the screen, and the controls float on top of it so they don't crowd the model:
 
@@ -26,7 +31,7 @@ The 3D model fills the screen, and the controls float on top of it so they don't
 
   These lines add up to HDB's total. Room areas everywhere in the app use the same units.
 - **Automatic cut-away.** Walls on the camera's side of the flat drop to low stubs, the way life-sim games do it, so you can always see into the room you're looking at. The 3D view opens fitted to the screen, with the whole flat visible between the controls. In Walk mode, only walls between the camera and your figure are cut, and furniture near the camera or in the line of sight turns see-through. In small rooms like the bathrooms, the camera looks down more steeply. **Go to** a room places you on free floor, with the camera where nothing tall is in the way.
-- **Plan inset (bottom right).** A live floor plan with your position and view cone. Its buttons appear when you hover over it; scroll or pinch to zoom it. Click a room on it to go there, or press **Tab** to swap the plan and the 3D view.
+- **Plan inset (bottom right).** A live floor plan with your position and view cone. Its buttons appear when you hover over it; scroll or pinch to zoom it. Click a room on it to go there, or press **Tab** to swap the plan and the 3D view. On phones it folds away in the 3D overview, so the flat gets the whole screen, and comes back for walking and plan view.
 - **Tool rail (left).** Furnish, Finishes, Walls, Measure and Checks. Each tool opens one panel, and only that panel.
 - **Selection bar (bottom).** A single row with the selected thing's name and its actions. Size and colour appear in a small card above it.
 - **Click to place.** Click an item in the catalogue and it follows your cursor. Press **R** to rotate it, click to drop it, or press **Esc** to cancel. On touch screens the item is added in the room you're looking at.
@@ -36,8 +41,8 @@ The 3D model fills the screen, and the controls float on top of it so they don't
 ## Features
 
 - **Design options.** Click the house name at the top left to keep several complete versions of the flat (Option A, B, C…). Each has its own layout and finishes. You can duplicate, rename or delete them, and **Compare** them side by side.
-- **Before / After.** One switch (or the **B** key) flips between the flat as handed over and your design. The Before view is read-only.
-- **Electrical layout.** Place ceiling lights, downlights, pendants, fans, power points, data points, switches and aircon units. They show as standard symbols on the plan and appear in 3D.
+- **Before / After.** One switch (or the **B** key) flips between the flat as handed over and your design. The Before view is read-only and is highlighted while it's on.
+- **Electrical layout.** Electrical symbols stay off the plan until you choose the **Electrical** layer, switch them on in View, or add an electrical item. Place ceiling lights, downlights, pendants, fans, power points, data points, switches and aircon units. They show as standard symbols on the plan and appear in 3D.
 - **Ceilings.** Choose no false ceiling, a flat false ceiling, or cove lighting (an L-box with an LED strip) per room. Ceilings, lights and fans show in Walk mode, and cove lighting glows at sunset and at night.
 - **Export pack.** **File → Open export pack** builds printable A4 pages: the floor plan with dimensions and electrical symbols, 3D views, a room schedule, and electrical and carpentry schedules. Print or save it as PDF, or download the plan and 3D views as images.
 - **Walk mode built for comfort.**
@@ -65,7 +70,7 @@ The 3D model fills the screen, and the controls float on top of it so they don't
   - The common corridor and lift lobby outside the front door can be walked, and you can't step off the edge.
 - **Versions and history.** Your design saves continuously on each device. Under **File → Versions & history** you can save named versions of each design option. A safety copy is kept automatically just before any reset or restore.
 - **Doors.** Tap any door in 2D or 3D to open or close it, or use the all-doors button.
-- **Layout checks.** The **Checks** tool flags three problems, and a badge shows the count:
+- **Layout checks.** The **Checks** tool flags three problems (walls count, so furniture in the next room is never reported as too close), and a badge shows the count:
   - furniture that stops a door from opening (the blocked swing shows red on the plan);
   - overlapping items;
   - walkways under 600 mm.
