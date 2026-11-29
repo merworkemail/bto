@@ -56,7 +56,7 @@
     --stage: #151a17; --ground: #1c221e; --surface: #1d2320; --surface-2: #252c28; --ink: #e7ece9; --muted: #9aa69f; --line: #2c3430; --line-strong: #3a443f;
     --accent: #4cc3a4; --accent-weak: #1d3a32; --on-accent: #08130f;
     --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 30px rgba(0,0,0,.45); --shadow-sm: 0 1px 2px rgba(0,0,0,.4), 0 4px 12px rgba(0,0,0,.3);
-    --paper: #1e2420; --struct: #d7ded9; --wall-ext: #8c9690; --wall: #58625c; --furn: #2a322e; --furn-soft: #343e39; --furn-line: #cbd5cf; --built: #23352f; --rug: #3a3a33;
+    --paper: #1e2420; --struct: #d7ded9; --wall-ext: #8c9690; --wall: #738078; --furn: #2a322e; --furn-soft: #343e39; --furn-line: #cbd5cf; --built: #23352f; --rug: #3a3a33;
     --grid: rgba(231, 236, 233, .06); --warn: #e0a24a; --danger: #f0735f; --danger-weak: #3d201b; --floor-filter: brightness(.62) saturate(.85);
     --g1: #e07a60; --g2: #dcae55; --g3: #74b488; --g4: #5fa2c6; --g5: #a98bc9; --g6: #aab565; --g7: #d685ad; --elec: #fb923c;
     color-scheme: dark;
@@ -66,7 +66,7 @@
   --stage: #151a17; --ground: #1c221e; --surface: #1d2320; --surface-2: #252c28; --ink: #e7ece9; --muted: #9aa69f; --line: #2c3430; --line-strong: #3a443f;
   --accent: #4cc3a4; --accent-weak: #1d3a32; --on-accent: #08130f;
   --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 30px rgba(0,0,0,.45); --shadow-sm: 0 1px 2px rgba(0,0,0,.4), 0 4px 12px rgba(0,0,0,.3);
-  --paper: #1e2420; --struct: #d7ded9; --wall-ext: #8c9690; --wall: #58625c; --furn: #2a322e; --furn-soft: #343e39; --furn-line: #cbd5cf; --built: #23352f; --rug: #3a3a33;
+  --paper: #1e2420; --struct: #d7ded9; --wall-ext: #8c9690; --wall: #738078; --furn: #2a322e; --furn-soft: #343e39; --furn-line: #cbd5cf; --built: #23352f; --rug: #3a3a33;
   --grid: rgba(231, 236, 233, .06); --warn: #e0a24a; --danger: #f0735f; --danger-weak: #3d201b; --floor-filter: brightness(.62) saturate(.85);
   --g1: #e07a60; --g2: #dcae55; --g3: #74b488; --g4: #5fa2c6; --g5: #a98bc9; --g6: #aab565; --g7: #d685ad; --elec: #fb923c;
   color-scheme: dark;
@@ -216,6 +216,9 @@ svg.ic.sm { width: 16px; height: 16px; }
 .opt .t small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
 .sw { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line-strong); }
+.sw { position: relative; }
+.sw[aria-pressed="true"]::after { content: "\2713"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 14px; font-weight: 700; text-shadow: 0 0 3px rgba(0,0,0,.7); }
+.sw.none[aria-pressed="true"]::after { color: var(--ink); text-shadow: none; }
 .sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
 .sw.none { background: repeating-linear-gradient(45deg, var(--surface) 0 4px, var(--line-strong) 4px 5px); }
 .sw.sq { border-radius: 9px; width: 44px; }
@@ -300,6 +303,9 @@ details.more > summary::-webkit-details-marker { display: none; }
 .mini-head { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; align-items: center; z-index: 2; pointer-events: none; }
 .mini-head > * { pointer-events: auto; }
 .mini-label { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; background: var(--surface); color: var(--muted); padding: 3px 8px; border-radius: 999px; box-shadow: var(--shadow-sm); }
+.mini-n { width: 28px; height: 28px; background: var(--surface); border-radius: 8px; box-shadow: var(--shadow-sm); }
+.zoom { display: none !important; }
+.mini.collapsed .mini-n, .mini.collapsed [data-mz] { display: none; }
 .mini-head .iconbtn { width: 30px; height: 30px; background: var(--surface); box-shadow: var(--shadow-sm); border-radius: 8px; }
 .view-mini { position: absolute; inset: 0; background: var(--paper); cursor: pointer; overflow: hidden; overflow: clip; }
 .view-mini > svg, .view-mini > canvas { width: 100%; height: 100%; display: block; }
@@ -334,7 +340,7 @@ textarea { width: 100%; min-height: 72px; border: 1px solid var(--line-strong); 
 .wall.k-ext rect { fill: var(--wall-ext); }
 .wall.k-part rect, .wall.k-wet rect { fill: var(--wall); cursor: pointer; }
 .wall.k-wet rect { stroke: var(--wall-ext); stroke-width: .8px; stroke-dasharray: 3 2; }
-.wall.k-struct rect, .wall.k-ext rect { cursor: pointer; }
+.wall.k-struct rect, .wall.k-ext rect { cursor: help; }
 .wall.k-part:hover rect, .wall.k-wet:hover rect { fill: var(--accent); }
 .wall.removed rect { fill: transparent; stroke: var(--danger); stroke-width: 1.2px; stroke-dasharray: 5 4; }
 .wall.removed:hover rect { fill: var(--danger-weak); }
@@ -357,6 +363,10 @@ textarea { width: 100%; min-height: 72px; border: 1px solid var(--line-strong); 
 .fdash { fill: none; stroke: var(--furn-line); stroke-width: 1px; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; }
 .rugf { fill: var(--rug); stroke: var(--furn-line); stroke-width: .8px; vector-effect: non-scaling-stroke; opacity: .9; }
 .item.built .fl { fill: var(--built); }
+#plan.layer-hack .item { opacity: .18; }
+#plan.layer-hack .wall.k-part rect, #plan.layer-hack .wall.k-wet rect { fill: var(--accent); }
+#plan.layer-elec .item:not(.elec) { opacity: .2; }
+#plan.layer-elec .item.elec .el, #plan.layer-elec .item.elec .el-l { stroke-width: 2.2px; }
 .el { fill: var(--paper); stroke: var(--elec); stroke-width: 1.4px; vector-effect: non-scaling-stroke; }
 .el-l { fill: none; stroke: var(--elec); stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
 .el-f { fill: var(--elec); }
@@ -368,6 +378,9 @@ textarea { width: 100%; min-height: 72px; border: 1px solid var(--line-strong); 
 .handle { fill: var(--accent); stroke: var(--paper); stroke-width: 2px; vector-effect: non-scaling-stroke; cursor: nwse-resize; }
 .handle.rot { cursor: pointer; }
 .clr { stroke: var(--accent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.clr.ok { stroke: var(--accent); stroke-width: 1.6px; }
+.clr.tight { stroke: var(--warn); stroke-width: 1.8px; }
+.clr.bad { stroke: var(--danger); stroke-width: 2px; }
 .clr-t { font: 500 140px var(--mono); fill: var(--accent); text-anchor: middle; paint-order: stroke; stroke: var(--paper); stroke-width: 40px; }
 .meas { stroke: var(--warn); stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .meas-t { font: 600 200px var(--mono); fill: var(--warn); text-anchor: middle; paint-order: stroke; stroke: var(--paper); stroke-width: 50px; }
@@ -389,7 +402,7 @@ textarea { width: 100%; min-height: 72px; border: 1px solid var(--line-strong); 
   .phone-only { display: grid !important; }
   .desk-only, .tod-full { display: none !important; }
   .tod-cycle { display: inline-flex !important; }
-  .brand > div { display: none; }
+  .brand > div:not(.mark) { display: none; }
   .brand { padding: 6px; }
   .brand .mark { width: 32px; height: 32px; }
   .tc .seg button span { display: none; }
@@ -408,10 +421,10 @@ textarea { width: 100%; min-height: 72px; border: 1px solid var(--line-strong); 
   .zoom { display: none; }
   .rl { font-size: 11px; padding: 3px 8px; }
   .rl small { display: none; }
-  .mini-label { display: none; }
+  .mini-label, .mini-n, [data-mz] { display: none !important; }
   .mini-head .iconbtn { width: 28px; height: 28px; }
   .selbar { flex-wrap: nowrap; padding: 5px; gap: 2px; }
-  .selbar.expanded { flex-wrap: wrap; }
+  
   .selbar .sep { display: none; }
   .selbar .dims { display: none; }
 
@@ -504,12 +517,13 @@ textarea { width: 100%; min-height: 72px; border: 1px solid var(--line-strong); 
 /* custom item form */
 .addform { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
 .addform .full { grid-column: 1 / -1; }
-.sb-extra { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center; padding: 8px 4px 2px; border-top: 1px solid var(--line); margin-top: 4px; font-size: 12px; color: var(--muted); }
+.selbar { position: relative; flex-wrap: nowrap; }
+.sb-extra { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(560px, calc(100vw - 32px)); display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: center; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); font-size: 12px; color: var(--muted); }
 .sb-extra .swatches { gap: 6px; }
 .sb-extra .sw { width: 26px; height: 26px; }
 .sb-extra input { width: 76px; height: 32px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); padding: 0 8px; font-size: 13px; color: var(--ink); }
 .sb-extra label { display: flex; align-items: center; gap: 4px; }
-.cdims { display: none; gap: 10px; }
+.cdims { display: flex; gap: 10px; }
 .colchip { width: 18px; height: 18px; border-radius: 5px; border: 1px solid var(--line-strong); }
 .selbar.expanded { flex-wrap: wrap; }
 /* brand as design switcher */
@@ -541,7 +555,7 @@ button.brand:hover { border-color: var(--line-strong); }
 .joy { position: absolute; left: calc(var(--gl) + var(--rail-w) + 16px); bottom: var(--gb); width: 124px; height: 124px; border-radius: 50%; background: color-mix(in srgb, var(--surface) 72%, transparent); border: 1px solid var(--line-strong); box-shadow: var(--shadow-sm); touch-action: none; z-index: 4; }
 .jumpbtn { position: absolute; right: var(--gr); bottom: calc(var(--gb) + 24px); width: 72px; height: 72px; border-radius: 50%; font-weight: 600; font-size: 13px; z-index: 4; box-shadow: var(--shadow); }
 .jumpbtn:active { transform: scale(.94); }
-.app.walking .zoom { display: flex !important; }
+@media (max-width: 760px) { .app.walking .zoom { display: flex !important; } }
 .joy i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: var(--ink); opacity: .85; }
 /* export pack */
 #export { position: fixed; inset: 0; z-index: 60; overflow: auto; background: #dfe3df; color: #17201c; color-scheme: light;
@@ -585,6 +599,76 @@ button.brand:hover { border-color: var(--line-strong); }
   .pages { padding: 0; gap: 0; }
   .page { width: 100%; min-height: 0; box-shadow: none; padding: 0; break-after: page; page-break-after: always; }
 }
+/* ---- Top bar: one clean strip ---- */
+.topbar { position: absolute; top: var(--gt); left: var(--gl); right: var(--gr); height: 56px; display: flex; align-items: center; gap: 4px; padding: 6px; z-index: 6; }
+.topbar .brand { position: static; display: flex; align-items: center; gap: 10px; padding: 4px 10px 4px 4px; border-radius: 10px; border: 0; background: none; box-shadow: none; min-width: 0; }
+.topbar .brand:hover { background: var(--surface-2); }
+.topbar .brand small { white-space: nowrap; }
+.tsep { width: 1px; height: 28px; background: var(--line); margin: 0 6px; flex: none; }
+.tspace { flex: 1; min-width: 0; }
+.topbar .where { position: static; transform: none; box-shadow: none; border: 0; background: var(--surface-2); height: 36px; padding: 0 12px; border-radius: 10px; margin-left: 4px; }
+.pop.roomlist2 { top: calc(var(--gt) + 64px); }
+.topbar .tc { position: relative; top: auto; left: auto; transform: none; display: flex; gap: 6px; align-items: center; }
+.seg.mode { background: var(--surface-2); border-radius: 11px; padding: 3px; }
+.seg.mode button { height: 32px; }
+.seg.mode button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+.seg.mode button span { display: inline !important; }
+.viewbtn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border-radius: 10px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.viewbtn:hover, .viewbtn[aria-expanded="true"] { background: var(--surface-2); color: var(--ink); }
+.viewbtn .chev { width: 14px; height: 14px; transform: rotate(90deg); }
+.viewpop { position: absolute; top: 48px; left: 0; width: 320px; padding: 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow); z-index: 20; }
+.vrow2 { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
+.vrow2 > span { color: var(--muted); }
+.vrow2 .seg { padding: 3px; background: var(--surface-2); border-radius: 10px; }
+.vrow2 .seg button { height: 30px; padding: 0 10px; font-size: 12.5px; color: var(--muted); }
+.vrow2 .seg button span { display: inline !important; }
+.vrow2 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+.vrow2 .switch[aria-checked="true"] { background: var(--accent); }
+.vtitle { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 2px 0 -4px; }
+.ph-row { display: none !important; }
+.areachip { display: flex; flex-direction: column; align-items: flex-end; padding: 3px 10px; border-radius: 10px; line-height: 1.2; }
+.areachip b { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.areachip small { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.areachip:hover, .areachip[aria-expanded="true"] { background: var(--surface-2); }
+.topbar .seg.ba { padding: 3px; background: var(--surface-2); border-radius: 11px; }
+.topbar .seg.ba button { height: 32px; }
+.topbar .iconbar { padding: 0; }
+.pop.keyspop { left: 50%; transform: translateX(-50%); top: calc(var(--gt) + 64px); width: min(520px, calc(100vw - 32px)); }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 13px; align-items: center; }
+.keys span:nth-child(odd) { white-space: nowrap; color: var(--muted); }
+kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 6px; font: 600 11.5px var(--font); text-align: center; color: var(--ink); background: var(--surface-2); }
+.pop.areapop { left: auto; right: var(--gr); top: calc(var(--gt) + 64px); width: min(360px, calc(100vw - 32px)); }
+.arow { display: grid; grid-template-columns: minmax(0, 1fr) 110px 70px; gap: 10px; align-items: center; font-size: 12.5px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.arow .bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.arow .bar i { display: block; height: 100%; background: var(--accent); opacity: .55; }
+.arow span:last-child { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.abig { display: flex; gap: 18px; }
+.abig div b { display: block; font-size: 22px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.abig div small { color: var(--muted); font-size: 12px; }
+.northarrow { display: none !important; }
+@media (max-width: 1100px) { .topbar .brand > div:not(.mark) { display: none; } }
+@media (max-width: 760px) {
+  .topbar { height: 52px; gap: 2px; padding: 4px; }
+  .topbar .tsep, .topbar .seg.ba, .topbar #redo, .areachip small { display: none; }
+  .seg.mode button { width: 40px; padding: 0; justify-content: center; }
+  .seg.mode button span, .viewbtn span { display: none !important; }
+  .viewbtn .chev { display: none; }
+  .viewbtn { padding: 0 8px; }
+  .areachip { padding: 3px 6px; }
+  .areachip b { font-size: 13px; }
+  .ph-row { display: flex !important; }
+  .viewpop .vrow2 { flex-wrap: wrap; row-gap: 6px; }
+  .viewpop .vrow2 .seg { flex: 1 1 200px; display: flex; }
+  .viewpop .vrow2 .seg button { flex: 1; justify-content: center; padding: 0 6px; }
+  .viewpop { position: fixed; left: var(--gl); right: var(--gr); width: auto; top: calc(var(--gt) + 60px); max-height: 70vh; overflow-y: auto; }
+  .mini, .mini.collapsed { top: calc(var(--gt) + 64px); }
+  .where, .bchip, .toast { top: calc(var(--gt) + 64px); }
+  .topbar .where { display: none !important; }
+  .pop.roomlist2 { top: calc(var(--gt) + 108px); left: var(--gl); transform: none; }
+  .pop.charpop, .pop.sunpop, .pop.areapop { top: calc(var(--gt) + 64px); }
+  .northarrow { display: none !important; }
+}
+@media (max-height: 500px) and (min-width: 761px) { .topbar { height: 46px; } .rail, .drawer { top: calc(var(--gt) + 56px); } .areachip small { display: none; } .seg.mode button { width: 40px; padding: 0; justify-content: center; } .seg.mode button span { display: none !important; } .jumpbtn { right: calc(var(--gr) + var(--mini-w) + 12px); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head><!--shell-->
@@ -647,17 +731,11 @@ button.brand:hover { border-color: var(--line-strong); }
   <div class="view-main" id="view-main"></div>
   <div class="loading" id="loading" hidden><span>Building your flat in 3D…</span></div>
 
-  <button class="card brand" id="brand" aria-haspopup="dialog" title="Design options">
-    <div class="mark"><svg class="ic"><use href="#i-home"/></svg></div>
-    <div><b>Blk 74A · #25-509</b><small id="brand-sub">89 m²</small></div>
-  </button>
   <div class="card pop" id="designs" hidden role="dialog" aria-label="Design options"></div>
   <div class="card bchip" id="bchip" hidden><span class="bt-long">As handed over · read-only</span><span class="bt-short">Before · read-only</span><button class="btn sm" id="bchip-back">Back to After</button></div>
   <div class="joy" id="joy" hidden aria-label="Walk joystick"><i id="joy-knob"></i></div>
   <button class="card jumpbtn" id="jump-btn" hidden aria-label="Jump">Jump</button>
 
-  <div class="tc" id="tc"></div>
-  <button class="card where" id="where" hidden aria-haspopup="listbox" title="Go to another room"></button>
   <div class="card pop roomlist2" id="where-list" hidden role="listbox" aria-label="Go to room"></div>
   <div class="fade" id="fade"></div>
   <svg class="northarrow" id="north" viewBox="-22 -22 44 44" role="img" aria-label="North arrow"><circle r="20" fill="var(--surface)" stroke="var(--line-strong)"/><g id="north-rot"><path d="M0 -15 L5 3 L0 0 L-5 3 Z" fill="var(--danger)"/><path d="M0 15 L5 -3 L0 0 L-5 -3 Z" fill="var(--muted)" opacity=".5"/></g><text id="north-n" text-anchor="middle" font-size="7" font-weight="700" fill="var(--ink)" font-family="Inter, sans-serif">N</text></svg>
@@ -665,16 +743,45 @@ button.brand:hover { border-color: var(--line-strong); }
   <div class="card pop sunpop" id="sun-pop" hidden role="dialog" aria-label="Sun study"></div>
   <div class="card pop sharepop" id="share-pop" hidden role="dialog" aria-label="Share"></div>
 
-  <div class="tr">
-    <div class="card seg ba" role="group" aria-label="Compare with the flat as handed over">
+  <header class="card topbar" id="topbar">
+    <button class="brand" id="brand" aria-haspopup="dialog" title="Design options">
+      <div class="mark"><svg class="ic"><use href="#i-home"/></svg></div>
+      <div><b>Blk 74A · #25-509</b><small id="brand-sub"></small></div>
+    </button>
+    <span class="tsep"></span>
+    <div class="tc" id="tc"></div>
+    <button class="where" id="where" hidden aria-haspopup="listbox" title="Go to another room"></button>
+    <div class="tspace"></div>
+    <button class="areachip" id="area-chip" aria-haspopup="dialog" title="Floor area"><b id="area-main">958 sq ft</b><small id="area-sub"></small></button>
+    <span class="tsep"></span>
+    <div class="seg ba" role="group" aria-label="Compare with the flat as handed over">
       <button id="ba-before" aria-pressed="false" title="The flat as handed over (B)">Before</button>
       <button id="ba-after" aria-pressed="true" title="Your design (B)">After</button>
     </div>
-    <div class="card iconbar">
+    <div class="iconbar">
       <button class="iconbtn" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="ic"><use href="#i-undo"/></svg></button>
       <button class="iconbtn" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg class="ic"><use href="#i-redo"/></svg></button>
     </div>
-    <button class="card iconbtn" id="menu-btn" title="File: export, share, reset" aria-label="File"><svg class="ic"><use href="#i-folder"/></svg></button>
+    <button class="iconbtn" id="menu-btn" title="File: share, versions, export, reset" aria-label="File"><svg class="ic"><use href="#i-folder"/></svg></button>
+  </header>
+  <div class="card pop areapop" id="area-pop" hidden role="dialog" aria-label="Floor area"></div>
+  <div class="card pop keyspop" id="keys-pop" hidden role="dialog" aria-label="Keyboard shortcuts">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3>Keyboard shortcuts</h3><button class="iconbtn" data-keysclose="1" aria-label="Close"><svg class="ic sm"><use href="#i-close"/></svg></button></div>
+    <div class="keys">
+      <span><kbd>R</kbd> / <kbd>Shift</kbd>+<kbd>R</kbd></span><span>Rotate the selected or new item</span>
+      <span><kbd>Del</kbd></span><span>Delete the selected item</span>
+      <span><kbd>Ctrl</kbd>+<kbd>D</kbd></span><span>Duplicate</span>
+      <span><kbd>Ctrl</kbd>+<kbd>Z</kbd> · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></span><span>Undo · redo</span>
+      <span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></span><span>Nudge 10 mm (with Shift: 100 mm)</span>
+      <span><kbd>Esc</kbd></span><span>Cancel, deselect or close</span>
+      <span><kbd>Tab</kbd></span><span>Swap plan and 3D</span>
+      <span><kbd>M</kbd></span><span>Measure</span>
+      <span><kbd>B</kbd></span><span>Before / After</span>
+      <span>Right-drag · middle-drag · wheel</span><span>Orbit or look · pan · zoom</span>
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · <kbd>Q</kbd><kbd>E</kbd></span><span>Walk · turn</span>
+      <span><kbd>Space</kbd></span><span>Jump (Walk)</span>
+      <span><kbd>?</kbd></span><span>This list</span>
+    </div>
   </div>
 
   <nav class="card rail" id="rail" aria-label="Tools">
@@ -700,7 +807,11 @@ button.brand:hover { border-color: var(--line-strong); }
   <div class="card mini" id="mini">
     <div class="mini-head">
       <span class="mini-label" id="mini-label">Plan</span>
-      <span style="display:flex;gap:6px">
+      <span style="display:flex;gap:4px">
+        <svg class="mini-n" viewBox="-12 -12 24 24" role="img" aria-label="North"><g transform="rotate(21)"><path d="M0 -9 L4 3 L0 1 L-4 3 Z" fill="var(--danger)"/></g><text x="0" y="10" text-anchor="middle" font-size="6" font-weight="700" fill="var(--ink)" font-family="Inter, sans-serif">N</text></svg>
+        <button class="iconbtn" data-mz="out" title="Zoom out" aria-label="Zoom out"><svg class="ic sm"><use href="#i-minus"/></svg></button>
+        <button class="iconbtn" data-mz="in" title="Zoom in" aria-label="Zoom in"><svg class="ic sm"><use href="#i-plus"/></svg></button>
+        <button class="iconbtn" data-mz="fit" title="Reset view" aria-label="Reset view"><svg class="ic sm"><use href="#i-focus"/></svg></button>
         <button class="iconbtn" id="mini-swap" title="Swap views (Tab)" aria-label="Make this the main view"><svg class="ic sm"><use href="#i-expand"/></svg></button>
         <button class="iconbtn" id="mini-toggle" title="Hide map" aria-label="Hide or show the inset"><svg class="ic sm"><use href="#i-map"/></svg></button>
       </span>
@@ -1196,7 +1307,7 @@ function normalize(o) {
 const undoStack = [], redoStack = [];
 function pushUndo(snap) { undoStack.push(snap); if (undoStack.length > 120) undoStack.shift(); redoStack.length = 0; }
 function readOnly() { if (UI.before) { toast('You’re viewing the flat as handed over. Switch to After to edit.'); return true; } return false; }
-function mutate(fn) { if (readOnly()) return; pushUndo(JSON.stringify(S)); fn(); persist(); renderAll(); }
+function mutate(fn) { if (readOnly()) return; if (typeof UI !== 'undefined' && UI.placing) { const P = UI.placing; UI.placing = null; pushUndo(P.snap); } pushUndo(JSON.stringify(S)); fn(); persist(); renderAll(); }
 function undo() { if (readOnly() || !undoStack.length) return; redoStack.push(JSON.stringify(S)); S = JSON.parse(undoStack.pop()); validateSel(); persist(); renderAll(); toast('Undone'); }
 function redo() { if (readOnly() || !redoStack.length) return; undoStack.push(JSON.stringify(S)); S = JSON.parse(redoStack.pop()); validateSel(); persist(); renderAll(); toast('Redone'); }
 function persist() { if (typeof UI !== 'undefined' && UI.before) return; DS.list[DS.active].s = S; saveDesigns(); }
@@ -1241,10 +1352,12 @@ function saveDesigns() { ls.set(KEY_DESIGNS, JSON.stringify(DS)); }
 if (hot && hot.snapshot) { try { hot.snapshot(() => ({ state: S })); } catch (e) {} }
 
 /* UI state */
+const SQFT = 10.7639;
+function fmtArea(m2) { return (typeof UI !== 'undefined' && UI.units === 'm') ? `${m2.toFixed(1)} m²` : `${Math.round(m2 * SQFT).toLocaleString('en-SG')} sq ft`; }
 const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-const UI = { sel: null, tool: null, main: '3d', cat: 'All', q: '', show: { dims: true, grid: false, furn: true, snap: true, labels: true, elec: true }, measure: null, cam: 'orbit', low: false, menu: null, hintOff: false, finRoom: 'liv', tod: 'day', hour: 11, month: new Date().getMonth(), pov: 'third', char: { kind: 'm', m: 177, f: 170 } };
-try { const u = JSON.parse(ls.get(KEY_UI) || '{}'); if (u.show) Object.assign(UI.show, u.show); if (u.hintOff) UI.hintOff = true; if (u.main === '2d') UI.main = '2d'; if (['day', 'sunset', 'night'].includes(u.tod)) { UI.tod = u.tod; UI.hour = { day: 11, sunset: 18.75, night: 21 }[u.tod]; } if (u.hour >= 6 && u.hour <= 23) UI.hour = +u.hour; if (u.month >= 0 && u.month <= 11) UI.month = +u.month; if (u.pov === 'first') UI.pov = 'first'; if (u.ghost) UI.ghost = true; if (u.char && (u.char.kind === 'm' || u.char.kind === 'f')) UI.char = { kind: u.char.kind, m: Math.min(220, Math.max(100, +u.char.m || 177)), f: Math.min(220, Math.max(100, +u.char.f || 170)) }; } catch (e) {}
-function saveUI() { ls.set(KEY_UI, JSON.stringify({ show: UI.show, hintOff: UI.hintOff, main: UI.main, tod: UI.tod, hour: UI.hour, month: UI.month, pov: UI.pov, char: UI.char, ghost: !!UI.ghost })); }
+const UI = { sel: null, tool: null, main: '3d', cat: 'All', q: '', show: { dims: true, grid: false, furn: true, snap: true, labels: true, elec: true }, measure: null, cam: 'orbit', low: false, menu: null, hintOff: false, finRoom: 'liv', layer: 'layout', walls: 'auto', units: 'ft', seen: {}, tod: 'day', hour: 11, month: new Date().getMonth(), pov: 'third', char: { kind: 'm', m: 177, f: 170 } };
+try { const u = JSON.parse(ls.get(KEY_UI) || '{}'); if (u.show) Object.assign(UI.show, u.show); if (u.hintOff) UI.hintOff = true; if (u.main === '2d') UI.main = '2d'; if (['day', 'sunset', 'night'].includes(u.tod)) { UI.tod = u.tod; UI.hour = { day: 11, sunset: 18.75, night: 21 }[u.tod]; } if (u.hour >= 6 && u.hour <= 23) UI.hour = +u.hour; if (u.month >= 0 && u.month <= 11) UI.month = +u.month; if (u.pov === 'first') UI.pov = 'first'; if (u.ghost) UI.ghost = true; if (['auto', 'full', 'low'].includes(u.walls)) UI.walls = u.walls; if (u.units === 'm') UI.units = 'm'; if (u.seen && typeof u.seen === 'object') UI.seen = u.seen; UI.low = UI.walls === 'low'; if (u.char && (u.char.kind === 'm' || u.char.kind === 'f')) UI.char = { kind: u.char.kind, m: Math.min(220, Math.max(100, +u.char.m || 177)), f: Math.min(220, Math.max(100, +u.char.f || 170)) }; } catch (e) {}
+function saveUI() { ls.set(KEY_UI, JSON.stringify({ show: UI.show, hintOff: UI.hintOff, main: UI.main, tod: UI.tod, hour: UI.hour, month: UI.month, pov: UI.pov, char: UI.char, ghost: !!UI.ghost, walls: UI.walls, units: UI.units, seen: UI.seen })); }
 function validateSel() {
   if (!UI.sel) return;
   if (UI.sel.kind === 'item' && !S.items.find(i => i.id === UI.sel.id)) UI.sel = null;
@@ -1437,7 +1550,7 @@ function renderLabels() {
   G('g-labels').innerHTML = ROOMS.map(r => {
     const name = r.name.toUpperCase(), parts = name.length > 12 && name.includes(' ') ? splitTwo(name) : [name];
     let t = parts.map((p, i) => `<text x="${r.lx}" y="${r.ly + i * 250}" class="room-label">${esc(p)}</text>`).join('');
-    t += `<text x="${r.lx}" y="${r.ly + parts.length * 250 - 20}" class="room-sub">${r.area.toFixed(1)} m²</text>`;
+    t += `<text x="${r.lx}" y="${r.ly + parts.length * 250 - 20}" class="room-sub">${fmtArea(r.area)}</text>`;
     return t;
   }).join('');
 }
@@ -1484,8 +1597,9 @@ function renderOverlay() {
     s += `<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" class="sel-box${bad ? ' warn' : ''}"/>`;
     // clearances
     const c = clearances(f), cy = f.y + f.h / 2, cx = f.x + f.w / 2;
-    const dimH = (x1, x2, y) => { const v = Math.round(x2 - x1); if (v < 1 || v > 7000) return ''; return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" class="clr"/><line x1="${x1}" y1="${y - 60}" x2="${x1}" y2="${y + 60}" class="clr"/><line x1="${x2}" y1="${y - 60}" x2="${x2}" y2="${y + 60}" class="clr"/><text x="${(x1 + x2) / 2}" y="${y - 50}" class="clr-t">${mmf(v)}</text>`; };
-    const dimV = (y1, y2, x) => { const v = Math.round(y2 - y1); if (v < 1 || v > 7000) return ''; const my = (y1 + y2) / 2; return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" class="clr"/><line x1="${x - 60}" y1="${y1}" x2="${x + 60}" y2="${y1}" class="clr"/><line x1="${x - 60}" y1="${y2}" x2="${x + 60}" y2="${y2}" class="clr"/><text x="${x + 60}" y="${my + 45}" class="clr-t" style="text-anchor:start">${mmf(v)}</text>`; };
+    const cls = v => v < 150 ? 'clr' : v < 600 ? 'clr bad' : v < 800 ? 'clr tight' : 'clr ok';
+    const dimH = (x1, x2, y) => { const v = Math.round(x2 - x1); if (v < 1 || v > 7000) return ''; return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" class="${cls(v)}"/><line x1="${x1}" y1="${y - 60}" x2="${x1}" y2="${y + 60}" class="clr"/><line x1="${x2}" y1="${y - 60}" x2="${x2}" y2="${y + 60}" class="clr"/><text x="${(x1 + x2) / 2}" y="${y - 50}" class="clr-t">${mmf(v)}</text>`; };
+    const dimV = (y1, y2, x) => { const v = Math.round(y2 - y1); if (v < 1 || v > 7000) return ''; const my = (y1 + y2) / 2; return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" class="${cls(v)}"/><line x1="${x - 60}" y1="${y1}" x2="${x + 60}" y2="${y1}" class="clr"/><line x1="${x - 60}" y1="${y2}" x2="${x + 60}" y2="${y2}" class="clr"/><text x="${x + 60}" y="${my + 45}" class="clr-t" style="text-anchor:start">${mmf(v)}</text>`; };
     if (isFinite(c.l)) s += dimH(f.x - c.l, f.x, cy);
     if (isFinite(c.r)) s += dimH(f.x + f.w, f.x + f.w + c.r, cy);
     if (isFinite(c.t)) s += dimV(f.y - c.t, f.y, cx);
@@ -1553,6 +1667,7 @@ function snapPt(p) { const g = UI.show.snap ? 10 : 1; return { x: Math.round(p.x
 svg.addEventListener('pointerdown', e => {
   if (e.button > 1) return;
   if (isMini()) { act = { kind: 'mini', sx: e.clientX, sy: e.clientY }; return; }
+  if (UI.placing) { commitPlacing(); act = null; return; }
   svg.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pointers.size === 2) {
@@ -1581,6 +1696,7 @@ svg.addEventListener('pointerdown', e => {
 });
 svg.addEventListener('pointermove', e => {
   if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (UI.placing && !isMini()) { const p = toMM(e); placeAt(p.x, p.y); return; }
   if (!act || act.kind === 'mini') return;
   if (act.kind === 'pinch' && pointers.size >= 2) {
     const [a, b] = [...pointers.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
@@ -1650,10 +1766,10 @@ async function init3D() {
   if (!window.THREE) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
   if (!THREE.OrbitControls) await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js');
   renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
+  PERF.max = PERF.pr = Math.min(1.5, window.devicePixelRatio || 1); renderer.setPixelRatio(PERF.pr);
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(40, 1, 0.03, 200);
   controls = new THREE.OrbitControls(camera, cv);
@@ -1670,8 +1786,7 @@ async function init3D() {
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025; sun.shadow.radius = 3;
   const fill = new THREE.DirectionalLight(0xdde7ff, 0.28); fill.position.set(16, 9, -6);
   scene.add(sun, sun.target, fill); fillL = fill;
-  // warm ceiling lamps, always present (intensity 0 by day) so switching time never recompiles shaders
-  [[1.6, 2.6], [4.6, 1.9], [7.7, 1.9], [10.9, 3.2], [7.6, 5.0], [7.6, 7.6], [10, 6.6]].forEach(([x, z]) => { const l = new THREE.PointLight(0xffd29a, 0, 7.5, 2); l.position.set(x, 2.1, z); scene.add(l); lamps.push(l); });
+  // (no point lights: night interiors are lit by a warm sky light and glowing fittings, which is far cheaper on phones)
   root = new THREE.Group(); root.scale.setScalar(0.001); scene.add(root);
   gStatic = new THREE.Group(); gItems = new THREE.Group(); gMarks = new THREE.Group(); gCeil = new THREE.Group(); root.add(gStatic, gItems, gMarks, gCeil);
   glowMat = new THREE.MeshStandardMaterial({ color: new THREE.Color('#fff6e4').convertSRGBToLinear(), emissive: new THREE.Color('#ffcf8a').convertSRGBToLinear(), emissiveIntensity: 0.1, roughness: 0.5 });
@@ -1687,7 +1802,8 @@ let lastShape = '';
 function size3D() { if (!renderer) return; const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return; renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
   const shape = (r.width / r.height < 0.9 ? 'P' : 'L') + (cv.parentElement && cv.parentElement.id); if (lastShape && shape !== lastShape && UI.cam === 'orbit' && !tw.on && cv.parentElement.id === 'view-main') camOrbit(false); lastShape = shape; requestRender(); }
 
-/* render loop on demand */
+/* render loop on demand, with automatic resolution scaling when frames get slow */
+const PERF = { pr: 1, max: 1.5, ema: 16, last: 0, prevT: 0 };
 let frameReq = false, lastT = 0;
 const keys = new Set(), tw = { on: false }, JOY = { on: false, x: 0, y: 0 };
 function requestRender() { if (!frameReq && V3.ready) { frameReq = true; requestAnimationFrame(renderFrame); } }
@@ -1700,10 +1816,14 @@ function renderFrame(t) {
   if (UI.cam === 'walk' && !tw.on && walkUpdate(dt)) busy = true;
   if (controls.update()) busy = true;
   if (UI.cam === 'walk' && UI.pov === 'third' && !tw.on) fitThirdCam();
+  if (UI.main === '3d') applyCutaway();
   renderer.render(scene, camera);
+  if (PERF.prevT && t - PERF.prevT < 200) { PERF.ema = PERF.ema * 0.92 + (t - PERF.prevT) * 0.08;
+    if (t - PERF.last > 1500) { PERF.last = t; const np = PERF.ema > 26 ? Math.max(1, PERF.pr - 0.25) : PERF.ema < 13 ? Math.min(PERF.max, PERF.pr + 0.25) : PERF.pr; if (np !== PERF.pr) { PERF.pr = np; renderer.setPixelRatio(np); size3D(); } } }
+  PERF.prevT = t;
   updateLabels(); updateNorth();
   if (UI.main === '3d') renderCamThrottled();
-  if (busy) requestRender(); else lastT = 0;
+  if (busy) requestRender(); else { lastT = 0; PERF.prevT = 0; }
 }
 let camPending = false;
 function updateNorth() { // screen-space angle of true north for the current camera
@@ -1729,7 +1849,7 @@ function camOrbit(animate = true) {
   UI.moveId = null; UI.charOpen = false; if (typeof renderCharPop === 'function') renderCharPop();
   UI.cam = 'orbit'; setScenery(); renderJoy();
   const { pos, tgt, fov } = overviewPose();
-  const fin = () => setControls({ dampingFactor: 0.075, minDistance: 3, maxDistance: 40, enablePan: true, enableZoom: true, rotateSpeed: 0.8, maxPolarAngle: Math.PI * 0.47, minPolarAngle: 0.05 });
+  const fin = () => setControls({ enableDamping: true, dampingFactor: 0.12, minDistance: 3, maxDistance: 40, enablePan: true, enableZoom: true, rotateSpeed: 0.8, maxPolarAngle: Math.PI * 0.47, minPolarAngle: 0.05 });
   if (animate) tweenTo(pos, tgt, fov, 700, fin); else { camera.position.copy(pos); controls.target.copy(tgt); camera.fov = fov; camera.updateProjectionMatrix(); fin(); controls.update(); }
   renderTC(); renderHint(); if (typeof renderSelBar === 'function') renderSelBar();
 }
@@ -1745,7 +1865,7 @@ function overviewPose(aspect) {
   return { pos: tgt.clone().add(dir.multiplyScalar(dist)), tgt, fov };
 }
 /* ---- Walk mode: third-person avatar (default) or first person; eased, collision-aware movement ---- */
-const AV = { x: 11.4, z: 4.7, y: 0, vy: 0, yaw: -Math.PI / 2, vx: 0, vz: 0, dest: null, dist: 3.0, t: 0, blockedT: 0, lastTip: 0 };
+const AV = { x: 11.4, z: 4.7, y: 0, vy: 0, yaw: -Math.PI / 2, vx: 0, vz: 0, dest: null, dist: 3.4, t: 0, blockedT: 0, lastTip: 0 };
 let avatar, legL, legR, destRing, avMats = [], wallMeshes = [], OBST = [];
 const V3v = (x, y, z) => new THREE.Vector3(x, y, z);
 const charH = () => (UI.char.kind === 'f' ? UI.char.f : UI.char.m) / 100; // metres
@@ -1802,13 +1922,13 @@ function groundAt(x, z) { // standing height: the floor, or the top of low furni
 }
 function jump() { if (UI.cam !== 'walk' || AV.vy !== 0 || AV.y > groundAt(AV.x, AV.z) + 0.01) return; AV.vy = 3.2; requestRender(); }
 function walkPose(dir) {
-  if (UI.pov === 'first') { const pos = V3v(AV.x, eyeH(), AV.z); return { pos, tgt: pos.clone().addScaledVector(dir, 0.05), fov: 66 }; }
-  const right = V3v(-dir.z, 0, dir.x), tgt = V3v(AV.x, pivotH(), AV.z).addScaledVector(right, 0.38); return { pos: tgt.clone().addScaledVector(dir, -AV.dist * 0.95).add(V3v(0, AV.dist * 0.22, 0)), tgt, fov: 62 };
+  if (UI.pov === 'first') { const pos = V3v(AV.x, eyeH(), AV.z); return { pos, tgt: pos.clone().addScaledVector(dir, 0.05), fov: 70 }; }
+  const P = 0.34 * Math.PI, tgt = V3v(AV.x, pivotH(), AV.z); return { pos: tgt.clone().addScaledVector(dir, -AV.dist * Math.sin(P)).add(V3v(0, AV.dist * Math.cos(P), 0)), tgt, fov: 58 };
 }
 function walkControls() {
   return UI.pov === 'first'
-    ? { dampingFactor: 0.06, minDistance: 0.05, maxDistance: 0.05, enablePan: false, enableZoom: false, rotateSpeed: -0.24, maxPolarAngle: Math.PI * 0.78, minPolarAngle: Math.PI * 0.24 }
-    : { dampingFactor: 0.06, minDistance: 0.3, maxDistance: 12, enablePan: false, enableZoom: false, rotateSpeed: 0.42, maxPolarAngle: Math.PI * 0.6, minPolarAngle: Math.PI * 0.1 };
+    ? { enableDamping: false, minDistance: 0.05, maxDistance: 0.05, enablePan: false, enableZoom: false, rotateSpeed: -0.3, maxPolarAngle: Math.PI * 0.75, minPolarAngle: Math.PI * 0.27 }
+    : { enableDamping: false, minDistance: 0.3, maxDistance: 12, enablePan: false, enableZoom: false, rotateSpeed: 0.5, maxPolarAngle: Math.PI * 0.47, minPolarAngle: Math.PI * 0.14 };
 }
 function fadeJump(fn) { const f = $('#fade'); f.classList.add('on'); setTimeout(() => { fn(); requestRender(); setTimeout(() => f.classList.remove('on'), 40); }, 170); }
 function camWalk(x, z, dir, how) {
@@ -1819,8 +1939,7 @@ function camWalk(x, z, dir, how) {
   setScenery(); renderJoy();
   const pose = walkPose(dir), fin = () => setControls(walkControls());
   const jump = () => { camera.position.copy(pose.pos); controls.target.copy(pose.tgt); camera.fov = pose.fov; camera.updateProjectionMatrix(); fin(); controls.update(); };
-  if (how === 'fade' || (!entering && how !== 'tween')) { setControls({ minDistance: 0.01, maxDistance: 200 }); fadeJump(jump); }
-  else tweenTo(pose.pos, pose.tgt, pose.fov, 800, fin);
+  setControls({ minDistance: 0.01, maxDistance: 200 }); fadeJump(jump); // a short fade instead of a camera flight: easier on the stomach
   renderTC(); renderHint(); updateLabels(); renderSelBar();
 }
 function setPov(p) {
@@ -1872,44 +1991,58 @@ function walkUpdate(dt) {
   return true;
 }
 const camRay = { r: null };
+/* Automatic cut-away (as in The Sims / Planner 5D): walls between the camera and what you're looking at drop to low stubs */
+let CUTTABLE = [];
+const CUT_STUB = 320;
+function cutBox(m) { if (!m.userData.box) { const was = m.userData.cut; if (was) setCut(m, false); m.updateMatrixWorld(true); m.userData.box = new THREE.Box3().setFromObject(m); if (was) setCut(m, true); } return m.userData.box; }
+function setCut(m, on) {
+  if (!!m.userData.cut === on) return false; m.userData.cut = on; const o = m.userData.o; if (!o) return false;
+  if (on) { const z0 = o.py - o.sy / 2; if (z0 > 60 || m.userData.hideOnCut) m.visible = false; else { const h = Math.min(o.sy, CUT_STUB); m.scale.y = h; m.position.y = z0 + h / 2; } }
+  else { m.visible = true; m.scale.y = o.sy; m.position.y = o.py; }
+  return true;
+}
+function segHitsBox(x0, z0, x1, z1, b, pad) {
+  let t0 = 0, t1 = 1; const dx = x1 - x0, dz = z1 - z0;
+  const slab = (p, d, lo, hi) => { if (Math.abs(d) < 1e-9) return p >= lo && p <= hi; let a = (lo - p) / d, c = (hi - p) / d; if (a > c) [a, c] = [c, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, c); return t0 <= t1; };
+  return slab(x0, dx, b.min.x - pad, b.max.x + pad) && slab(z0, dz, b.min.z - pad, b.max.z + pad) && t1 > 0.02;
+}
+function applyCutaway() {
+  const mode = UI.walls === 'auto' && UI.main === '3d' && !tw.on && !(UI.cam === 'walk' && UI.pov === 'first') ? (UI.cam === 'walk' ? 'walk' : 'orbit') : null;
+  let changed = false; const C = camera.position;
+  if (mode === 'orbit') {
+    const T = controls.target, hx = C.x - T.x, hz = C.z - T.z, hl = Math.hypot(hx, hz) || 1, el = Math.atan2(C.y - T.y, hl) * 180 / Math.PI, nx = hx / hl, nz = hz / hl, on = el < 66;
+    CUTTABLE.forEach(m => { const b = cutBox(m), cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2; if (setCut(m, on && (cx - T.x) * nx + (cz - T.z) * nz > 0.45)) changed = true; });
+  } else if (mode === 'walk') {
+    CUTTABLE.forEach(m => { const b = cutBox(m); if (setCut(m, b.distanceToPoint(C) < 0.6 || segHitsBox(C.x, C.z, AV.x, AV.z, b, 0.1))) changed = true; });
+  } else CUTTABLE.forEach(m => { if (setCut(m, false)) changed = true; });
+  if (changed) renderer.shadowMap.needsUpdate = true;
+}
 /* walls or furniture between the camera and the figure fade out, so the figure is never hidden */
 let GHOST = null; const FADED = new Set(); let ITEM_MESHES = [];
 function ghostMat() { if (!GHOST) GHOST = new THREE.MeshStandardMaterial({ color: new THREE.Color('#ffffff'), transparent: true, opacity: 0.13, depthWrite: false, roughness: 1 }); return GHOST; }
 function restoreFaded(keep) { FADED.forEach(m => { if (keep && keep.has(m)) return; if (m.userData.om) { m.material = m.userData.om; delete m.userData.om; } FADED.delete(m); }); }
 function fadeOccluders() {
   if (!camRay.o) camRay.o = new THREE.Raycaster();
-  const cand = wallMeshes.concat(ITEM_MESHES), now = new Set(), h = charH();
+  const cand = ITEM_MESHES, now = new Set(), h = charH();
   [0.95, 0.55, 0.15].forEach(f => { // rays to the head, waist and feet
     const p = V3v(AV.x, AV.y + h * f, AV.z), dir = p.clone().sub(camera.position), L = dir.length(); if (L < 0.1) return; dir.normalize();
     camRay.o.set(camera.position, dir); camRay.o.far = L - 0.25;
     camRay.o.intersectObjects(cand, false).forEach(hit => now.add(hit.object));
   });
-  wallMeshes.forEach(m => { // also fade walls right next to the camera, which would fill the view
-    if (!m.userData.box) { m.updateMatrixWorld(true); m.userData.box = new THREE.Box3().setFromObject(m); }
-    if (m.userData.box.distanceToPoint(camera.position) < 0.55) now.add(m);
-  });
   restoreFaded(now);
   now.forEach(m => { if (FADED.has(m)) return; m.userData.om = m.material; m.material = ghostMat(); FADED.add(m); });
 }
-function fitThirdCam() { // over-the-shoulder: keep the pivot beside the head, the camera inside the room and below the ceiling
-  if (!camRay.r) camRay.r = new THREE.Raycaster();
-  const look = new THREE.Vector3(); camera.getWorldDirection(look); look.y = 0; if (look.lengthSq() > 1e-6) { look.normalize();
-    const want = V3v(AV.x, pivotH(), AV.z).addScaledVector(V3v(-look.z, 0, look.x), 0.38), shift = want.sub(controls.target);
-    controls.target.add(shift); camera.position.add(shift); }
+function fitThirdCam() { // follow camera: pivot on the figure, steady distance, no sway
+  const want = V3v(AV.x, pivotH() + AV.y, AV.z), shift = want.sub(controls.target); controls.target.add(shift); camera.position.add(shift);
   const tgt = controls.target, dir = camera.position.clone().sub(tgt); if (dir.lengthSq() < 1e-8) return; dir.normalize();
-  // zooming out tilts the camera down and lifts it over the walls, so small rooms never box you in
-  const zt = Math.max(0, Math.min(1, (AV.dist - 2.2) / 4.3)), polar = (0.41 - 0.2 * zt) * Math.PI, az = Math.atan2(dir.x, dir.z);
-  dir.set(Math.sin(polar) * Math.sin(az), Math.cos(polar), Math.sin(polar) * Math.cos(az));
-  let d = AV.dist; const top = S.rates.ceiling / 1000 - 0.15;
-  camera.position.copy(tgt).addScaledVector(dir, d);
-  const above = camera.position.y > top + 0.05;
-  if (!above && camera.position.y > top) camera.position.y = top;
+  camera.position.copy(tgt).addScaledVector(dir, AV.dist);
+  const above = camera.position.y > S.rates.ceiling / 1000 - 0.15;
   if (gCeil && gCeil.visible === above && !UI.low) { gCeil.visible = !above; ITEMS3D.forEach((e, id) => { const it = S.items.find(i => i.id === id); if (it && CAT[it.type].elec === 'ceil') e.g.visible = !above; }); }
-  avatarOpacity(0.9);
+  avatarOpacity(0.95);
   fadeOccluders();
 }
 function dolly3D(k) {
-  if (UI.cam === 'walk') { if (UI.pov === 'third') { AV.dist = Math.min(6.5, Math.max(1.2, AV.dist * k)); requestRender(); } else { camera.fov = Math.min(85, Math.max(42, camera.fov * (k > 1 ? 1.08 : 0.93))); camera.updateProjectionMatrix(); requestRender(); } return; }
+  if (UI.cam === 'walk') { if (UI.pov === 'third') { AV.dist = Math.min(8, Math.max(1.6, AV.dist * k)); requestRender(); } else { camera.fov = Math.min(85, Math.max(42, camera.fov * (k > 1 ? 1.08 : 0.93))); camera.updateProjectionMatrix(); requestRender(); } return; }
   const off = camera.position.clone().sub(controls.target).multiplyScalar(k);
   const L = Math.min(controls.maxDistance, Math.max(controls.minDistance, off.length()));
   off.setLength(L); tweenTo(controls.target.clone().add(off), controls.target.clone(), camera.fov, 260, () => setControls({ minDistance: 3, maxDistance: 40 }));
@@ -2113,11 +2246,9 @@ function applyTOD(render = true) {
     hemiL.color.copy(mix(0xffd2b0, 0xffffff, k)); hemiL.groundColor.copy(mix(0x6d5f66, 0x9aa09a, k)); hemiL.intensity = 0.42 + 0.22 * k;
     fillL.intensity = 0.1 + 0.18 * k;
   } else {
-    sunL.color.setHex(0x8fa6ff); sunL.intensity = el > -6 ? 0.25 : 0.12; sunL.position.set(6.3 + 16, 14, 4.5 - 4);
-    hemiL.color.setHex(el > -6 ? 0x5a4a6a : 0x2b3a5c); hemiL.groundColor.setHex(0x111418); hemiL.intensity = el > -6 ? 0.36 : 0.28; fillL.intensity = 0.04;
+    sunL.color.setHex(0x8fa6ff); sunL.intensity = el > -6 ? 0.22 : 0.1; sunL.position.set(6.3 + 16, 14, 4.5 - 4);
+    hemiL.color.setHex(el > -6 ? 0xd8b494 : 0xe2c39a); hemiL.groundColor.setHex(0x2a241f); hemiL.intensity = el > -6 ? 0.5 : 0.56; fillL.intensity = 0.04; // warm indoor lighting after dark
   }
-  const lampI = el > 10 ? 0 : el > 0 ? 0.35 * (1 - el / 10) + 0.25 : el > -6 ? 0.8 : 1.25;
-  lamps.forEach(l => { l.intensity = lampI; });
   glowMat.emissiveIntensity = phase === 'night' ? 1.6 : phase === 'sunset' ? 0.8 : 0.12;
   renderer.toneMappingExposure = phase === 'night' ? 1.12 : 1.04;
   scene.background = new THREE.Color(phase === 'night' ? '#161c29' : phase === 'sunset' ? '#e7d9cf' : cssVar('--stage'));
@@ -2131,9 +2262,10 @@ function applyTOD(render = true) {
 /* ---- Room labels in 3D: HTML tags projected from floor positions ---- */
 const labelLayer = document.createElement('div'); labelLayer.className = 'labels3d'; labelLayer.setAttribute('aria-hidden', 'false');
 const LABEL_AT = { mb: [1.5, 3.3], br2: [4.65, 2.75], br3: [7.4, 2.75], liv: [10.9, 3.0], kit: [7.6, 7.3], yard: [5.5, 7.9], b1: [2.6, 5.75], b2: [4.85, 5.75], hs: [11.75, 6.5] };
-const LABELS = ROOMS.map(r => ({ id: r.id, x: LABEL_AT[r.id][0], z: LABEL_AT[r.id][1], html: `${esc(r.name)}<small>${r.area.toFixed(1)} m²</small>` }))
+const LABELS = ROOMS.map(r => ({ id: r.id, x: LABEL_AT[r.id][0], z: LABEL_AT[r.id][1], html: `${esc(r.name)}<small>${fmtArea(r.area)}</small>` }))
   .concat([{ id: 'entrance', x: 9.7, z: 8.35, html: '<svg class="ic"><use href="#i-door"/></svg>Entrance', cls: 'entrance' }]);
-LABELS.forEach(L => { const el = document.createElement('button'); el.className = 'rl' + (L.cls ? ' ' + L.cls : ''); el.innerHTML = L.html; el.dataset.room = L.id; L.el = el; labelLayer.appendChild(el); });
+function labelText(L) { const r = ROOM_BY[L.id]; return r ? `${esc(r.name)}<small>${fmtArea(r.area)}</small>` : L.html; }
+LABELS.forEach(L => { const el = document.createElement('button'); el.className = 'rl' + (L.cls ? ' ' + L.cls : ''); el.innerHTML = labelText(L); el.dataset.room = L.id; L.el = el; labelLayer.appendChild(el); });
 labelLayer.addEventListener('click', e => { const b = e.target.closest('[data-room]'); if (!b) return; if (b.dataset.room === 'entrance') { camWalk(9.7, 7.3, new THREE.Vector3(0, 0, -1)); return; } select({ kind: 'room', id: b.dataset.room }); });
 const _v = { x: 0 };
 function updateLabels() {
@@ -2194,7 +2326,7 @@ function pbox(parent, x, y, w, h, z0, z1, m, tag) {
   const mesh = new THREE.Mesh(UNIT_BOX, m);
   mesh.scale.set(w, z1 - z0, h); mesh.position.set(x + w / 2, (z0 + z1) / 2, y + h / 2);
   mesh.castShadow = Array.isArray(m) || !m.transparent; mesh.receiveShadow = true;
-  if (tag) { mesh.userData = tag; if ((tag.wall || tag.cwall) && wallMeshes) wallMeshes.push(mesh); }
+  if (tag) { mesh.userData = tag; if ((tag.wall || tag.cwall) && wallMeshes) wallMeshes.push(mesh); if (tag.wall || tag.cwall || tag.cut) { mesh.userData.o = { sy: mesh.scale.y, py: mesh.position.y }; CUTTABLE.push(mesh); } }
   parent.add(mesh); return mesh;
 }
 function faceMat(px, py) {
@@ -2213,11 +2345,11 @@ function disposeOwn(g) { g.traverse(o => { if (o.userData && o.userData.ownGeo &
 /* static shell: floors, walls, windows, doors */
 let staticKey = '';
 function buildStatic() {
-  const wallsMode = UI.tool === 'walls';
+  const wallsMode = UI.tool === 'walls' || UI.layer === 'hack';
   const key = JSON.stringify([S.rooms, S.walls, S.rates.ceiling, UI.low, wallsMode, cssVar('--stage'), cssVar('--accent')]);
   if (key === staticKey) return false;
   staticKey = key;
-  restoreFaded(); disposeOwn(gStatic); wallMeshes = [];
+  restoreFaded(); disposeOwn(gStatic); wallMeshes = []; CUTTABLE = [];
   const H = UI.low ? 1100 : S.rates.ceiling;
   const ground = groundMesh = pbox(gStatic, -6000, -6000, 25000, 21000, -400, -380, mat(cssVar('--ground'), { rough: 1 })); ground.castShadow = false; ground.visible = UI.cam !== 'walk';
   ROOMS.forEach(r => {
@@ -2244,8 +2376,8 @@ function buildStatic() {
         seg(cur, s0, 0, H);
         seg(s0, s1, 0, Math.min(sill, H));
         if (H > head) seg(s0, s1, head, H);
-        if (H > sill) { const gm = GLASS(); horiz ? pbox(gStatic, s0, y + rh / 2 - 8, s1 - s0, 16, sill, Math.min(head, H), gm) : pbox(gStatic, x + rw / 2 - 8, s0, 16, s1 - s0, sill, Math.min(head, H), gm);
-          const fr = mat('#d9dcd8', { rough: 0.5 }); horiz ? pbox(gStatic, s0, y + rh / 2 - 30, s1 - s0, 60, sill - 25, sill, fr) : pbox(gStatic, x + rw / 2 - 30, s0, 60, s1 - s0, sill - 25, sill, fr); } // sill
+        if (H > sill) { const gm = GLASS(); horiz ? pbox(gStatic, s0, y + rh / 2 - 8, s1 - s0, 16, sill, Math.min(head, H), gm, { cut: true }) : pbox(gStatic, x + rw / 2 - 8, s0, 16, s1 - s0, sill, Math.min(head, H), gm, { cut: true });
+          const fr = mat('#d9dcd8', { rough: 0.5 }); horiz ? pbox(gStatic, s0, y + rh / 2 - 30, s1 - s0, 60, sill - 25, sill, fr, { cut: true }) : pbox(gStatic, x + rw / 2 - 30, s0, 60, s1 - s0, sill - 25, sill, fr, { cut: true }); } // sill
         cur = s1;
       });
       seg(cur, b, 0, H);
@@ -2257,10 +2389,10 @@ function buildStatic() {
     if (removedDoors.has(d.id)) return;
     const rad = Math.PI / 180, ex = d.hx + d.len * Math.cos(d.a0 * rad), ey = d.hy + d.len * Math.sin(d.a0 * rad);
     const t = d.main ? 150 : 100, x0 = Math.min(d.hx, ex), y0 = Math.min(d.hy, ey), horiz = Math.abs(ey - d.hy) < 1;
-    if (H > 2100) horiz ? pbox(gStatic, x0, d.hy - t / 2, Math.abs(ex - d.hx), t, 2100, H, wallMats(x0, d.hy - t / 2, Math.abs(ex - d.hx), t, 'part')) : pbox(gStatic, d.hx - t / 2, y0, t, Math.abs(ey - d.hy), 2100, H, wallMats(d.hx - t / 2, y0, t, Math.abs(ey - d.hy), 'part'));
+    if (H > 2100) horiz ? pbox(gStatic, x0, d.hy - t / 2, Math.abs(ex - d.hx), t, 2100, H, wallMats(x0, d.hy - t / 2, Math.abs(ex - d.hx), t, 'part'), { cut: true }) : pbox(gStatic, d.hx - t / 2, y0, t, Math.abs(ey - d.hy), 2100, H, wallMats(d.hx - t / 2, y0, t, Math.abs(ey - d.hy), 'part'), { cut: true });
     const lh = Math.min(2080, H), leaf = new THREE.Mesh(UNIT_BOX, mat(d.main ? C3.mainDoor : d.id === 'd_hs' ? C3.hsDoor : C3.door));
     leaf.scale.set(d.len, lh, 40); const L = DOORLEAF[d.id] = { mesh: leaf, d, lh, ang: S.doors[d.id] === 'closed' ? d.a0 : d.a1 }; setLeaf(L, L.ang);
-    leaf.castShadow = true; leaf.receiveShadow = true; leaf.userData = { door: d.id }; gStatic.add(leaf); wallMeshes.push(leaf);
+    leaf.castShadow = true; leaf.receiveShadow = true; leaf.userData = { door: d.id, hideOnCut: true, o: { sy: leaf.scale.y, py: leaf.position.y } }; gStatic.add(leaf); wallMeshes.push(leaf); CUTTABLE.push(leaf);
   });
   return true;
 }
@@ -2453,7 +2585,7 @@ function buildItem(it) {
     case 'custom': { const H = Math.max(10, +it.h || 750), c = it.col || '#c9b79c'; B(0, 0, 0, w, H - 30, d, c); B(15, H - 30, 15, w - 15, H, d - 15, shade(c, 0.15)); break; }
     default: B(0, 0, 0, w, 800, d, body);
   }
-  g.traverse(o => { if (o.isMesh) o.userData = { item: it.id }; });
+  g.traverse(o => { if (o.isMesh) { o.userData = { item: it.id }; if (Math.abs(o.scale.y) < 60 && Math.abs(o.scale.x) < 500) o.castShadow = false; } }); // tiny parts don't need shadows
   g.userData = { item: it.id };
   const bb = new THREE.Box3().setFromObject(g);
   g.userData.h = Math.max(30, bb.max.y);
@@ -2467,7 +2599,7 @@ function syncItems() {
     const sig = [it.type, it.w, it.d, S.rates.ceiling, it.col || '', it.h || ''].join('|');
     let e = ITEMS3D.get(it.id);
     if (!e || e.sig !== sig) { if (e) gItems.remove(e.g); e = { sig, g: buildItem(it) }; ITEMS3D.set(it.id, e); gItems.add(e.g); changed = true; }
-    e.g.visible = CAT[it.type].elec !== 'ceil' || (UI.cam === 'walk' && !UI.low);
+    e.g.visible = UI.layer === 'hack' ? false : UI.layer === 'elec' ? !!CAT[it.type].elec : (CAT[it.type].elec !== 'ceil' || (UI.cam === 'walk' && !UI.low));
     if (placeItem3D(it, e.g)) changed = true;
   });
   ITEMS3D.forEach((e, id) => { if (!seen.has(id)) { gItems.remove(e.g); ITEMS3D.delete(id); changed = true; } });
@@ -2526,6 +2658,7 @@ function bind3D() {
   let down = null, hoverQueued = false, lastMove = null;
   cv.addEventListener('pointerdown', e => {
     if (cv.parentElement.id !== 'view-main') return;
+    if (UI.placing && e.button === 0) { commitPlacing(); down = null; return; }
     if (e.pointerType === 'mouse' && (e.button !== 0 || e.altKey)) { down = null; return; }
     const info = hitInfo(e); down = { sx: e.clientX, sy: e.clientY, info, moved: false };
     if (info && info.item && (UI.cam !== 'walk' || UI.moveId === info.item) && UI.show.furn && !UI.before) {
@@ -2534,6 +2667,7 @@ function bind3D() {
     }
   }, true);
   cv.addEventListener('pointermove', e => {
+    if (!down && UI.placing && cv.parentElement.id === 'view-main') { const p = floorPt(e); if (p) placeAt(p.x, p.y); return; }
     if (!down) { // hover feedback, at most once per frame
       lastMove = e;
       if (!hoverQueued) { hoverQueued = true; requestAnimationFrame(() => { hoverQueued = false; if (!lastMove || cv.parentElement.id !== 'view-main') return; const i = hitInfo(lastMove); cv.style.cursor = i && i.item && UI.cam !== 'walk' ? 'grab' : i ? 'pointer' : ''; }); }
@@ -2546,7 +2680,7 @@ function bind3D() {
       it.x = start.x + (p.x - p0.x); it.y = start.y + (p.y - p0.y); snapItem(it);
       const ent = ITEMS3D.get(it.id); if (ent) placeItem3D(it, ent.g);
       if (!UI.sel || UI.sel.id !== it.id) UI.sel = { kind: 'item', id: it.id };
-      BAD = conflicts(); buildMarks(); renderer.shadowMap.needsUpdate = true; requestRender();
+      BAD = conflicts(); buildMarks(); renderer.shadowMap.needsUpdate = true; requestRender(); dragReadout(it);
     }
   });
   let lastTap = null;
@@ -2603,36 +2737,53 @@ $('#mini-toggle').onclick = () => { const c = $('#mini').classList.toggle('colla
 
 /* top-centre controls depend on the main view */
 function renderTC() {
-  const tc = $('#tc');
-  const tod = `<button class="card iconbtn tod-cycle" data-todcycle="1" title="Sun study" aria-label="Sun study, ${fmtHour(UI.hour)}"><svg class="ic sm"><use href="#i-${lightPhaseName() === 'day' ? 'sun' : lightPhaseName() === 'sunset' ? 'sunset' : 'moon'}"/></svg></button>
-      <div class="card seg tod-full" role="group" aria-label="Time of day">
-        <button data-tc="sun" aria-pressed="${!!UI.sunOpen}" title="Sun study: real sunlight for #25-509" aria-label="Sun study"><svg class="ic sm"><use href="#i-clock"/></svg><span>${fmtHour(UI.hour)}</span></button>
-        <button data-tod="day" aria-pressed="${UI.tod === 'day'}" title="Day" aria-label="Day"><svg class="ic sm"><use href="#i-sun"/></svg></button>
-        <button data-tod="sunset" aria-pressed="${UI.tod === 'sunset'}" title="Sunset" aria-label="Sunset"><svg class="ic sm"><use href="#i-sunset"/></svg></button>
-        <button data-tod="night" aria-pressed="${UI.tod === 'night'}" title="Night" aria-label="Night"><svg class="ic sm"><use href="#i-moon"/></svg></button>
-      </div>`;
-  const allClosed = activeDoors().every(d => S.doors[d.id] === 'closed');
-  const doors = `<button data-tc="doors" aria-pressed="${allClosed}" title="${allClosed ? 'Open all doors' : 'Close all doors'}" aria-label="${allClosed ? 'Open all doors' : 'Close all doors'}"><svg class="ic sm"><use href="#i-doors"/></svg></button>`;
-  if (UI.main === '3d') {
-    const walk = UI.cam === 'walk';
-    tc.innerHTML = `<div class="card seg" role="group" aria-label="Camera">
-        <button data-tc="orbit" aria-pressed="${!walk}" title="Bird's-eye view"><svg class="ic sm"><use href="#i-orbit"/></svg><span>Overview</span></button>
-        <button data-tc="walk" aria-pressed="${walk}" title="Walk through"><svg class="ic sm"><use href="#i-walk"/></svg><span>Walk</span></button>
-      </div>
-      <div class="card seg">${walk
-        ? `<button data-tc="pov" aria-pressed="${UI.pov === 'first'}" title="${UI.pov === 'first' ? 'Switch to third person (follow camera)' : 'Switch to first person (eye level)'}" aria-label="First-person view"><svg class="ic sm"><use href="#i-${UI.pov === 'first' ? 'eye' : 'person'}"/></svg><span>${UI.pov === 'first' ? '1st person' : '3rd person'}</span></button><button data-tc="char" aria-pressed="${!!UI.charOpen}" title="Change character" aria-label="Character: ${UI.char.kind === 'f' ? 'woman' : 'man'}, ${UI.char.kind === 'f' ? UI.char.f : UI.char.m} cm"><svg class="ic sm"><use href="#i-person"/></svg><span>${UI.char.kind === 'f' ? UI.char.f : UI.char.m} cm</span></button>`
-        : `<button data-tc="cut" aria-pressed="${UI.low}" title="Cut-away: lower the walls" aria-label="Cut-away walls"><svg class="ic sm"><use href="#i-cut"/></svg></button><button data-tc="labels" aria-pressed="${UI.show.labels}" title="Room labels" aria-label="Room labels"><svg class="ic sm"><use href="#i-tag"/></svg></button>`}${doors}</div>
-      ${tod}`;
-  } else {
-    tc.innerHTML = `<div class="card seg" role="group" aria-label="Plan options">
-        <button data-tc="dims" aria-pressed="${UI.show.dims}" title="Dimensions"><svg class="ic sm"><use href="#i-dims"/></svg><span>Dimensions</span></button>
-        <button data-tc="elec" aria-pressed="${UI.show.elec}" title="Lights and power points"><svg class="ic sm"><use href="#i-bolt"/></svg><span>Electrical</span></button>
-        <button data-tc="grid" aria-pressed="${UI.show.grid}" title="500 mm grid"><svg class="ic sm"><use href="#i-grid"/></svg><span>Grid</span></button>
-        <button data-tc="snap" aria-pressed="${UI.show.snap}" title="Snap to 50 mm and walls"><svg class="ic sm"><use href="#i-magnet"/></svg><span>Snap</span></button>
-      </div><div class="card seg">${doors}</div>`;
+  const tc = $('#tc'), walk = UI.main === '3d' && UI.cam === 'walk', mode = UI.main === '2d' ? 'plan' : walk ? 'walk' : '3d';
+  const sw = (on, attr, label) => `<button class="switch" role="switch" aria-checked="${!!on}" ${attr} aria-label="${label}"></button>`;
+  const segRow = (label, opts) => `<div class="vrow2"><span>${label}</span><div class="seg">${opts.map(([attr, txt, on, title]) => `<button ${attr} aria-pressed="${!!on}" title="${title || txt}"><span>${txt}</span></button>`).join('')}</div></div>`;
+  const allClosed = activeDoors().every(d => S.doors[d.id] === 'closed'), allOpen = activeDoors().every(d => S.doors[d.id] !== 'closed');
+  let v = '';
+  if (UI.viewOpen) {
+    v += segRow('Compare', [['data-ba="before"', 'Before', UI.before], ['data-ba="after"', 'After', !UI.before]]).replace('class="vrow2"', 'class="vrow2 ph-row"');
+    if (mode === 'plan') {
+      v += `<div class="vrow2"><span>Dimensions</span>${sw(UI.show.dims, 'data-tc="dims"', 'Dimensions')}</div><div class="vrow2"><span>Electrical points</span>${sw(UI.show.elec, 'data-tc="elec"', 'Electrical points')}</div><div class="vrow2"><span>500 mm grid</span>${sw(UI.show.grid, 'data-tc="grid"', 'Grid')}</div><div class="vrow2"><span>Snap to walls</span>${sw(UI.show.snap, 'data-tc="snap"', 'Snap')}</div>`;
+    } else {
+      v += segRow('Walls', [['data-walls="auto"', 'Auto', UI.walls === 'auto', 'Lower the walls between you and the room'], ['data-walls="full"', 'Full', UI.walls === 'full'], ['data-walls="low"', 'Low', UI.walls === 'low']]);
+      if (mode === '3d') v += `<div class="vrow2"><span>Room names</span>${sw(UI.show.labels, 'data-tc="labels"', 'Room names')}</div>`;
+      if (mode === 'walk') v += `<div class="vrow2"><span>Go to</span><select class="input" data-goto="1" style="width:auto;height:32px">${ROOMS.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('')}<option value="entrance">Front door</option><option value="corridor">Common corridor</option></select></div>`;
+      if (mode === 'walk') v += segRow('Camera', [['data-povset="third"', 'Behind', UI.pov === 'third'], ['data-povset="first"', 'Eye level', UI.pov === 'first']])
+        + `<div class="vrow2"><span>Character</span><button class="btn sm" data-tc="char">${UI.char.kind === 'f' ? 'Woman' : 'Man'} · ${UI.char.kind === 'f' ? UI.char.f : UI.char.m} cm</button></div>`;
+      v += `<p class="vtitle">Light</p>` + segRow(fmtHour(UI.hour), [['data-tod="day"', 'Day', UI.tod === 'day'], ['data-tod="sunset"', 'Sunset', UI.tod === 'sunset'], ['data-tod="night"', 'Night', UI.tod === 'night']])
+        + `<div class="vrow2"><span>Real sun for ${SITE.unit}</span><button class="btn sm" data-tc="sun">Sun study…</button></div>`;
+    }
+    v += segRow('Layer', [['data-layer="layout"', 'Layout', UI.layer === 'layout'], ['data-layer="hack"', 'Hacking', UI.layer === 'hack', 'Walls you can remove, and what is marked for removal'], ['data-layer="elec"', 'Electrical', UI.layer === 'elec', 'Lights, power and data points']]);
+    v += segRow('Doors', [['data-doorsset="open"', 'Open', allOpen], ['data-doorsset="closed"', 'Closed', allClosed]]);
   }
+  tc.innerHTML = `<div class="seg mode" role="group" aria-label="View">
+      <button data-mode="plan" aria-pressed="${mode === 'plan'}" title="Floor plan"><svg class="ic sm"><use href="#i-map"/></svg><span>Plan</span></button>
+      <button data-mode="3d" aria-pressed="${mode === '3d'}" title="3D overview"><svg class="ic sm"><use href="#i-orbit"/></svg><span>3D</span></button>
+      <button data-mode="walk" aria-pressed="${mode === 'walk'}" title="Walk through"><svg class="ic sm"><use href="#i-walk"/></svg><span>Walk</span></button>
+    </div>
+    <button class="viewbtn" data-tc="view" aria-expanded="${!!UI.viewOpen}" title="View options"><svg class="ic sm"><use href="#i-sliders"/></svg><span>View</span><svg class="ic chev"><use href="#i-chev"/></svg></button>
+    ${UI.viewOpen ? `<div class="card viewpop" role="dialog" aria-label="View options">${v}</div>` : ''}`;
 }
+document.addEventListener('pointerdown', e => {
+  if (UI.viewOpen && !e.target.closest('#tc')) { UI.viewOpen = false; renderTC(); }
+  if (!$('#area-pop').hidden && !e.target.closest('#area-pop, #area-chip')) { $('#area-pop').hidden = true; $('#area-chip').setAttribute('aria-expanded', 'false'); }
+}, true);
+$('#tc').addEventListener('change', e => { const g = e.target.closest('[data-goto]'); if (!g) return; UI.viewOpen = false; renderTC(); const id = g.value; if (id === 'entrance') return camWalk(9.7, 7.35, V3v(0, 0, -1), 'fade'); if (id === 'corridor') return camWalk(9.7, 9.9, V3v(0, 0, -1), 'fade'); const [x, z] = LABEL_AT[id]; camWalk(x, z, null, 'fade'); });
 $('#tc').addEventListener('click', e => {
+  const md = e.target.closest('[data-mode]');
+  if (md) { const m = md.dataset.mode; UI.viewOpen = false;
+    if (m === 'plan') { if (UI.main !== '2d') setMain('2d'); }
+    else if (!V3.ready) toast('3D is still loading.');
+    else { if (UI.main !== '3d') setMain('3d'); if (m === '3d' && UI.cam === 'walk') camOrbit(); if (m === 'walk' && UI.cam !== 'walk') camWalk(11.4, 4.7, V3v(-1, 0, -0.15), 'fade'); }
+    renderTC(); return; }
+  if (e.target.closest('[data-tc="view"]')) { UI.viewOpen = !UI.viewOpen; renderTC(); return; }
+  const ly = e.target.closest('[data-layer]'); if (ly) { UI.layer = ly.dataset.layer; svg.classList.toggle('layer-hack', UI.layer === 'hack'); svg.classList.toggle('layer-elec', UI.layer === 'elec'); if (UI.layer === 'elec') UI.show.elec = true; renderPlan(); sync3D(); renderTC(); return; }
+  const wl = e.target.closest('[data-walls]'); if (wl) { UI.walls = wl.dataset.walls; UI.low = UI.walls === 'low'; saveUI(); sync3D(); setScenery(); requestRender(); renderTC(); return; }
+  const pv = e.target.closest('[data-povset]'); if (pv) { if (UI.pov !== pv.dataset.povset) setPov(pv.dataset.povset); renderTC(); return; }
+  const ds = e.target.closest('[data-doorsset]'); if (ds) { const close = ds.dataset.doorsset === 'closed'; mutate(() => { activeDoors().forEach(d => { S.doors[d.id] = close ? 'closed' : 'open'; }); }); renderTC(); return; }
+  const bab = e.target.closest('[data-ba]'); if (bab) { setBefore(bab.dataset.ba === 'before'); renderTC(); return; }
   if (e.target.closest('[data-todcycle]') || e.target.closest('[data-tc="sun"]')) { UI.sunOpen = !UI.sunOpen; renderSunPop(); renderTC(); return; }
   const tb = e.target.closest('[data-tod]');
   if (tb) { setHour(TOD_HOURS[tb.dataset.tod]); return; }
@@ -2645,6 +2796,7 @@ $('#tc').addEventListener('click', e => {
   else if (k === 'doors') { const close = !activeDoors().every(d => S.doors[d.id] === 'closed'); mutate(() => { activeDoors().forEach(d => { S.doors[d.id] = close ? 'closed' : 'open'; }); }); renderTC(); }
   else if (k === 'cut') { UI.low = !UI.low; sync3D(); setScenery(); renderTC(); }
   else if (k === 'labels') { UI.show.labels = !UI.show.labels; saveUI(); renderTC(); requestRender(); }
+  else if (k === 'char') { UI.viewOpen = false; UI.charOpen = !UI.charOpen; renderCharPop(); renderTC(); }
   else { UI.show[k] = !UI.show[k]; saveUI(); renderPlan(); renderTC(); }
   if (k === 'elec') toast(UI.show.elec ? 'Electrical points shown' : 'Electrical points hidden');
 });
@@ -2652,6 +2804,7 @@ $('#tc').addEventListener('click', e => {
 /* zoom stack */
 $('#z-in').onclick = () => UI.main === '3d' ? dolly3D(0.78) : zoomAt(VB.x + VB.w / 2, VB.y + VB.h / 2, 1 / 1.3);
 $('#z-out').onclick = () => UI.main === '3d' ? dolly3D(1.28) : zoomAt(VB.x + VB.w / 2, VB.y + VB.h / 2, 1.3);
+$('#mini').addEventListener('click', e => { const b = e.target.closest('[data-mz]'); if (!b) return; e.stopPropagation(); $(b.dataset.mz === 'in' ? '#z-in' : b.dataset.mz === 'out' ? '#z-out' : '#z-fit').click(); });
 $('#z-fit').onclick = () => UI.main === '3d' ? camOrbit() : fitView();
 
 /* ================================================================
@@ -2665,6 +2818,25 @@ function select(sel) {
   if (UI.tool === 'finishes' || UI.tool === 'walls' || UI.tool === 'checks') renderDrawer();
   if (V3.ready) { buildMarks(); requestRender(); }
 }
+/* Place mode: the new item follows the pointer; click to drop it, R rotates, Esc cancels */
+function startPlacing(type) {
+  if (readOnly()) return; cancelPlacing();
+  const t = CAT[type], snap = JSON.stringify(S); let c = null;
+  if (UI.main === '3d' && V3.ready) c = UI.cam === 'walk' ? { x: (AV.x + Math.sin(AV.yaw) * 1.4) * 1000, y: (AV.z + Math.cos(AV.yaw) * 1.4) * 1000 } : V3.floorAtCenter();
+  if (!c) c = { x: VB.x + VB.w / 2, y: VB.y + VB.h / 2 };
+  const it = { id: uid(), type, w: t.w, d: t.d, rot: 0, x: c.x - t.w / 2, y: c.y - t.d / 2 };
+  S.items.push(it); UI.placing = { id: it.id, snap }; UI.sel = { kind: 'item', id: it.id }; UI.show.furn = true;
+  renderPlan(); sync3D(); renderSelBar(); renderHint();
+}
+function placeAt(px, py) {
+  const it = S.items.find(i => i.id === UI.placing.id); if (!it) return;
+  const f = fp(it); it.x = px - f.w / 2; it.y = py - f.h / 2; snapItem(it);
+  renderItems(); renderOverlay();
+  if (V3.ready) { const e = ITEMS3D.get(it.id); if (e) placeItem3D(it, e.g); buildMarks(); renderer.shadowMap.needsUpdate = true; requestRender(); }
+}
+function rotatePlacing(deg) { const it = S.items.find(i => i.id === UI.placing.id); if (!it) return; const f = fp(it), cx = f.x + f.w / 2, cy = f.y + f.h / 2; it.rot = ((it.rot + deg) % 360 + 360) % 360; const g = fp(it); placeAt(cx, cy); }
+function commitPlacing() { const P = UI.placing; if (!P) return; UI.placing = null; pushUndo(P.snap); persist(); const it = S.items.find(i => i.id === P.id); renderAll(); if (it) toast(`${it.label || CAT[it.type].name} placed`); }
+function cancelPlacing() { const P = UI.placing; if (!P) return; UI.placing = null; S.items = S.items.filter(i => i.id !== P.id); if (UI.sel && UI.sel.id === P.id) UI.sel = null; renderAll(); }
 function addItem(type, cx, cy) {
   if (cx == null) {
     let p = null;
@@ -2708,7 +2880,6 @@ function renderSelBar() {
     bar.innerHTML = `<div class="who"><div class="th">${thumb(it.type)}</div><div><b>${esc(it.label || t.name)}</b><small>${room ? esc(room.name) : ''}${t.rate ? ` · ${(it.w / 1000).toFixed(2)} m run` : ''}</small></div></div>
       ${bad ? `<span class="flag" title="${esc(bad)}" aria-label="${esc(bad)}"><svg class="ic sm"><use href="#i-alert"/></svg><span class="ft">${esc(bad)}</span></span>` : ''}
       <span class="sep"></span>
-      <span class="dims"><label>W <input type="number" inputmode="numeric" id="sb-w2" min="100" step="10" value="${Math.round(it.w)}" aria-label="Width in mm"></label><label>D <input type="number" inputmode="numeric" id="sb-d2" min="100" step="10" value="${Math.round(it.d)}" aria-label="Depth in mm"></label><small>mm</small></span>
       <span class="sep"></span>
       ${UI.cam === 'walk' && UI.main === '3d' ? `<button class="btn sm${UI.moveId === it.id ? ' primary' : ''}" data-sb="move" style="margin:0 4px">${UI.moveId === it.id ? 'Done' : '<svg class="ic sm"><use href="#i-move"/></svg>Move'}</button>` : ''}
       <button class="iconbtn" data-sb="edit" title="Size, colour and details" aria-label="Edit size and colour" aria-expanded="${!!UI.sbExpand}" aria-pressed="${!!UI.sbExpand}">${it.col ? `<span class="colchip" style="background:${it.col}"></span>` : '<svg class="ic"><use href="#i-sliders"/></svg>'}</button>
@@ -2721,7 +2892,7 @@ function renderSelBar() {
   }
   if (sel.kind === 'room') {
     const r = ROOM_BY[sel.id], st = S.rooms[r.id], p = PAINTS.find(q => q.id === st.paint);
-    bar.innerHTML = `<div class="who"><div><b>${esc(r.name)}</b><small>${r.area.toFixed(1)} m²</small></div></div>
+    bar.innerHTML = `<div class="who"><div><b>${esc(r.name)}</b><small>${fmtArea(r.area)}</small></div></div>
       <span class="sep"></span>
       <button class="chipbtn desk-only" data-sb="fin"><span class="minisw" style="background:${floorSwatch(r)}"></span><span><small>Floor</small>${esc(FLOORS[st.floor].name)}</span></button>
       <button class="chipbtn desk-only" data-sb="fin"><span class="minisw" style="${p.c ? 'background:' + p.c : 'background:repeating-linear-gradient(45deg,var(--surface) 0 3px,var(--line-strong) 3px 4px)'}"></span><span><small>Walls</small>${esc(p.name)}</span></button>
@@ -2732,12 +2903,13 @@ function renderSelBar() {
   }
   const w = WALL_BY[sel.id], rem = S.walls[w.id] && S.walls[w.id].removed;
   if (w.kind === 'struct' || w.kind === 'ext') {
-    bar.innerHTML = `<div class="who"><div><b>${esc(w.name)}</b><small>${w.kind === 'struct' ? 'Structural: shaded black on the HDB plan' : 'External wall'}</small></div></div>
-      <span class="flag neutral"><svg class="ic sm"><use href="#i-lock"/></svg>Can’t be removed</span>${close}`;
+    const shelter = w.id === 'c_hs';
+    bar.innerHTML = `<div class="who"><div><b>${esc(w.name)}</b><small>${shelter ? 'Household shelter: no hacking or drilling, door must stay as built' : w.kind === 'struct' ? 'Structural (RC), shaded black on the HDB plan. Tip: hide it with a carpentry feature wall' : 'External wall: keeps the building envelope and windows'}</small></div></div>
+      <span class="flag neutral" title="HDB protected: cannot be hacked, removed or tampered with"><svg class="ic sm"><use href="#i-lock"/></svg><span class="ft">${w.kind === 'struct' ? 'Structural · can’t be hacked' : 'External · can’t be removed'}</span></span>${close}`;
     return;
   }
-  bar.innerHTML = `<div class="who"><div><b>${esc(w.name)}</b><small>${mmf(w.len)} mm long</small></div></div>
-    ${w.kind === 'wet' ? `<span class="flag" title="Needs HDB approval; waterproofing and tiles must be redone; no hacking in the first 3 years"><svg class="ic sm"><use href="#i-alert"/></svg>Bathroom wall</span>` : ''}
+  bar.innerHTML = `<div class="who"><div><b>${esc(w.name)}</b><small>${mmf(w.len)} mm long · ${w.kind === 'wet' ? 'needs HDB approval' : 'needs an HDB renovation permit'}</small></div></div>
+    ${w.kind === 'wet' ? `<span class="flag" title="Wet area: hacking breaks the waterproofing, which must be redone; no hacking of bathroom tiles in the first 3 years"><svg class="ic sm"><use href="#i-alert"/></svg><span class="ft">Wet area · waterproofing</span></span>` : `<span class="flag ok" title="Non-structural partition"><span class="ft">Hackable partition</span></span>`}
     <span class="sep"></span>
     <button class="btn sm ${rem ? 'primary' : 'danger'}" data-sb="wall">${rem ? 'Restore wall' : 'Remove wall'}</button>${close}`;
 }
@@ -2777,14 +2949,23 @@ function sbExtra(it) {
 }
 
 /* ---------------- Hint chip ---------------- */
+function dragReadout(it) { // live clearance while dragging in 3D
+  const c = clearances(fp(it)), v = Math.min(...['l', 'r', 't', 'b'].map(k => c[k]).filter(x => isFinite(x) && x >= 150));
+  const h = $('#hint'); if (!isFinite(v)) { h.hidden = true; return; }
+  const lvl = v < 600 ? ['Blocked for walking', 'var(--danger)'] : v < 800 ? ['Tight walkway', 'var(--warn)'] : ['Comfortable walkway', 'var(--accent)'];
+  h.hidden = false; h.innerHTML = `<span><b style="color:${lvl[1]};filter:brightness(1.6)">${mmf(v)} mm</b> to the nearest wall · ${lvl[0]}</span>`;
+}
 function renderHint() {
   const h = $('#hint');
   let msg = '';
-  if (UI.tool === 'measure') msg = 'Drag across the plan to measure. Press Esc when you’re done.';
+  let tipKey = null;
+  if (UI.placing) msg = coarse ? 'Drag to position it.' : 'Move to position it · click to place · R rotates · Esc cancels';
+  else if (UI.tool === 'measure') msg = 'Drag across the plan to measure. Press Esc when you’re done.';
   else if (UI.moveId && selItem()) msg = `Drag the ${(selItem().label || CAT[selItem().type].name).toLowerCase()} to move it, then tap Done.`;
   else if (UI.cam === 'walk' && UI.main === '3d' && selItem()) msg = 'Tap Move to reposition this item. Dragging elsewhere just looks around.';
-  else if (!UI.hintOff && !UI.sel) msg = UI.main === '3d' ? (UI.cam === 'walk' ? (coarse ? 'Tap the floor to walk there · joystick to steer · drag to look around · Jump hops over things' : 'Click the floor to walk · W A S D to move · right-drag or Q / E to turn · scroll to zoom out · Space to jump') : (coarse ? 'Drag to orbit · pinch to zoom · tap to edit · double-tap a floor to walk in' : 'Right-drag to orbit · middle-drag to pan · scroll to zoom · click to edit · double-click a floor to walk in')) : 'Drag to pan · scroll to zoom · drag furniture to move it';
+  else if (!UI.hintOff && !UI.sel && !UI.seen[tipKey = UI.main === '2d' ? 'plan' : UI.cam === 'walk' ? 'walk' : '3d']) msg = UI.main === '3d' ? (UI.cam === 'walk' ? (coarse ? 'Tap the floor to walk there · joystick to steer · drag to look around · Jump hops over things' : 'Click the floor to walk · W A S D to move · right-drag or Q / E to turn · scroll to zoom out · Space to jump') : (coarse ? 'Drag to orbit · pinch to zoom · tap to edit · double-tap a floor to walk in' : 'Right-drag to orbit · middle-drag to pan · scroll to zoom · click to edit · double-click a floor to walk in')) : 'Drag to pan · scroll to zoom · drag furniture to move it';
   h.hidden = !msg;
+  clearTimeout(window.__tipT); if (msg && tipKey) window.__tipT = setTimeout(() => { UI.seen[tipKey] = 1; saveUI(); renderHint(); }, 9000);
   if (msg) h.innerHTML = `<span>${msg}</span><button data-hint="x" aria-label="Dismiss"><svg class="ic sm"><use href="#i-close"/></svg></button>`;
 }
 $('#hint').addEventListener('click', e => { if (!e.target.closest('[data-hint]')) return; if (UI.moveId) { UI.moveId = null; renderSelBar(); renderHint(); return; } if (UI.tool === 'measure') { closeTool(); return; } UI.hintOff = true; saveUI(); renderHint(); });
@@ -2869,7 +3050,7 @@ function finishesHTML() {
   const dry = ROOMS.filter(x => !x.tiled && !x.shelter).map(x => x.id);
   return `<div class="sec"><p class="eyebrow">Room</p><div class="rows">${ROOMS.map(x => { const s2 = S.rooms[x.id], p = PAINTS.find(q => q.id === s2.paint); return `<button class="rowbtn" data-fr="${x.id}" aria-current="${x.id === r.id}">
         <span class="dot2" style="background:${floorSwatch(x)}"><i style="background:${p.c || 'var(--surface)'}"></i></span>
-        <span class="t"><b>${esc(x.name)}</b><small>${esc(FLOORS[s2.floor].name)}${s2.paint !== 'keep' ? ' · ' + esc(p.name) : ''}</small></span><span class="v">${x.area.toFixed(1)} m²</span></button>`; }).join('')}</div></div>
+        <span class="t"><b>${esc(x.name)}</b><small>${esc(FLOORS[s2.floor].name)}${s2.paint !== 'keep' ? ' · ' + esc(p.name) : ''}</small></span><span class="v">${fmtArea(x.area)}</span></button>`; }).join('')}</div></div>
     ${note}
     <div class="sec"><p class="eyebrow">Flooring · ${esc(r.name)}</p><div class="opts">${allowed.map(([k, v]) => { const c = k === 'asis' ? patSpec(r, { floor: 'asis' }).c[0] : Object.values(v.tones)[0].c[0]; return `<button class="opt" data-floor="${k}" aria-pressed="${st.floor === k}"><span class="sw0" style="background:${c}"></span><span class="t">${esc(v.name)}<small>${k === 'asis' ? 'Keep the existing floor' : Object.keys(v.tones).length + ' tones'}</small></span></button>`; }).join('')}</div>
     ${st.floor !== 'asis' ? `<div class="swatches" role="group" aria-label="Tone">${Object.entries(f.tones).map(([k, t]) => `<button class="sw sq" title="${esc(t.label)}" aria-label="${esc(t.label)}" data-tone="${k}" aria-pressed="${st.tone === k}" style="background:${t.c[0]}"></button>`).join('')}</div>
@@ -2951,7 +3132,7 @@ body.addEventListener('click', e => {
   const b = e.target.closest('button, [data-wsel]'); if (!b) return;
   const r = UI.finRoom;
   if (b.dataset.cat) { UI.cat = b.dataset.cat; return renderCatalogue(); }
-  if (b.dataset.add) return addItem(b.dataset.add);
+  if (b.dataset.add) return coarse ? addItem(b.dataset.add) : startPlacing(b.dataset.add);
   if (b.dataset.owncol) { body.querySelectorAll('[data-owncol]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
   if (b.dataset.addmine) { const m = myItems()[+b.dataset.addmine]; if (m) addCustom(m); return; }
   if (b.dataset.delmine) { const a = myItems(); a.splice(+b.dataset.delmine, 1); ls.set(KEY_MY, JSON.stringify(a)); renderCatalogue(); return; }
@@ -2988,7 +3169,28 @@ body.addEventListener('change', e => {
 body.addEventListener('dragstart', e => { const b = e.target.closest('[data-add]'); if (b) { e.dataTransfer.setData('text/plain', b.dataset.add); e.dataTransfer.effectAllowed = 'copy'; } });
 
 /* ---------------- Top bar: history + budget pill ---------------- */
+function areaStats() {
+  const rooms = ROOMS.map(r => { const cover = S.items.filter(it => { const t = CAT[it.type]; if (t.elec || t.under || t.over) return false; const f = fp(it); return roomAt(f.x + f.w / 2, f.y + f.h / 2) === r; }).reduce((a, it) => { const f = fp(it); return a + f.w * f.h / 1e6; }, 0); return { r, cover: Math.min(cover, r.area) }; });
+  const sum = rooms.reduce((a, x) => a + x.r.area, 0), cover = rooms.reduce((a, x) => a + x.cover, 0), openShare = sum ? 1 - cover / sum : 1;
+  return { rooms, sum, cover, openShare, total: 89, internal: 86, open: 86 * openShare };
+}
+function renderAreaPop() {
+  const el = $('#area-pop'); if (el.hidden) return; const a = areaStats();
+  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h3>Floor area · ${SITE.unit}</h3><button class="iconbtn" data-areaclose="1" aria-label="Close"><svg class="ic sm"><use href="#i-close"/></svg></button></div>
+    <div class="abig"><div><b>${fmtArea(a.total)}</b><small>Total (HDB), incl. A/C ledge</small></div><div><b>${fmtArea(a.open)}</b><small>Open floor now (${Math.round(a.openShare * 100)}%)</small></div></div>
+    <p class="hint">Internal floor area is ${fmtArea(a.internal)}. Open floor is what isn’t covered by furniture or built-ins, and updates as you add or move things.</p>
+    <div>${a.rooms.map(x => `<div class="arow"><span>${esc(x.r.name)}</span><span class="bar" title="Furnished ${Math.round(x.cover / x.r.area * 100)}%"><i style="width:${Math.round(x.cover / x.r.area * 100)}%"></i></span><span>${fmtArea(x.r.area)}</span></div>`).join('')}</div>
+    <div class="vrow2"><span>Units</span><div class="seg"><button data-units="ft" aria-pressed="${UI.units === 'ft'}"><span>sq ft</span></button><button data-units="m" aria-pressed="${UI.units === 'm'}"><span>m²</span></button></div></div>
+    <p class="hint">Room sizes are measured to wall centrelines from the sales plan, so they add up slightly above HDB’s figure. Bars show how much of each room is furnished.</p>`;
+}
+$('#keys-pop').addEventListener('click', e => { if (e.target.closest('[data-keysclose]')) $('#keys-pop').hidden = true; });
+$('#area-chip').onclick = () => { const el = $('#area-pop'); el.hidden = !el.hidden; $('#area-chip').setAttribute('aria-expanded', String(!el.hidden)); renderAreaPop(); };
+$('#area-pop').addEventListener('click', e => {
+  if (e.target.closest('[data-areaclose]')) { $('#area-pop').hidden = true; $('#area-chip').setAttribute('aria-expanded', 'false'); return; }
+  const u = e.target.closest('[data-units]'); if (u) { UI.units = u.dataset.units; saveUI(); LABELS.forEach(L => { L.el.innerHTML = labelText(L); }); renderPlan(); renderTop(); renderAreaPop(); if (UI.tool) renderDrawer(); renderSelBar(); }
+});
 function renderTop() {
+  { const a = areaStats(); $('#area-main').textContent = fmtArea(a.total); $('#area-sub').textContent = `${fmtArea(a.open)} open`; renderAreaPop(); }
   $('#undo').disabled = !undoStack.length || UI.before; $('#redo').disabled = !redoStack.length || UI.before;
   const dn = DS.list[DS.active].name;
   $('#brand-sub').innerHTML = `<span class="dsn">${esc(dn)}<svg class="ic"><use href="#i-chev"/></svg></span> · 4-Room Type 2`;
@@ -3004,6 +3206,7 @@ function renderMenu() {
   const m = $('#menu'); if (!UI.menu) { m.hidden = true; return; }
   m.hidden = false;
   m.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h3>File</h3><button class="iconbtn" data-m="close" aria-label="Close"><svg class="ic sm"><use href="#i-close"/></svg></button></div>
+    <div class="sec"><p class="eyebrow">Help</p><div class="btnrow"><button class="btn sm" data-m="keys">Keyboard shortcuts <kbd>?</kbd></button></div></div>
     <div class="sec"><p class="eyebrow">Share</p><div class="btnrow"><button class="btn primary sm" data-m="share"><svg class="ic sm"><use href="#i-share"/></svg>Share a link to this design</button></div><p class="hint">Send it on WhatsApp or email; it opens your exact design.</p></div>
     <div class="sec"><p class="eyebrow">Versions</p><div class="btnrow"><button class="btn sm" data-m="history"><svg class="ic sm"><use href="#i-clock"/></svg>Versions &amp; history</button></div><p class="hint">Save named versions and go back to earlier states.</p></div>
     <div class="sec"><p class="eyebrow">Export for contractors</p><div class="btnrow"><button class="btn primary sm" data-m="export"><svg class="ic sm"><use href="#i-print"/></svg>Open export pack</button></div><p class="hint">Plan, 3D views and schedules on printable A4 pages.</p></div>
@@ -3018,6 +3221,7 @@ $('#menu').addEventListener('click', e => {
   const a = b.dataset.m;
   if (a === 'close') { UI.menu = null; return renderMenu(); }
   if (a === 'export') { UI.menu = null; renderMenu(); openExport(); return; }
+  if (a === 'keys') { UI.menu = null; renderMenu(); $('#keys-pop').hidden = false; return; }
   if (a === 'share') { UI.menu = null; renderMenu(); openShare(); return; }
   if (a === 'history') { UI.menu = null; renderMenu(); openTool('history'); return; }
   if (a === 'save') { const n = ($('#save-name').value || '').trim() || 'Layout ' + new Date().toLocaleString('en-SG', { dateStyle: 'medium', timeStyle: 'short' }); const s = readSaves(); s[n] = { t: Date.now(), s: S }; toast(ls.set(KEY_SAVES, JSON.stringify(s)) ? `Saved “${n}”` : 'This browser blocked saving. Use “Copy layout code” instead.'); return renderMenu(); }
@@ -3043,11 +3247,16 @@ document.addEventListener('keydown', e => {
   const step = e.shiftKey ? 100 : 10;
   switch (k) {
     case 'delete': case 'backspace': if (selItem()) { e.preventDefault(); deleteSel(); } break;
-    case 'r': rotateSel(e.shiftKey ? -90 : 90); break;
+    case 'r': if (UI.placing) rotatePlacing(e.shiftKey ? -90 : 90); else rotateSel(e.shiftKey ? -90 : 90); break;
     case 'm': openTool('measure'); break;
     case 'b': setBefore(!UI.before); break;
+    case '?': $('#keys-pop').hidden = !$('#keys-pop').hidden; break;
     case 'tab': if (V3.ready) { e.preventDefault(); setMain(UI.main === '3d' ? '2d' : '3d'); } break;
     case 'escape':
+      if (UI.placing) { cancelPlacing(); break; }
+      if (!$('#keys-pop').hidden) { $('#keys-pop').hidden = true; break; }
+      if (UI.viewOpen) { UI.viewOpen = false; renderTC(); break; }
+      if (!$('#area-pop').hidden) { $('#area-pop').hidden = true; break; }
       if (!$('#share-pop').hidden) { $('#share-pop').hidden = true; }
       else if (UI.charOpen) { UI.charOpen = false; renderCharPop(); renderTC(); }
       else if (!$('#export').hidden) { $('#export').hidden = true; $('#export').innerHTML = ''; }
@@ -3078,7 +3287,7 @@ function toggleDoor(id) {
 $('#where').addEventListener('click', () => {
   const L = $('#where-list'); if (!L.hidden) { L.hidden = true; return; }
   const cur = roomAt(AV.x * 1000, AV.z * 1000);
-  L.innerHTML = ROOMS.map(r => `<button role="option" data-go="${r.id}" aria-selected="${cur && cur.id === r.id}">${esc(r.name)}<small>${r.area.toFixed(1)} m²</small></button>`).join('') + `<button role="option" data-go="entrance">Front door<small>Entrance</small></button><button role="option" data-go="corridor">Common corridor<small>Outside</small></button>`;
+  L.innerHTML = ROOMS.map(r => `<button role="option" data-go="${r.id}" aria-selected="${cur && cur.id === r.id}">${esc(r.name)}<small>${fmtArea(r.area)}</small></button>`).join('') + `<button role="option" data-go="entrance">Front door<small>Entrance</small></button><button role="option" data-go="corridor">Common corridor<small>Outside</small></button>`;
   L.hidden = false;
 });
 $('#where-list').addEventListener('click', e => {
@@ -3320,7 +3529,7 @@ function openExport() {
       <section class="page">${head('3D views & room schedule')}
         <div class="shots">${over ? `<figure><img src="${over}" alt="3D overview of the flat"><figcaption>Overview · ${UI.tod}</figcaption></figure><figure><img src="${walk}" alt="Eye-level view of the living and dining area"><figcaption>Living / dining at eye level</figcaption></figure>` : '<p class="fine">3D views are unavailable because the 3D engine did not load.</p>'}</div>
         <table><thead><tr><th>Room</th><th class="n">Area</th><th>Flooring</th><th>Walls</th><th>Ceiling</th></tr></thead><tbody>
-        ${ROOMS.map(r => { const st = S.rooms[r.id], f = FLOORS[st.floor], tone = f.tones[st.tone]; return `<tr><td>${esc(r.name)}</td><td class="n">${r.area.toFixed(1)} m²</td><td>${esc(f.name)}${st.floor !== 'asis' && tone ? ', ' + esc(tone.label) : ''}</td><td>${esc(PAINTS.find(p => p.id === st.paint).name)}</td><td>${esc(CEILS[st.ceil || 'none'].name)}</td></tr>`; }).join('')}
+        ${ROOMS.map(r => { const st = S.rooms[r.id], f = FLOORS[st.floor], tone = f.tones[st.tone]; return `<tr><td>${esc(r.name)}</td><td class="n">${fmtArea(r.area)}</td><td>${esc(f.name)}${st.floor !== 'asis' && tone ? ', ' + esc(tone.label) : ''}</td><td>${esc(PAINTS.find(p => p.id === st.paint).name)}</td><td>${esc(CEILS[st.ceil || 'none'].name)}</td></tr>`; }).join('')}
         </tbody></table>
         ${Object.values(S.walls).some(w => w.removed) ? `<p><b>Walls to remove:</b> ${WALLS.filter(w => S.walls[w.id] && S.walls[w.id].removed).map(w => esc(w.name) + (w.kind === 'wet' ? ' (bathroom wall)' : '')).join('; ')}</p>` : ''}</section>
       <section class="page">${head('Electrical & carpentry schedules')}<div class="cols">

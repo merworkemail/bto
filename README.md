@@ -6,21 +6,35 @@ It's a single `index.html` file with no build step. Open it in a browser to use 
 
 ## How it works
 
-The 3D model fills the screen. Everything else floats on top of it, so the model stays the focus:
+The 3D model fills the screen, and the controls float on top of it so they don't crowd the model:
 
-- **Plan inset (bottom right).** A live floor plan that shows where you're looking. Click a room on it to fly the camera there. Use the expand button, or press **Tab**, to swap the plan and the 3D view.
+- **Top bar.** Everything sits in one strip:
+  - the design option, with the **Plan / 3D / Walk** modes next to it;
+  - a **View** menu;
+  - a live **floor-area readout**;
+  - **Before / After**;
+  - undo and redo, and the File menu.
+- **View menu.** All view settings are in one menu instead of a row of buttons:
+  - how walls are shown (**Auto** cut-away, **Full** or **Low**) and room names;
+  - time of day and the Sun study;
+  - the **Layout / Hacking / Electrical** layer;
+  - doors open or closed;
+  - in Walk mode, the room to jump to, first or third person, and the character.
+- **Live floor area.** The top bar always shows the total area, in square feet or m². Click it for the breakdown:
+  - total, internal and open-plan area;
+  - every room, with a bar showing its share.
+
+  Room areas everywhere in the app use the same units.
+- **Automatic cut-away.** Walls on the camera's side of the flat drop to low stubs, the way life-sim games do it, so you can always see into the room you're looking at. In Walk mode, only walls between the camera and your figure are cut, and furniture in the way turns see-through.
+- **Plan inset (bottom right).** A live floor plan with your position and view cone. It has zoom in, zoom out and fit buttons. Click a room on it to go there, or press **Tab** to swap the plan and the 3D view.
 - **Tool rail (left).** Furnish, Finishes, Walls, Measure and Checks. Each tool opens one panel, and only that panel.
-- **Selection bar (bottom).** Click anything to get its actions in one place:
-  - **Furniture:** size, rotate, duplicate, delete.
-  - **Rooms:** flooring and paint.
-  - **Walls:** remove or restore. Structural walls show as locked.
-- **Camera (top).** *Overview* to orbit the flat, *Walk* to explore at eye level (W A S D to move), and *Cut-away* to lower the walls. Double-click any floor to walk there.
-- **Room labels.** Every room and the entrance are tagged on the model. Click a tag to select that room, or click the entrance tag to walk in through the front door. In Walk mode, a chip shows which room you're in.
-- **View and time of day.** A 360° view of surrounding HDB blocks, trees and sky shows through the windows. Switch between **Day**, **Sunset** (low sun, long light through the windows) and **Night** (city lights, with warm lamps inside the flat).
+- **Selection bar (bottom).** A single row with the selected thing's name and its actions. Size and colour appear in a small card above it.
+- **Click to place.** Click an item in the catalogue and it follows your cursor. Press **R** to rotate it, click to drop it, or press **Esc** to cancel. On touch screens the item is added in the room you're looking at.
+- **Hints.** Instructions show when you need them. Tips show only the first time you use each mode.
 
 ## Features
 
-- **Design options.** Click the card at the top left to keep several complete versions of the flat (Option A, B, C…). Each has its own layout and finishes. You can duplicate, rename or delete them, and **Compare** them side by side.
+- **Design options.** Click the house name at the top left to keep several complete versions of the flat (Option A, B, C…). Each has its own layout and finishes. You can duplicate, rename or delete them, and **Compare** them side by side.
 - **Before / After.** One switch (or the **B** key) flips between the flat as handed over and your design. The Before view is read-only.
 - **Electrical layout.** Place ceiling lights, downlights, pendants, fans, power points, data points, switches and aircon units. They show as standard symbols on the plan and appear in 3D.
 - **Ceilings.** Choose no false ceiling, a flat false ceiling, or cove lighting (an L-box with an LED strip) per room. Ceilings, lights and fans show in Walk mode, and cove lighting glows at sunset and at night.
@@ -34,7 +48,7 @@ The 3D model fills the screen. Everything else floats on top of it, so the model
 - **Real sunlight (Sun study).** Uses the block's orientation from the HDB site plan: the bedrooms face about 333°, north-north-west.
   - Pick a month and time to see where the sun is and which windows get direct sun.
   - See how many afternoon hours of sun each room gets.
-  - Day, Sunset and Night are real times. North arrows show on the plan and in 3D.
+  - Day, Sunset and Night are real times. The plan inset shows north.
   - The view outside the windows is drawn from level 25.
 - **Neighbouring blocks.** Blocks 74A (its other wings), 74B, 75A and 75B are modelled from the site plan at their planned heights. The sun study says which windows they put in shadow, and the blocks are visible through your windows when walking.
 - **Window heights.** The W1 three-quarter-height windows (bedrooms and living front) and the standard windows match the HDB plan in 3D, and are labelled on the plan.
@@ -50,8 +64,14 @@ The 3D model fills the screen. Everything else floats on top of it, so the model
   - The common corridor and lift lobby outside the front door can be walked, and you can't step off the edge.
 - **Versions and history.** Your design saves continuously on each device. Under **File → Versions & history** you can save named versions of each design option. A safety copy is kept automatically just before any reset or restore.
 - **Doors.** Tap any door in 2D or 3D to open or close it, or use the all-doors button.
-- **Layout checks.** The **Checks** tool flags furniture that stops a door from opening (the blocked swing shows red on the plan), overlapping items, and walkways under 600 mm. A badge shows the count.
-- **Custom items.** Add any product by name and W × D × H, with price and colour. It's saved under **My items** for reuse.
+- **Layout checks.** The **Checks** tool flags three problems, and a badge shows the count:
+  - furniture that stops a door from opening (the blocked swing shows red on the plan);
+  - overlapping items;
+  - walkways under 600 mm.
+
+  While you drag an item, its clearances to walls are colour-coded: green from 800 mm, amber from 600 mm, and red under 600 mm.
+- **Layers.** **Hacking** highlights the walls you can remove and fades the furniture. **Electrical** shows only the lighting and power points.
+- **Custom items.** Add any product by name and W × D × H, with colour. It's saved under **My items** for reuse.
 - **Colours and materials.** Choose fabric for sofas, wood for loose furniture, and laminate for carpentry (with "use on all carpentry"). Colours show in 3D and tint the plan.
 - **Touch screens.**
   - An on-screen joystick lets you walk in Walk mode.
@@ -60,7 +80,10 @@ The 3D model fills the screen. Everything else floats on top of it, so the model
   - Pinch to zoom.
 
 - **Floor plan to scale** from the HDB plan, with dimension strings.
-- **Walls.** Structural walls (shaded black on the HDB plan) are locked. Partitions can be removed, and bathroom walls come with HDB warnings.
+- **Walls.** Selecting a wall tells you what you can do with it:
+  - **Structural:** can't be hacked.
+  - **Wet area:** needs waterproofing and HDB approval.
+  - **Hackable partition:** needs an HDB renovation permit.
 - **Flooring and paint per room.** Six flooring types with tones, and 10 paint colours. You can apply one flooring across every dry room.
 - **About 60 furniture, appliance and carpentry items**, including storage and bunk beds, a wall-mounted TV, a standing desk, a dishwasher, a tall oven unit, a stacked washer-dryer, a ceiling drying rack, a water heater, an aircon condenser and a piano at real sizes in mm.
   - Drag them in 3D or 2D. They snap to a 50 mm grid and to walls.
@@ -73,7 +96,8 @@ The 3D model fills the screen. Everything else floats on top of it, so the model
 
 - The 3D scene is built once and then updated incrementally. Only the furniture that changed is rebuilt.
 - Shared geometry keeps memory low.
-- Shadows recalculate only when the scene changes.
+- Shadows recalculate only when the scene changes. There are no per-lamp point lights.
+- Resolution adjusts itself to keep motion smooth on slower devices.
 - Frames are drawn only while something is moving, so the page does no work while idle.
 - The 3D engine (three.js r128) loads from a CDN. If it can't load, the app falls back to the plan view.
 
@@ -92,7 +116,8 @@ The 3D model fills the screen. Everything else floats on top of it, so the model
 | Q / E | Turn (Walk mode) |
 | W A S D | Walk (in Walk mode) |
 | Ctrl+Z / Ctrl+Shift+Z | Undo / redo |
-| Esc | Deselect |
+| Esc | Deselect / cancel placing |
+| ? | Show all shortcuts |
 
 ## Notes
 
