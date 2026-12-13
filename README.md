@@ -105,8 +105,9 @@ The 3D view borrows techniques from architectural and product visualisation tool
 - **Contact shadows.** Soft shadows where walls meet the floor and under furniture make the model read as solid. They're calculated once and only re-calculated when walls or furniture change, so they cost nothing per frame.
 - **Progressive refinement.** While the camera moves, resolution adapts to keep motion smooth. When it stops, one sharper frame is drawn at full screen resolution.
 - **Two-point perspective.** In first person, walls stay vertical when you look up or down, as in architectural photography.
-- **Natural lens.** First person uses about a 24 mm lens (about 75° across the screen), not an ultra-wide view that distorts rooms.
-- **Interior-photo viewpoints.** Going to a room in first person puts you in a corner or doorway, looking across the room.
+- **Realistic look** (View → Look → Realistic, the default). Materials have wood grain, fabric weave, stone veining and a woven rug pattern. Furniture has softly rounded edges that catch the light, and sofas and beds have separate cushions, pillows and throws. Windows have curtains, and a few vases and books dress the tables. Light and reflections come from an environment map of the room, as in Enscape or D5, and the walk view has a soft vignette. Everything is generated in code, so nothing extra downloads. **Fast** switches back to plain colours for older phones.
+- **Natural lens.** First person uses about a 24 mm lens (about 75° across the screen), not an ultra-wide view that distorts rooms. Small rooms such as bedrooms use a 16 mm lens, as estate photographers do.
+- **Interior-photo viewpoints.** Going to a room at eye level puts you just inside its door, looking along the room's longest clear view. An open door right beside you hides so it doesn't block the view.
 - **Hacking layer.** Removable partitions are green and wet-area walls are amber, each tagged with its length on the plan. Structural walls stay black.
 
 ## Performance
