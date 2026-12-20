@@ -40,7 +40,7 @@ The 3D model fills the screen, and the controls float on top of it so they don't
 
 ## Features
 
-- **Estate.** The **Estate** button (first in the mode switch) opens Tanglin Halt Cascadia in 3D: all four blocks at their real heights (74A and 75A are 47 storeys, 74B and 75B are 25), the carpark with its roof garden, the Rail Corridor, the proposed park, and the roads and MRT line around it. Positions are measured from the site plan and location map in HDB's brochure. #25-509 glows orange, and you can still see it through other blocks.
+- **Estate.** The app opens here (add `?start=flat` to the address to start in your flat). The **Estate** button (first in the mode switch) opens Tanglin Halt Cascadia in 3D: all four blocks at their real heights (74A and 75A are 47 storeys, 74B and 75B are 25), the carpark with its roof garden, the Rail Corridor, the proposed park, and the roads and MRT line around it. Positions are measured from the site plan and location map in HDB's brochure. #25-509 glows orange, and you can still see it through other blocks.
   - **Sun.** The sun moves along its real path for the month and hour you choose and casts shadows across the estate. The card says which of your windows get direct sun and which block is shading them.
   - **Surroundings to 2 km.** Buildings (with heights where known), roads, parks and rail come from OpenStreetMap and are lined up with the brochure's site plan to within about 5 m. Buildings around the two workplaces below are included too.
   - **MRT.** Every line is drawn in its own colour: on the viaduct where it runs above ground, as a soft band where it runs underground. Elevated East West Line stations, including **Commonwealth EW20**, are built as platforms with a roof.
