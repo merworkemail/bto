@@ -948,6 +948,53 @@ input[type=range].hour::-moz-range-thumb { width: 18px; height: 18px; border-rad
 .wl-c[data-wl="example"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .hintchip.cta { background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); padding: 6px 6px 6px 14px; gap: 12px; }
 .hintchip.cta .btn { height: 32px; }
+
+/* commute and landmarks */
+.est-l i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--muted); }
+.est-l i.mrt, .cm-legs i.mrt { width: 9px; height: 9px; border-radius: 50%; background: var(--surface); border: 2.5px solid var(--c); box-sizing: border-box; }
+.est-l.stn { font-weight: 600; }
+.est-l.stn.main { background: #0c6b3a; color: #fff; border-color: #0c6b3a; font-size: 13px; z-index: 1; }
+.est-l.stn.main span { color: #cfe8d8; }
+.est-l.stn.main i.mrt { background: #fff; border-color: #7fd0a2; }
+.est-l.exit { font-size: 10.5px; padding: 2px 6px; background: #0c6b3a; color: #fff; border-color: #0c6b3a; }
+.est-l.lm { font-size: 11.5px; padding: 2px 8px; }
+.est-l.bus { color: #2f6c8d; }
+.est-l.step { font-size: 12px; background: var(--ink); color: var(--surface); border-color: var(--ink); z-index: 2; }
+.est-l.step .bus, .cm-legs .busno { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 600; background: #2f6c8d; color: #fff; border-radius: 4px; padding: 0 5px; margin-right: 6px; }
+.est-l.work { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 13px; z-index: 3; }
+.est-l.work span { color: #fff; opacity: .85; }
+.est-l.work::after { background: var(--accent); }
+.est-l .k-mrt, .est-near .k-mrt { background: #009645; } .est-l .k-bus { background: #2f6c8d; } .est-l .k-food, .est-near .k-food { background: #c0782d; } .est-l .k-shop, .est-near .k-shop { background: #4d76a8; }
+.est-l .k-school { background: #7a5c99; } .est-l .k-health { background: #b42318; } .est-l .k-civic { background: #7d8640; } .est-l .k-park { background: #4f8a62; } .est-l .k-sport, .est-near .k-sport { background: #2b8a7e; }
+.est-near span small { display: block; font-size: 11px; color: var(--muted); }
+.est-body > * { flex-shrink: 0; }
+.est-labels { isolation: isolate; z-index: 0; }
+.est-card, .est-home { z-index: 2; }
+.cm-dest { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.cm-dest button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); text-align: left; font: inherit; cursor: pointer; min-width: 0; }
+.cm-dest button b { font-weight: 500; font-size: 13px; }
+.cm-dest button small { font-size: 11px; color: var(--muted); line-height: 1.3; }
+.cm-dest button[aria-selected="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.cm-opts { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.cm-opts button { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 0; border-top: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.cm-opts button:first-child { border-top: 0; }
+.cm-opts button span { flex: 1; }
+.cm-opts button em { font-style: normal; font-size: 11px; color: var(--ok); margin-left: 6px; }
+.cm-opts button b { font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+.cm-opts button[aria-pressed="true"] { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }
+.cm-opts button[aria-pressed="true"] b { color: var(--accent); }
+.cm-legs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.cm-legs li { display: grid; grid-template-columns: 18px 1fr auto; gap: 10px; align-items: start; padding: 8px 0; border-top: 1px solid var(--line); font-size: 12.5px; line-height: 1.45; }
+.cm-legs li:first-child { border-top: 0; }
+.cm-legs p { margin: 0; }
+.cm-legs p b { font-weight: 600; }
+.cm-legs small { display: block; color: var(--muted); font-size: 11.5px; }
+.cm-legs li > b { font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+.cm-legs li > svg { margin-top: 1px; color: var(--muted); }
+.cm-legs .t-mrt > svg { color: #009645; } .cm-legs .t-bus > svg { color: #2f6c8d; } .cm-legs .t-drive > svg { color: var(--accent); }
+.cm-legs i.mrt { display: inline-block; margin-right: 5px; vertical-align: -1px; }
+.cm-gm { justify-content: center; gap: 6px; text-decoration: none; }
+:root[data-theme="dark"] .est-l.stn.main, :root[data-theme="dark"] .est-l.exit { background: #0c6b3a; color: #fff; }
 </style>
 </head><!--shell-->
 <body><!--shell-->
@@ -1004,6 +1051,10 @@ input[type=range].hour::-moz-range-thumb { width: 18px; height: 18px; border-rad
   <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></symbol>
   <symbol id="i-city" viewBox="0 0 24 24"><path d="M3.5 20.5h17M5.5 20.5V9.5h5v11M10.5 20.5V4.5h6v16M16.5 20.5v-8h3v8"/><path d="M7.5 12.5h1M7.5 15.5h1M12.5 7.5h2M12.5 10.5h2M12.5 13.5h2"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  <symbol id="i-train" viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="13" rx="3"/><path d="M6 10.5h12M9.5 20.5l-2-4M14.5 20.5l2-4"/><circle cx="9.5" cy="13.5" r=".6"/><circle cx="14.5" cy="13.5" r=".6"/></symbol>
+  <symbol id="i-bus" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="14" rx="2.5"/><path d="M5 11h14M7.5 17.5v2.5M16.5 17.5v2.5M9 6.5h6"/><circle cx="8.5" cy="14.2" r=".6"/><circle cx="15.5" cy="14.2" r=".6"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M4 16.5v-4l2-5.5h12l2 5.5v4z"/><path d="M4 12.5h16M6.5 16.5v2.5M17.5 16.5v2.5"/><circle cx="8" cy="14.5" r=".6"/><circle cx="16" cy="14.5" r=".6"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M13.5 5.5h5v5M18.5 5.5l-8 8M16.5 13.5v5h-11v-11h5"/></symbol>
 </svg>
 
 <div class="app" id="app">
@@ -2665,7 +2716,14 @@ function estOSM() {
     const M = (hex, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: new THREE.Color(hex).convertSRGBToLinear(), roughness: 0.95 }, o));
     // buildings: walls and roofs in one mesh, tinted by height
     const pos = [], col = [], tint = (h, est) => { const c = new THREE.Color(est ? '#e6e3dc' : h > 30 ? '#f1eee8' : '#ebe7df').convertSRGBToLinear(); return c; };
-    D.b.forEach(b => { const h = b[0], P = dec(b.slice(2)), c = tint(h, b[1]); if (P.length < 3) return;
+    // landmark buildings take their category's colour, so the market, school or station reads at a glance
+    const marks = (D.lm || []).filter(l => l[1] !== 'bus' && l[1] !== 'park').map(l => ({ x: l[2], z: l[3], k: l[1], lm: l })).concat((D.cm || []).map(c => ({ x: c.p[0], z: c.p[1], k: 'work' })));
+    const inPoly = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+    EST.lmTop = new Map();
+    D.b.forEach(b => { const h = b[0], P = dec(b.slice(2)); let c = tint(h, b[1]); if (P.length < 3) return;
+      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; P.forEach(([x, z]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); });
+      const mk = marks.find(m => m.x > x0 && m.x < x1 && m.z > z0 && m.z < z1 && inPoly(m.x, m.z, P));
+      if (mk) { c = new THREE.Color(LM_TINT[mk.k] || '#e3e5c9').convertSRGBToLinear(); if (mk.lm) EST.lmTop.set(mk.lm, Math.max(h, EST.lmTop.get(mk.lm) || 0)); }
       let area = 0; for (let i = 0; i < P.length; i++) { const [x1, z1] = P[i], [x2, z2] = P[(i + 1) % P.length]; area += x1 * z2 - x2 * z1; }
       if (Math.abs(area) < 8) return; const cw = area > 0; // order edges so walls face outward
       for (let i = 0; i < P.length; i++) { let a = P[i], q = P[(i + 1) % P.length]; if (!cw) [a, q] = [q, a];
@@ -2688,10 +2746,118 @@ function estOSM() {
     strips(D.r.map(r => [dec(r.slice(2)), r[0], r[1] ? 7 : 0.3 + Math.min(r[0], 22) * 0.004]), '#a3a7a9', { roughness: 0.85, side: THREE.DoubleSide });
     strips(D.rl.map(r => [dec(r.slice(1)), 9, r[0] ? 9 : 0.5]), '#d4d1c9', { side: THREE.DoubleSide });
     EST.hand.forEach(m => { m.visible = false; });
+    estTransit(D, strips, M);
     EST.osm = 'ready'; EST.osmSrc = D.src;
-    Object.assign(EST.ctl, { maxDistance: 2600 }); EST.cam.far = 9000; EST.cam.updateProjectionMatrix(); EST.scene.fog.near = 2600; EST.scene.fog.far = 6500;
+    Object.assign(EST.ctl, { maxDistance: EST.maxD = 9000 }); EST.cam.far = 40000; EST.cam.updateProjectionMatrix(); EST.scene.fog.near = 2600; EST.scene.fog.far = 6500;
     renderEstCard(); estRender();
   }).catch(() => { EST.osm = 'failed'; });
+}
+/* Getting around: MRT lines and stations, landmarks at their real positions, and the commute to work.
+   All from OpenStreetMap; the routes were worked out on its footpaths, roads (one-way streets respected),
+   MRT track and bus routes, then stored with the map. Times are estimates, not a live journey planner. */
+const LM_TINT = { mrt: '#cfe3d3', food: '#f2dcc0', shop: '#d9e3ee', school: '#ddd6ec', health: '#f1d3cf', civic: '#e4e5cb', sport: '#d3e7e2', work: '#f6c6b0' };
+const LINE_C = { EW: '#009645', CC: '#fa9e0d', NE: '#9900aa', NS: '#d42e12', DT: '#005ec4', TE: '#9d5b25' };
+const LM_KIND = { mrt: 'MRT', bus: 'Bus stop', food: 'Food', shop: 'Shops', school: 'School', health: 'Health', civic: 'Community', park: 'Park', sport: 'Sport', work: 'Work' };
+const HOME_LL = '1.301016,103.796241'; // Blk 74A, from the map alignment
+function estTransit(D, strips, M) {
+  const S3 = EST.scene, dec = a => { const p = []; let x = 0, z = 0; for (let i = 0; i < a.length; i += 2) { x += a[i]; z += a[i + 1]; p.push([x / 2, z / 2]); } return p; };
+  // MRT lines in their own colours: on the viaduct where they are elevated, a soft band on the ground where they run underground
+  const byLine = {}; (D.mrt || []).forEach(r => { const k = r[0] + (r[1] ? 'e' : 'u'); (byLine[k] = byLine[k] || []).push(dec(r.slice(2))); });
+  Object.entries(byLine).forEach(([k, list]) => { const c = LINE_C[k.slice(0, 2)], up = k[2] === 'e';
+    if (up) strips(list.map(p => [p, 9, 8.6]), '#d4d1c9', { side: THREE.DoubleSide });
+    const m = strips(list.map(p => [p, up ? 2.4 : 5, up ? 9.7 : 0.5]), c, up ? { roughness: 0.6 } : { transparent: true, opacity: 0.45, depthWrite: false });
+    m.material.emissive = new THREE.Color(c).convertSRGBToLinear(); m.material.emissiveIntensity = 0.25; });
+  // stations: elevated ones get a platform and roof on the viaduct, the rest a roundel at street level
+  const ew = (D.mrt || []).filter(r => r[1]).map(r => dec(r.slice(2)));
+  const along = (x, z) => { let best = null; ew.forEach(p => { for (let i = 1; i < p.length; i++) { const [ax, az] = p[i - 1], [bx, bz] = p[i], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)), px = ax + dx * t, pz = az + dz * t, d = Math.hypot(x - px, z - pz); if (!best || d < best.d) best = { d, px, pz, a: Math.atan2(dz, dx) }; } }); return best; };
+  EST.stations = [];
+  (D.st || []).forEach(([name, ref, x, z]) => {
+    const codes = ref.split(';'), col = LINE_C[codes[0].slice(0, 2)] || '#555', near = along(x, z), here = name === 'Commonwealth', g = new THREE.Group();
+    if (near && near.d < 45) { // elevated platform 140 m long (six-car trains), roof above it
+      const plat = new THREE.Mesh(new THREE.BoxGeometry(140, 1.6, 24), M('#e8e4dc')); plat.position.y = 10.2; g.add(plat);
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(150, 1.2, 30), M('#f4f2ee')); roof.position.y = 19.5; g.add(roof);
+      const band = new THREE.Mesh(new THREE.BoxGeometry(150.2, 1.1, 30.2), M(col, { emissive: new THREE.Color(col).convertSRGBToLinear(), emissiveIntensity: 0.2 })); band.position.y = 18.5; g.add(band);
+      [-60, -20, 20, 60].forEach(px => [-13, 13].forEach(pz => { const c = new THREE.Mesh(new THREE.BoxGeometry(1, 8.5, 1), M('#d8d4cc')); c.position.set(px, 14.6, pz); g.add(c); }));
+      const hall = new THREE.Mesh(new THREE.BoxGeometry(56, 6, 26), M('#efebe4')); hall.position.y = 3; g.add(hall); // the concourse under the tracks
+      g.position.set(near.px, 0, near.pz); g.rotation.y = -near.a;
+    } else { const disc = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 1.2, 28), M(col, { emissive: new THREE.Color(col).convertSRGBToLinear(), emissiveIntensity: 0.35 })); disc.position.y = 0.8; g.add(disc); g.position.set(x, 0, z); }
+    g.traverse(o => { if (o.isMesh) { o.castShadow = here; o.receiveShadow = true; } }); S3.add(g);
+    const near1 = Math.hypot(x, z) < 2000 || ['Redhill', 'Raffles Place', 'Telok Blangah', 'Tanjong Pagar', 'Outram Park', 'Tiong Bahru'].includes(name);
+    if (near1) EST.stations.push(estLabel(`<i class="mrt" style="--c:${col}"></i>${esc(name)} <span>${esc(codes.join(' · '))}</span>`, x, near && near.d < 45 ? 24 : 6, z, 'stn' + (here ? ' main' : ''), { stn: name }));
+  });
+  (D.en || []).filter(e => e[0] === 'Commonwealth').forEach(([s, ref, x, z]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(7, 3.4, 5), M('#e9efe9')); m.position.set(x, 1.7, z); S3.add(m); if (ref) estLabel(`Exit ${esc(ref)}`, x, 5, z, 'exit'); });
+  // landmarks where they really are (replacing the brochure's approximate pins)
+  EST.labels = EST.labels.filter(L => { if (L.poi) { L.el.remove(); return false; } return true; });
+  const pin = new THREE.CylinderGeometry(0.5, 0.5, 1, 6);
+  EST.near = (D.lm || []).map(([name, kind, x, z, ref]) => ({ name, kind, x, z, ref, d: Math.round(Math.hypot(x, z) / 10) * 10 })).sort((a, b) => a.d - b.d);
+  EST.near.forEach(n => { if (n.kind === 'mrt') return; const top = EST.lmTop.get((D.lm || []).find(l => l[0] === n.name || l[2] === n.x && l[3] === n.z)) || 0;
+    if (n.kind !== 'park') { const h = 14, m = new THREE.Mesh(pin, new THREE.MeshBasicMaterial({ color: LM_COL[n.kind] || '#666' })); m.scale.set(1, h, 1); m.position.set(n.x, top + h / 2, n.z); S3.add(m); }
+    estLabel(`<i class="k-${n.kind}"></i>${esc(n.name.replace(/^Bus stop · /, ''))}${n.ref && n.kind === 'bus' ? ` <span>${esc(n.ref)}</span>` : ''}`, n.x, top + (n.kind === 'park' ? 3 : 15), n.z, 'poi lm ' + n.kind, { lm: n }); });
+  EST.cm = D.cm || []; EST.lmTopH = top => top;
+}
+const LM_COL = { mrt: '#009645', bus: '#2f6c8d', food: '#c0782d', shop: '#4d76a8', school: '#7a5c99', health: '#b42318', civic: '#7d8640', park: '#4f8a62', sport: '#2b8a7e', work: '#e0531f' };
+function estLabel(html, x, y, z, cls, extra) { const el = document.createElement('div'); el.className = 'est-l ' + (cls || ''); el.innerHTML = html; $('#est-labels').appendChild(el); const L = Object.assign({ el, p: new THREE.Vector3(x, y, z) }, extra); EST.labels.push(L); return L; }
+
+/* the commute: draw one option's legs, fit the camera to it */
+const LEG_C = { walk: '#3a3a36', bus: '#1f6fb2', drive: '#e0531f' };
+function estRoute() {
+  const S3 = EST.scene; if (EST.routeG) { S3.remove(EST.routeG); EST.routeG.traverse(o => { if (o.geometry) o.geometry.dispose(); }); EST.routeG = null; }
+  (EST.routeL || []).forEach(L => { L.el.remove(); EST.labels.splice(EST.labels.indexOf(L), 1); }); EST.routeL = [];
+  if (EST.tab !== 'commute' || !EST.cm || !EST.cm.length) { estRender(); return; }
+  const dest = EST.cm[EST.cmI || 0], opt = dest.opts[Math.min(EST.cmO || 0, dest.opts.length - 1)], g = EST.routeG = new THREE.Group();
+  const dec = a => { const p = []; let x = 0, z = 0; for (let i = 0; i < a.length; i += 2) { x += a[i]; z += a[i + 1]; p.push([x / 2, z / 2]); } return p; };
+  let x0 = 0, x1 = 0, z0 = 0, z1 = 0; const legs = opt.legs.map(l => { const p = dec(l.pts); p.forEach(([x, z]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }); return [l, p]; });
+  const span = Math.max(x1 - x0, z1 - z0, 300), w = Math.max(5, span / 260);
+  const dashes = (p, on, off) => { const out = []; let cur = [p[0]], left = on, draw = true; for (let i = 1; i < p.length; i++) { let [ax, az] = p[i - 1]; const [bx, bz] = p[i]; let seg = Math.hypot(bx - ax, bz - az);
+      while (seg > left) { const t = left / seg; ax += (bx - ax) * t; az += (bz - az) * t; seg -= left; if (draw) { cur.push([ax, az]); out.push(cur); } cur = [[ax, az]]; draw = !draw; left = draw ? on : off; }
+      left -= seg; if (draw) cur.push([bx, bz]); } if (draw && cur.length > 1) out.push(cur); return out; };
+  legs.forEach(([l, p]) => { const col = l.t === 'mrt' ? LINE_C[l.line] || '#009645' : LEG_C[l.t], y = l.t === 'mrt' ? 12 : 3;
+    const parts = l.t === 'walk' ? dashes(p, w * 1.6, w * 1.1) : [p];
+    const lw = l.t === 'walk' ? w * 0.95 : w * 1.4, casing = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false, fog: false, side: THREE.DoubleSide });
+    (l.t === 'walk' ? [p] : parts).forEach(q => { if (q.length > 1 && l.t !== 'walk') g.add(new THREE.Mesh(ribbon(q, lw + w * 1.1, y - 0.4), casing)); }); // white casing, like a map app
+    [false, true].forEach(ghost => { const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(col).convertSRGBToLinear(), toneMapped: false, transparent: ghost, opacity: ghost ? 0.45 : 1, depthTest: !ghost, depthWrite: !ghost, fog: false, side: THREE.DoubleSide });
+      parts.forEach(q => { if (q.length < 2) return; const m = new THREE.Mesh(ribbon(q, lw, y), mat); if (ghost) m.renderOrder = 9; g.add(m); }); });
+  });
+  // stops along the way: where to board, change and get off
+  const dot = (x, z, col, r) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1.5, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).convertSRGBToLinear(), toneMapped: false, depthTest: false, fog: false })); m.renderOrder = 11; m.position.set(x, 13, z); g.add(m); };
+  legs.forEach(([l, p], i) => { if (i) { const [x, z] = p[0]; dot(x, z, '#ffffff', w * 1.7); dot(x, z, l.t === 'mrt' ? LINE_C[l.line] : LEG_C[l.t], w * 1.1);
+      if (l.t !== 'walk') EST.routeL.push(estLabel(`${l.t === 'mrt' ? `<i class="mrt" style="--c:${LINE_C[l.line]}"></i>` : l.t === 'bus' ? `<b class="bus">${esc(l.line)}</b>` : ''}Board at ${esc(l.frm.replace(/ \(\d+\)$/, ''))}`, x, 14, z, 'step')); } });
+  const last = legs[legs.length - 1][1], [dx, dz] = last[last.length - 1];
+  const tower = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.5, w * 0.5, 1, 8), new THREE.MeshBasicMaterial({ color: '#e0531f', fog: false })); tower.scale.y = 70; tower.position.set(dx, 35, dz); g.add(tower);
+  EST.routeL.push(estLabel(`<b>${esc(dest.short || dest.name)}</b> <span>${opt.min} min</span>`, dx, 74, dz, 'work'));
+  EST.scene.add(g);
+  // frame the whole journey from the south-west
+  // the card covers the left of the screen on a computer and the bottom on a phone: centre the journey in what is left
+  const cv = EST.r.domElement, W = cv.clientWidth || 1, Hh = cv.clientHeight || 1, card = $('#est-card').getBoundingClientRect(), port = W < 761;
+  const lm = port ? 64 : 110, fx0 = (port ? 0 : card.right + 16) + lm, fx1 = W - lm, fy0 = 96, fy1 = (port ? card.top : Hh) - 40; // room for the end labels
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, dir = new THREE.Vector3(-0.22, 0.9, 0.38).normalize(), tanH = Math.tan(EST.cam.fov * Math.PI / 360);
+  const right = new THREE.Vector3(0, 1, 0).cross(dir).normalize(), fwdH = new THREE.Vector3(-dir.x, 0, -dir.z).normalize();
+  const probe = []; legs.forEach(([, p]) => p.forEach(([x, z], i) => { if (i % 3 === 0 || i === p.length - 1) probe.push(new THREE.Vector3(x, 3, z)); })); probe.push(new THREE.Vector3(...last[last.length - 1].slice(0, 1), 74, last[last.length - 1][1]));
+  const cam = EST.cam, save = [cam.position.clone(), cam.quaternion.clone()], v = new THREE.Vector3();
+  const box = (t, d) => { cam.position.copy(t).addScaledVector(dir, d); cam.lookAt(t); cam.updateMatrixWorld(); let a = 1e9, b = -1e9, c = 1e9, e = -1e9;
+    probe.forEach(p => { v.copy(p).project(cam); const sx = (v.x + 1) / 2 * W, sy = (1 - v.y) / 2 * Hh; a = Math.min(a, sx); b = Math.max(b, sx); c = Math.min(c, sy); e = Math.max(e, sy); }); return [a, b, c, e]; };
+  const t1 = new THREE.Vector3(cx, 0, cz); let d = Math.max(600, span * 1.5);
+  for (let i = 0; i < 5; i++) { let [a, b, c, e] = box(t1, d); d = Math.min(18000, Math.max(500, d * Math.max((b - a) / (fx1 - fx0), (e - c) / (fy1 - fy0))));
+    [a, b, c, e] = box(t1, d); const wpp = 2 * d * tanH / Hh; t1.addScaledVector(right, ((a + b) / 2 - (fx0 + fx1) / 2) * wpp).addScaledVector(fwdH, -((c + e) / 2 - (fy0 + fy1) / 2) * wpp / dir.y); }
+  cam.position.copy(save[0]); cam.quaternion.copy(save[1]); EST.ctl.maxDistance = Math.max(EST.maxD || 9000, d * 1.2);
+  const t0 = EST.ctl.target.clone(), p0 = EST.cam.position.clone(), p1 = t1.clone().addScaledVector(dir, d), st = performance.now();
+  if (EST.view) estView(false);
+  const step = () => { const k = Math.min(1, (performance.now() - st) / 900), e = 1 - Math.pow(1 - k, 3); EST.ctl.target.lerpVectors(t0, t1, e); EST.cam.position.lerpVectors(p0, p1, e); EST.ctl.update(); estRender(); if (k < 1) requestAnimationFrame(step); }; step();
+}
+const fmtMin = m => m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+function commuteHTML() {
+  if (!EST.cm || !EST.cm.length) return `<p class="est-note">${EST.osm === 'failed' ? 'The map data could not load, so routes are unavailable.' : 'Loading the map and routes…'}</p>`;
+  const dest = EST.cm[EST.cmI || 0], oi = Math.min(EST.cmO || 0, dest.opts.length - 1), opt = dest.opts[oi], ic = { walk: 'i-walk', mrt: 'i-train', bus: 'i-bus', drive: 'i-car' };
+  const legTxt = l => l.t === 'walk' ? `<b>Walk</b> ${fmtDist(Math.round(l.m / 10) * 10)} to ${esc(l.to)}${l.via && l.via.length ? ` <small>via ${l.via.map(esc).join(', ')}</small>` : ''}`
+    : l.t === 'mrt' ? `<b><i class="mrt" style="--c:${LINE_C[l.line]}"></i>${esc(l.line)} line</b> ${esc(l.dir)} · ${l.stops} stop${l.stops > 1 ? 's' : ''} to <b>${esc(l.to)}</b>${l.via && l.via.length ? ` <small>past ${l.via.map(esc).join(', ')}</small>` : ''}`
+    : l.t === 'bus' ? `<b><span class="busno">${esc(l.line)}</span> Bus</b> from ${esc(l.frm)} · ${l.stops} stops to <b>${esc(l.to)}</b>${l.also && l.also.length ? ` <small>${l.also.map(esc).join(' and ')} also go from this stop</small>` : ''}`
+    : `<b>Drive</b> ${(l.m / 1000).toFixed(1)} km${l.via && l.via.length ? ` <small>via ${l.via.map(esc).join(' → ')}</small>` : ''}`;
+  const gm = `https://www.google.com/maps/dir/?api=1&origin=${HOME_LL}&destination=${encodeURIComponent(dest.name.replace(/^.*· /, '') + ', ' + dest.addr)}&travelmode=${opt.mode === 'drive' ? 'driving' : 'transit'}`;
+  return `<div class="cm-dest" role="tablist">${EST.cm.map((c, i) => `<button role="tab" data-cm="${i}" aria-selected="${i === (EST.cmI || 0)}"><b>${esc(c.short || c.name)}</b><small>${esc(c.addr.replace(/, Singapore/, ' ·'))}</small></button>`).join('')}</div>
+    <div class="cm-opts">${dest.opts.map((o, i) => `<button data-cmo="${i}" aria-pressed="${i === oi}"><svg class="ic sm"><use href="#${ic[o.mode] || 'i-walk'}"/></svg><span>${esc(o.label)}${i === dest.opts.reduce((b, q, j) => q.mode !== 'drive' && q.min < dest.opts[b].min ? j : b, dest.opts.findIndex(q => q.mode !== 'drive')) ? ' <em>fastest without a car</em>' : ''}</span><b>${fmtMin(o.min)}</b></button>`).join('')}</div>
+    <ol class="cm-legs">${opt.legs.map(l => `<li class="t-${l.t}"><svg class="ic sm"><use href="#${ic[l.t]}"/></svg><p>${legTxt(l)}</p><b>${l.min} min</b></li>`).join('')}${opt.wait ? `<li class="t-wait"><svg class="ic sm"><use href="#i-clock"/></svg><p>${opt.mode === 'mrt' ? 'Waiting for the train and walking through the stations' : 'Waiting for the bus (a typical gap between buses)'}</p><b>${opt.min - opt.legs.reduce((a, l) => a + l.min, 0)} min</b></li>` : ''}</ol>
+    <a class="btn sm cm-gm" href="${gm}" target="_blank" rel="noopener">Check live times in Google Maps<svg class="ic sm"><use href="#i-ext"/></svg></a>
+    <p class="est-note">Routes follow real footpaths, roads, MRT tracks and bus routes from OpenStreetMap. Times are estimates: walking at 4.8 km/h, ${opt.mode === 'drive' ? 'driving without traffic plus junctions and parking' : 'about 3 min for a train and 6 min for a bus'}.</p>`;
 }
 function initEstate() {
   if (EST.ready || !window.THREE) return; EST.hand = [];
@@ -2711,7 +2877,7 @@ function initEstate() {
   const M = (hex, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: new THREE.Color(hex).convertSRGBToLinear(), roughness: 0.95 }, o));
   const add = (geo, m, f) => { const me = new THREE.Mesh(geo, m); me.receiveShadow = true; if (f) f(me); S3.add(me); return me; };
   // ground, the site, reserves, roads and paths (all traced from the site plan)
-  add(new THREE.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2), M('#ebe7de'));
+  add(new THREE.PlaneGeometry(40000, 40000).rotateX(-Math.PI / 2), M('#ebe7de'));
   const site = [[80, 352], [300, 262], [548, 220], [600, 268], [812, 664], [372, 905]].map(p => sp9(...p));
   add(flatPoly(site, 0.15), M('#cbe0ae'));
   add(flatPoly([[380, 905], [812, 668], [930, 640], [930, 975], [380, 975]].map(p => sp9(...p)), 0.08), M('#d9e6c6')); // park and future sites to the south
@@ -2802,10 +2968,10 @@ function estView(on) { // stand at the living-room window on the 25th floor and 
     const hit = new THREE.Raycaster(cam.position.clone(), new THREE.Vector3(dx, 0, dz), 0.5, 2000).intersectObjects(EST.wings)[0];
     EST.viewInfo = { face: compass(f.bearing), blk: hit && hit.object.userData.blk, d: hit && hit.distance }; ctl.target.set(p.E + dx * 1.3, y - 0.06, -p.N + dz * 1.3); cam.fov = 62;
     Object.assign(ctl, { minDistance: 1, maxDistance: 1, enablePan: false, enableZoom: false, maxPolarAngle: Math.PI, rotateSpeed: -0.35 });
-  } else { cam.fov = 36; Object.assign(ctl, { minDistance: 60, maxDistance: 1100, enablePan: true, enableZoom: true, maxPolarAngle: 0.47 * Math.PI, rotateSpeed: 1 }); estHome(); }
+  } else { cam.fov = 36; Object.assign(ctl, { minDistance: 60, maxDistance: EST.maxD || 1100, enablePan: true, enableZoom: true, maxPolarAngle: 0.47 * Math.PI, rotateSpeed: 1 }); estHome(); }
   cam.updateProjectionMatrix(); $('#estate').classList.toggle('est-viewing', on); ctl.update(); renderEstCard(); estRender();
 }
-function estFocus(x, z) { if (EST.view) estView(false); const off = EST.cam.position.clone().sub(EST.ctl.target), t0 = EST.ctl.target.clone(), p0 = EST.cam.position.clone(), t1 = new THREE.Vector3(x * 0.6, 20, z * 0.6), st = performance.now();
+function estFocus(x, z, exact) { if (EST.view) estView(false); let off = EST.cam.position.clone().sub(EST.ctl.target); if (exact) off.setLength(Math.min(Math.max(420, Math.hypot(x, z) * 0.9), 1300)); const t0 = EST.ctl.target.clone(), p0 = EST.cam.position.clone(), t1 = exact ? new THREE.Vector3(x, 10, z) : new THREE.Vector3(x * 0.6, 20, z * 0.6), st = performance.now();
   const step = () => { const k = Math.min(1, (performance.now() - st) / 600), e = 1 - Math.pow(1 - k, 3); EST.ctl.target.lerpVectors(t0, t1, e); EST.cam.position.copy(p0).lerp(t1.clone().add(off), e); EST.ctl.update(); estRender(); if (k < 1) requestAnimationFrame(step); }; step(); }
 function estSun() { // place the sun for the shared month and hour, draw its path, and light the estate
   if (!EST.ready) return;
@@ -2823,17 +2989,19 @@ function estSun() { // place the sun for the shared month and hour, draw its pat
   EST.r.shadowMap.needsUpdate = true; if (EST.dragHour) estSunText(); else renderEstCard(); estRender();
 }
 let estReq = false;
-function estRender() { if (!EST.ready || !EST.open || estReq) return; estReq = true; requestAnimationFrame(() => { estReq = false; if (EST.ctl.update()) estRender(); EST.r.render(EST.scene, EST.cam); estLabels(); }); }
+function estRender() { if (!EST.ready || !EST.open || estReq) return; estReq = true; requestAnimationFrame(() => { estReq = false; if (EST.ctl.update()) estRender(); if (EST.osm === 'ready' && !EST.view) { const d = EST.cam.position.distanceTo(EST.ctl.target), f = EST.scene.fog; f.near = Math.max(2600, d * 1.5); f.far = f.near * 2.6; } EST.r.render(EST.scene, EST.cam); estLabels(); }); }
 function estLabels() {
   const c = EST.r.domElement, W = c.clientWidth, H = c.clientHeight, v = new THREE.Vector3(), placed = [];
-  EST.labels.forEach(L => { v.copy(L.p).project(EST.cam); const off = v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05; L.el.style.display = off ? 'none' : ''; if (off) return; L.sx = (v.x + 1) / 2 * W; L.sy = (1 - v.y) / 2 * H; if (!L.w) { L.w = L.el.offsetWidth; L.h = L.el.offsetHeight; } placed.push(L); });
-  placed.sort((a, b) => (b.el.classList.contains('you') - a.el.classList.contains('you')) || a.sy - b.sy);
+  EST.labels.forEach(L => { v.copy(L.p).project(EST.cam); const off = v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05 || (EST.tab === 'commute' && EST.routeG && (L.lm || L.el.classList.contains('future') || L.el.classList.contains('blk'))); L.el.style.display = off ? 'none' : ''; if (off) return; L.sx = (v.x + 1) / 2 * W; L.sy = (1 - v.y) / 2 * H; if (!L.w) { L.w = L.el.offsetWidth; L.h = L.el.offsetHeight; } placed.push(L); });
+  const pri = L => L.pri !== undefined ? L.pri : (L.pri = ['you', 'work', 'step', 'main', 'stn', 'blk'].findIndex(c => L.el.classList.contains(c)) + 1 || 9);
+  placed.sort((a, b) => pri(a) - pri(b) || a.sy - b.sy);
   const kept = []; placed.forEach(L => { const hit = kept.some(M => Math.abs(L.sx - M.sx) < (L.w + M.w) / 2 + 4 && Math.abs(L.sy - M.sy) < (L.h + M.h) / 2 + 2); L.el.style.visibility = hit ? 'hidden' : ''; if (!hit) kept.push(L); L.el.style.transform = `translate3d(${L.sx.toFixed(1)}px, ${L.sy.toFixed(1)}px, 0) translate(-50%, -100%)`; });
 }
 function estSunText() { // refresh only the words while the slider is being dragged
   const fresh = document.createElement('div'), keep = EST.tab; renderEstCard(fresh); EST.tab = keep;
   ['est-when', 'est-suntxt', 'est-pmtxt'].forEach(id => { const a = document.getElementById(id), b = fresh.querySelector('#' + id); if (a && b) a.innerHTML = b.innerHTML; });
 }
+function estNearList() { if (EST.near) { const l = EST.near.filter(n => n.kind !== 'bus' || n.d < 200), m = l.find(n => n.kind === 'mrt'); return m ? [m].concat(l.filter(n => n !== m)) : l; } return NEARBY.filter(q => q.kind !== 'park' || q.d < 600); }
 function renderEstCard(target) {
   const el = target || $('#est-card'); if (!el) return;
   const st = sunState(UI.month, UI.hour), s = st.sp, rooms = [...new Set(st.lit.map(f => f.room && f.room.name).filter(Boolean))], blocked = [...new Set(st.shaded.map(f => f.by.name.replace(/,.*/, '')))];
@@ -2843,15 +3011,16 @@ function renderEstCard(target) {
     <div class="est-you"><span class="dot"></span><div><b>${esc(SITE.unit)} · Blk 74A</b><small>4-room · ${SITE.level}th of 47 floors · living room faces ${compass(WINDOW_FACE.find(f => f.room && f.room.id === 'liv').bearing)}</small></div><button class="btn sm primary" data-est="flat">Open my flat</button></div>
       <button class="btn sm est-viewbtn" data-est="view"><svg class="ic sm"><use href="#i-eye"/></svg><span>${EST.view ? 'Back to the estate' : 'See the view from my living room'}</span></button>
       ${EST.view && EST.viewInfo ? `<p class="est-viewnote">Looking ${esc(EST.viewInfo.face)} from the 25th floor. ${EST.viewInfo.blk ? `Straight ahead: <b>${esc(EST.viewInfo.blk)}</b>, about <b>${Math.round(EST.viewInfo.d / 5) * 5} m</b> away.` : 'Nothing blocks the view straight ahead.'} Drag to look around.</p>` : ''}
-    <div class="est-tabs" role="tablist">${[['sun', 'Sun'], ['near', 'Nearby'], ['blocks', 'Blocks']].map(([k, t]) => `<button role="tab" data-esttab="${k}" aria-selected="${(EST.tab || 'sun') === k}">${t}</button>`).join('')}</div>
+    <div class="est-tabs" role="tablist">${[['sun', 'Sun'], ['commute', 'Commute'], ['near', 'Nearby'], ['blocks', 'Blocks']].map(([k, t]) => `<button role="tab" data-esttab="${k}" aria-selected="${(EST.tab || 'sun') === k}">${t}</button>`).join('')}</div>
     ${(EST.tab || 'sun') === 'sun' ? `<p class="vtitle" id="est-when">${MONTHS[UI.month]} · ${fmtHour(UI.hour)}</p>
     <div class="sunrow"><select class="input" id="est-month" aria-label="Month">${MONTHS.map((m, i) => `<option value="${i}"${i === UI.month ? ' selected' : ''}>${m}</option>`).join('')}</select><div class="hourwrap"><input type="range" class="hour" id="est-hour" min="6.5" max="20" step="0.25" value="${UI.hour}" aria-label="Time of day" style="--p:${((UI.hour - 6.5) / 13.5 * 100).toFixed(1)}%"><div class="hourticks" aria-hidden="true">${[[7, "7 am"], [12, "Noon"], [17, "5 pm"], [20, "8 pm"]].map(([h, t]) => `<span style="left:calc(11px + (100% - 22px) * ${((h - 6.5) / 13.5).toFixed(3)})">${t}</span>`).join("")}</div></div></div>
     <p class="est-sun" id="est-suntxt">${s.el > 0 ? `Sun in the <b>${compass(s.az)}</b>, ${Math.round(s.el)}° up. ` : '<b>The sun has set.</b> '}${s.el > 2 ? (rooms.length ? `Direct sun in your <b>${rooms.map(esc).join(', ')}</b>.` : 'No direct sun on your windows.') : ''}${blocked.length ? ` Shaded by ${blocked.map(esc).join(', ')}.` : ''}</p>
     <p class="est-note" id="est-pmtxt">${pm.length ? `Afternoon sun reaches your living room for about ${pm.length / 2} h (2–6:30 pm) this month.` : 'Your living room gets no direct afternoon sun this month.'}</p>` : ''}
-    ${EST.tab === 'near' ? (() => { const all = NEARBY.filter(n => n.kind !== 'park' || n.d < 600), shown = EST.nearAll ? all : all.slice(0, 5);
-      return `<p class="vtitle">Straight-line distance</p><div class="est-near">${shown.map((n) => `<button data-near="${all.indexOf(n)}"><i class="k-${n.kind}"></i><span>${esc(n.name)}</span><b>${fmtDist(n.d)}</b></button>`).join('')}</div>${all.length > 5 ? `<button class="est-more" data-est="more">${EST.nearAll ? 'Show fewer' : `Show all ${all.length}`}</button>` : ''}`; })() : ''}
+    ${EST.tab === 'commute' ? commuteHTML() : ''}
+    ${EST.tab === 'near' ? (() => { const all = estNearList(), shown = EST.nearAll ? all : all.slice(0, 5);
+      return `<p class="vtitle">Straight-line distance${EST.near ? ' · tap to fly there' : ''}</p><div class="est-near">${shown.map((n) => `<button data-near="${all.indexOf(n)}"><i class="k-${n.kind}"></i><span>${esc(n.name)}<small>${n.kind === 'bus' && n.ref ? `Stop ${esc(n.ref)}` : n.kind === 'mrt' && n.ref ? `${esc(n.ref.split(';').join(' · '))} · ${{ EW: 'East West', CC: 'Circle', NS: 'North South', NE: 'North East', DT: 'Downtown', TE: 'Thomson–East Coast' }[n.ref.slice(0, 2)] || ''} Line` : esc(LM_KIND[n.kind] || '')}</small></span><b>${fmtDist(n.d)}</b></button>`).join('')}</div>${all.length > 5 ? `<button class="est-more" data-est="more">${EST.nearAll ? 'Show fewer' : `Show all ${all.length}`}</button>` : ''}`; })() : ''}
     ${EST.tab === 'blocks' ? `<div class="est-blocks">${EST_INFO.blocks.map(([b, f, u]) => `<div${b === '74A' ? ' class="me"' : ''}><b>${b}</b><span>${f} floors · ${u} units</span></div>`).join('')}</div>
-    ` : ''}<p class="est-src">Measured from HDB's site plan and location map in the sales brochure. ${EST.osm === 'ready' ? 'Surroundings to about 2 km: © OpenStreetMap contributors. Heights are from OpenStreetMap where known, otherwise estimated.' : 'Surrounding buildings and trees are indicative.'}</p></div>`;
+    ` : ''}<p class="est-src">Measured from HDB's site plan and location map in the sales brochure. ${EST.osm === 'ready' ? 'Surroundings to about 2 km, landmarks, MRT and routes: © OpenStreetMap contributors. Heights are from OpenStreetMap where known, otherwise estimated.' : 'Surrounding buildings and trees are indicative.'}</p></div>`;
 }
 function openEstate() {
   if (!window.THREE) { toast('3D is still loading.'); return; }
@@ -2863,8 +3032,11 @@ function closeEstate() { EST.open = false; $('#estate').hidden = true; $('#app')
 document.addEventListener('input', e => { const r = e.target; if (r.classList && r.classList.contains('hour')) r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100).toFixed(1) + '%'); }, true);
 $('#estate').addEventListener('click', e => {
   const b = e.target.closest('[data-est]'), n = e.target.closest('[data-near]');
-  const tb = e.target.closest('[data-esttab]'); if (tb) { EST.tab = tb.dataset.esttab; renderEstCard(); return; }
-  if (n) { const p = NEARBY.filter(q => q.kind !== 'park' || q.d < 600)[+n.dataset.near]; estFocus(p.x, p.z); return; }
+  const tb = e.target.closest('[data-esttab]'); if (tb) { const was = EST.tab; EST.tab = tb.dataset.esttab; renderEstCard(); if (was === 'commute' || EST.tab === 'commute') { estRoute(); if (EST.tab !== 'commute') estHome(); } return; }
+  if (n) { const p = estNearList()[+n.dataset.near]; estFocus(p.x, p.z, !!EST.near); return; }
+  const cm = e.target.closest('[data-cm]'), co = e.target.closest('[data-cmo]');
+  if (cm) { EST.cmI = +cm.dataset.cm; EST.cmO = 0; renderEstCard(); estRoute(); return; }
+  if (co) { EST.cmO = +co.dataset.cmo; renderEstCard(); estRoute(); return; }
   if (!b) return;
   if (b.dataset.est === 'flat') { closeEstate(); if (UI.main !== '3d') setMain('3d'); if (UI.cam === 'walk') camOrbit(); renderTC(); }
   if (b.dataset.est === 'fold') $('#est-card').classList.toggle('folded');

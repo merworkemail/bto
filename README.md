@@ -42,8 +42,14 @@ The 3D model fills the screen, and the controls float on top of it so they don't
 
 - **Estate.** The **Estate** button (first in the mode switch) opens Tanglin Halt Cascadia in 3D: all four blocks at their real heights (74A and 75A are 47 storeys, 74B and 75B are 25), the carpark with its roof garden, the Rail Corridor, the proposed park, and the roads and MRT line around it. Positions are measured from the site plan and location map in HDB's brochure. #25-509 glows orange, and you can still see it through other blocks.
   - **Sun.** The sun moves along its real path for the month and hour you choose and casts shadows across the estate. The card says which of your windows get direct sun and which block is shading them.
-  - **Nearby.** A list of nearby places (MRT, bus stop, the neighbourhood centre, schools, the polyclinic, parks) with straight-line distances from your flat. Click a place to fly to it.
+  - **Surroundings to 2 km.** Buildings (with heights where known), roads, parks and rail come from OpenStreetMap and are lined up with the brochure's site plan to within about 5 m. Buildings around the two workplaces below are included too.
+  - **MRT.** Every line is drawn in its own colour: on the viaduct where it runs above ground, as a soft band where it runs underground. Elevated East West Line stations, including **Commonwealth EW20**, are built as platforms with a roof.
+  - **Commute.** Routes to work at DSTA (Defence Technology Tower A, 1 Depot Rd) and the Great Eastern Centre (1 Pickering St). Each destination offers bus, MRT and drive options, with every leg drawn in 3D and listed step by step. Routes follow real footpaths, one-way streets, MRT track and bus routes from OpenStreetMap. Times are estimates: walking at 4.8 km/h, about 3 min waiting for a train and 6 min for a bus, and driving without traffic. Use **Check live times in Google Maps** for live times.
+  - **Nearby.** About 35 landmarks at their real positions from OpenStreetMap: the MRT station, bus stops (with stop numbers), markets, supermarkets, schools, clinics, community centres and parks. Their buildings are tinted by type and pinned on the map. Click one to fly there.
   - **See the view from my living room.** This puts you at your living-room window on the 25th floor. Drag to look around. The card says what's straight ahead and how far away it is: for #25-509, looking NNW, the corner of Blk 75A is about 20 m away, which matches the site plan.
+- **Furnish it for me.** An empty flat shows a **Furnish it for me** button that adds the example layout in one go. Undo takes it back, and **File › Reset** always returns the bare flat.
+- **Inspector.** On a computer, selecting a piece of furniture opens a panel on the right. It has exact width, depth and height, rotation, a diagram of the space around the piece (red under 600 mm, amber under 800 mm), colours, and **Swap for** a similar item in the same spot.
+- **Realistic plan.** The 2D plan is rendered top-down from the 3D model, with real materials, furniture and soft shadows. **View › Plan › Drawing** brings back the line drawing.
 - **Design options.** Click the house name at the top left to keep several complete versions of the flat (Option A, B, C…). Each has its own layout and finishes. You can duplicate, rename or delete them, and **Compare** them side by side.
 - **Before / After.** One switch (or the **B** key) flips between the flat as handed over and your design. The Before view is read-only and is highlighted while it's on.
 - **Electrical layout.** Electrical symbols stay off the plan until you choose the **Electrical** layer, switch them on in View, or add an electrical item. Place ceiling lights, downlights, pendants, fans, power points, data points, switches and aircon units. They show as standard symbols on the plan and appear in 3D.
@@ -142,6 +148,8 @@ The 3D view borrows techniques from architectural and product visualisation tool
 | ? | Show all shortcuts |
 
 ## Notes
+
+- Map data © OpenStreetMap contributors, under the ODbL (`estate-osm.json`). Google Maps data isn't used because its terms don't allow copying it into another map.
 
 - HDB rules always win over this app. Structural elements, the household shelter's walls, and wet-area tiles in the first 3 years can't be hacked.
 - Geometry is read off the HDB sales plan, so wall thicknesses and positions are approximate, typically within about 100 mm.
