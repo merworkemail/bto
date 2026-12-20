@@ -890,6 +890,28 @@ input[type=range].hour::-moz-range-thumb { width: 18px; height: 18px; border-rad
 .hourticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
 .hourticks span:last-child { transform: translateX(-100%); }
 .est-card .sunrow { align-items: flex-start; }
+
+/* realistic plan: the render sits under a see-through SVG that still takes every click and drag */
+.app.pp-on .mini { display: none !important; }
+#plan.photo { background: transparent !important; }
+#plan.photo #g-floor, #plan.photo #g-paint, #plan.photo #g-grid, #plan.photo #g-ledge, #plan.photo .win-glass, #plan.photo .win-line, #plan.photo .door-leaf, #plan.photo .door-arc { opacity: 0; }
+#plan.photo .wall rect { fill: #f6f4ef; stroke: #b9b5ac; stroke-width: .8px; }
+#plan.photo .wall:hover rect { fill: #fff; stroke: var(--accent); }
+#plan.photo .wall.sel rect { stroke: var(--accent); stroke-width: 2px; }
+#plan.photo .item > :not(.hit) { opacity: 0; }
+#plan.photo .item .hit { stroke: transparent; stroke-width: 2px; vector-effect: non-scaling-stroke; }
+#plan.photo .item:hover .hit { stroke: var(--accent); }
+#plan.photo .room { fill: transparent !important; }
+#plan.photo .room-label { font-family: var(--font); font-weight: 600; fill: #111; stroke: rgba(255,255,255,.92); letter-spacing: -.01em; }
+#plan.photo .room-label .room-sub-t { fill: #555; font-weight: 400; }
+#plan.photo .room-sub { fill: #555; stroke: rgba(255,255,255,.92); }
+#plan.photo .win-t { fill: #6e6e6a; }
+
+/* mode switcher: one unmistakable selected state; the rest read as available, never disabled */
+.seg.mode button { color: var(--ink); opacity: .62; background: none; transition: opacity .12s, background-color .12s; }
+.seg.mode button:hover { opacity: 1; background: none; }
+.seg.mode button[aria-pressed="true"] { opacity: 1; background: var(--ink); color: var(--surface); }
+.topbar .viewbtn { color: var(--ink); }
 </style>
 </head><!--shell-->
 <body><!--shell-->
@@ -1599,9 +1621,9 @@ const SQFT = 10.7639;
 function fmtArea(m2) { return (typeof UI !== 'undefined' && UI.units === 'm') ? `${m2.toFixed(1)} m²` : `${Math.round(m2 * SQFT).toLocaleString('en-SG')} sq ft`; }
 const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 const UI = { sel: null, tool: null, main: '3d', cat: 'All', q: '', show: { dims: true, grid: false, furn: true, snap: true, labels: true, elec: true }, measure: null, cam: 'orbit', low: false, menu: null, hintOff: false, finRoom: 'liv', layer: 'layout', walls: 'auto', units: 'ft', seen: {}, tod: 'day', hour: 11, month: new Date().getMonth(), pov: 'third', char: { kind: 'm', m: 177, f: 170 } };
-try { const u = JSON.parse(ls.get(KEY_UI) || '{}'); if (u.show) Object.assign(UI.show, u.show); if (u.hintOff) UI.hintOff = true; if (u.main === '2d') UI.main = '2d'; if (['day', 'sunset', 'night'].includes(u.tod)) { UI.tod = u.tod; UI.hour = { day: 11, sunset: 18.75, night: 21 }[u.tod]; } if (u.hour >= 6 && u.hour <= 23) UI.hour = +u.hour; if (u.month >= 0 && u.month <= 11) UI.month = +u.month; if (u.pov === 'first') UI.pov = 'first'; if (u.ghost) UI.ghost = true; if (['auto', 'full', 'low'].includes(u.walls)) UI.walls = u.walls; if (u.units === 'm') UI.units = 'm'; if (u.look === 'fast') UI.look = 'fast'; if (u.seen && typeof u.seen === 'object') UI.seen = u.seen; UI.low = UI.walls === 'low'; if (u.char && (u.char.kind === 'm' || u.char.kind === 'f')) UI.char = { kind: u.char.kind, m: Math.min(220, Math.max(100, +u.char.m || 177)), f: Math.min(220, Math.max(100, +u.char.f || 170)) }; } catch (e) {}
+try { const u = JSON.parse(ls.get(KEY_UI) || '{}'); if (u.show) Object.assign(UI.show, u.show); if (u.hintOff) UI.hintOff = true; if (u.main === '2d') UI.main = '2d'; if (u.planLook === 'drawing') UI.planLook = 'drawing'; if (['day', 'sunset', 'night'].includes(u.tod)) { UI.tod = u.tod; UI.hour = { day: 11, sunset: 18.75, night: 21 }[u.tod]; } if (u.hour >= 6 && u.hour <= 23) UI.hour = +u.hour; if (u.month >= 0 && u.month <= 11) UI.month = +u.month; if (u.pov === 'first') UI.pov = 'first'; if (u.ghost) UI.ghost = true; if (['auto', 'full', 'low'].includes(u.walls)) UI.walls = u.walls; if (u.units === 'm') UI.units = 'm'; if (u.look === 'fast') UI.look = 'fast'; if (u.seen && typeof u.seen === 'object') UI.seen = u.seen; UI.low = UI.walls === 'low'; if (u.char && (u.char.kind === 'm' || u.char.kind === 'f')) UI.char = { kind: u.char.kind, m: Math.min(220, Math.max(100, +u.char.m || 177)), f: Math.min(220, Math.max(100, +u.char.f || 170)) }; } catch (e) {}
 UI.seen = UI.seen || {}; if (!UI.seen.v3) { UI.show.elec = false; UI.seen.v3 = 1; }
-function saveUI() { ls.set(KEY_UI, JSON.stringify({ show: UI.show, hintOff: UI.hintOff, main: UI.main, tod: UI.tod, hour: UI.hour, month: UI.month, pov: UI.pov, char: UI.char, ghost: !!UI.ghost, walls: UI.walls, units: UI.units, seen: UI.seen, look: UI.look })); }
+function saveUI() { ls.set(KEY_UI, JSON.stringify({ show: UI.show, hintOff: UI.hintOff, main: UI.main, tod: UI.tod, hour: UI.hour, month: UI.month, pov: UI.pov, char: UI.char, ghost: !!UI.ghost, walls: UI.walls, units: UI.units, seen: UI.seen, look: UI.look, planLook: UI.planLook })); }
 function validateSel() {
   if (!UI.sel) return;
   if (UI.sel.kind === 'item' && !S.items.find(i => i.id === UI.sel.id)) UI.sel = null;
@@ -1836,7 +1858,7 @@ function renderItems() {
     return `<g class="item${t.rate ? ' built' : ''}${t.elec ? ' elec' : ''}${BAD.has(it.id) ? ' warn' : ''}"${tint} data-item="${it.id}" transform="${itemTransform(it)}"><rect class="hit" width="${it.w}" height="${it.d}"/>${drawItem(it.type, it.w, it.d, it)}</g>`;
   }).join('');
 }
-function pxToMM() { const r = svg.getBoundingClientRect(); return Math.max(VB.w / r.width, VB.h / r.height) || 10; }
+function pxToMM() { const r = svg.getBoundingClientRect(); if (!r.width || !r.height) return 10; return Math.max(VB.w / r.width, VB.h / r.height) || 10; }
 function renderOverlay() {
   let s = '';
   const k = pxToMM();
@@ -1874,6 +1896,7 @@ function renderPlan() { renderDefs(); renderFloors(); renderGrid(); renderWalls(
 const VB = { x: -1500, y: -1500, w: 15300, h: 11700 };
 const isMini = () => svg.classList.contains('is-mini');
 function applyVB() {
+  if (typeof PP !== 'undefined' && svg.classList.contains('photo')) requestRender();
   svg.setAttribute('viewBox', `${VB.x} ${VB.y} ${VB.w} ${VB.h}`);
   const k = VB.w / (svg.getBoundingClientRect().width || 800); // mm per screen pixel: keep plan text readable when zoomed out on small screens
   svg.style.setProperty('--fz', Math.round(Math.max(220, Math.min(420, 10.5 * k)))); svg.style.setProperty('--fs', Math.round(Math.max(150, Math.min(300, 8.5 * k))));
@@ -2098,7 +2121,7 @@ function renderFrame(t) {
   if (UI.main === '3d') applyCutaway();
   hideNearDoors();
   twoPoint();
-  renderer.render(scene, camera);
+  if (svg.classList.contains('photo') && cv.parentNode === $('#view-main')) ppDraw(); else renderer.render(scene, camera);
   if (PERF.prevT && t - PERF.prevT < 200) { PERF.ema = PERF.ema * 0.92 + (t - PERF.prevT) * 0.08;
     if (t - PERF.last > 1500) { PERF.last = t; const np = PERF.ema > 26 ? Math.max(1, PERF.pr - 0.25) : PERF.ema < 13 ? Math.min(PERF.max, PERF.pr + 0.25) : PERF.pr; if (np !== PERF.pr) { PERF.pr = np; renderer.setPixelRatio(np); size3D(); } } }
   PERF.prevT = t;
@@ -2590,8 +2613,45 @@ function extendLine(p, d) { // carry both ends of a polyline straight on by d me
 }
 function insideWing(x, z, pad) { return ESTATE_WINGS.some(b => { const t = b.brg * Math.PI / 180, ux = Math.sin(t), uz = -Math.cos(t), rx = x - b.cE, rz = z + b.cN; return Math.abs(rx * ux + rz * uz) < b.len / 2 + pad && Math.abs(-rx * uz + rz * ux) < b.dep / 2 + pad; }); }
 
+/* The neighbourhood to about 2 km: buildings, roads, parks and rail from OpenStreetMap, already moved into this
+   scene's frame (metres from #25-509, x east, z south). Coordinates are half-metres, first point absolute, then deltas. */
+function estOSM() {
+  if (EST.osm) return; if (location.protocol === 'file:') { EST.osm = 'failed'; return; } EST.osm = 'loading';
+  fetch('estate-osm.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(D => {
+    const S3 = EST.scene, dec = a => { const p = []; let x = 0, z = 0; for (let i = 0; i < a.length; i += 2) { x += a[i]; z += a[i + 1]; p.push([x / 2, z / 2]); } return p; };
+    const M = (hex, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: new THREE.Color(hex).convertSRGBToLinear(), roughness: 0.95 }, o));
+    // buildings: walls and roofs in one mesh, tinted by height
+    const pos = [], col = [], tint = (h, est) => { const c = new THREE.Color(est ? '#e6e3dc' : h > 30 ? '#f1eee8' : '#ebe7df').convertSRGBToLinear(); return c; };
+    D.b.forEach(b => { const h = b[0], P = dec(b.slice(2)), c = tint(h, b[1]); if (P.length < 3) return;
+      let area = 0; for (let i = 0; i < P.length; i++) { const [x1, z1] = P[i], [x2, z2] = P[(i + 1) % P.length]; area += x1 * z2 - x2 * z1; }
+      if (Math.abs(area) < 8) return; const cw = area > 0; // order edges so walls face outward
+      for (let i = 0; i < P.length; i++) { let a = P[i], q = P[(i + 1) % P.length]; if (!cw) [a, q] = [q, a];
+        pos.push(a[0], 0, a[1], q[0], 0, q[1], q[0], h, q[1], a[0], 0, a[1], q[0], h, q[1], a[0], h, a[1]); for (let k = 0; k < 6; k++) col.push(c.r * 0.86, c.g * 0.86, c.b * 0.88); }
+      const tri = THREE.ShapeUtils.triangulateShape(P.map(([x, z]) => new THREE.Vector2(x, z)), []);
+      tri.forEach(([i, j, k]) => { const A = P[i], B2 = P[j], C = P[k], up = ((B2[0] - A[0]) * (C[1] - A[1]) - (B2[1] - A[1]) * (C[0] - A[0])) < 0;
+        (up ? [A, B2, C] : [A, C, B2]).forEach(v => { pos.push(v[0], h, v[1]); col.push(c.r, c.g, c.b); }); });
+    });
+    const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); bg.computeVertexNormals();
+    const bm = new THREE.Mesh(bg, M('#ffffff', { vertexColors: true })); bm.receiveShadow = true; S3.add(bm);
+    // flat layers: parks, water, roads (elevated ones on columns of light)
+    const flat = (list, y, hex, o) => { const P2 = [], I = []; list.forEach(pts => { if (pts.length < 3) return; const base = P2.length / 3;
+      THREE.ShapeUtils.triangulateShape(pts.map(([x, z]) => new THREE.Vector2(x, z)), []).forEach(t => { const [a, b, c] = t, A = pts[a], B2 = pts[b], C = pts[c], up = ((B2[0] - A[0]) * (C[1] - A[1]) - (B2[1] - A[1]) * (C[0] - A[0])) < 0; I.push(...(up ? [base + a, base + b, base + c] : [base + a, base + c, base + b])); });
+      pts.forEach(([x, z]) => P2.push(x, y, z)); });
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P2, 3)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, M(hex, o)); m.receiveShadow = true; S3.add(m); return m; };
+    flat(D.g.filter(g => g[0] === 'g').map(g => dec(g.slice(1))), 0.06, '#b7d39a');
+    flat(D.g.filter(g => g[0] === 'w').map(g => dec(g.slice(1))), 0.07, '#9fc7da', { roughness: 0.35 });
+    const strips = (list, hex, o) => { const P2 = [], I = []; list.forEach(([pts, w, y]) => { const g = ribbon(pts, w, y), a = g.attributes.position.array, base = P2.length / 3; P2.push(...a); g.index.array.forEach(i => I.push(base + i)); g.dispose(); });
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P2, 3)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, M(hex, o)); m.receiveShadow = true; S3.add(m); return m; };
+    strips(D.r.map(r => [dec(r.slice(2)), r[0], r[1] ? 7 : 0.3 + Math.min(r[0], 22) * 0.004]), '#a3a7a9', { roughness: 0.85, side: THREE.DoubleSide });
+    strips(D.rl.map(r => [dec(r.slice(1)), 9, r[0] ? 9 : 0.5]), '#d4d1c9', { side: THREE.DoubleSide });
+    EST.hand.forEach(m => { m.visible = false; });
+    EST.osm = 'ready'; EST.osmSrc = D.src;
+    Object.assign(EST.ctl, { maxDistance: 2600 }); EST.cam.far = 9000; EST.cam.updateProjectionMatrix(); EST.scene.fog.near = 2600; EST.scene.fog.far = 6500;
+    renderEstCard(); estRender();
+  }).catch(() => { EST.osm = 'failed'; });
+}
 function initEstate() {
-  if (EST.ready || !window.THREE) return;
+  if (EST.ready || !window.THREE) return; EST.hand = [];
   const wrap = $('#estate'), cvE = document.createElement('canvas'); cvE.className = 'est-cv'; cvE.setAttribute('aria-label', 'Tanglin Halt Cascadia in 3D'); wrap.prepend(cvE);
   const ER = EST.r = new THREE.WebGLRenderer({ canvas: cvE, antialias: true, powerPreference: 'high-performance' });
   ER.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)); ER.outputEncoding = THREE.sRGBEncoding; ER.toneMapping = THREE.ACESFilmicToneMapping; ER.toneMappingExposure = 1.0;
@@ -2608,7 +2668,7 @@ function initEstate() {
   const M = (hex, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: new THREE.Color(hex).convertSRGBToLinear(), roughness: 0.95 }, o));
   const add = (geo, m, f) => { const me = new THREE.Mesh(geo, m); me.receiveShadow = true; if (f) f(me); S3.add(me); return me; };
   // ground, the site, reserves, roads and paths (all traced from the site plan)
-  add(new THREE.PlaneGeometry(3000, 3000).rotateX(-Math.PI / 2), M('#ebe7de'));
+  add(new THREE.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2), M('#ebe7de'));
   const site = [[80, 352], [300, 262], [548, 220], [600, 268], [812, 664], [372, 905]].map(p => sp9(...p));
   add(flatPoly(site, 0.15), M('#cbe0ae'));
   add(flatPoly([[380, 905], [812, 668], [930, 640], [930, 975], [380, 975]].map(p => sp9(...p)), 0.08), M('#d9e6c6')); // park and future sites to the south
@@ -2622,11 +2682,11 @@ function initEstate() {
     [[[575, 190], [690, 140], [800, 95], [900, 40]], 14], // Tanglin Halt Road
   ].map(([p, w]) => [extendLine(p.map(q => sp9(...q)), 420), w]);
   const tar = M('#a9adae', { roughness: 0.9 });
-  roads.forEach(([p, w]) => { add(ribbon(p, w, 0.35), tar); add(ribbon(p, 0.5, 0.4), M('#f6f6f2')); });
+  roads.forEach(([p, w]) => { EST.hand.push(add(ribbon(p, w, 0.35), tar), add(ribbon(p, 0.5, 0.4), M('#f6f6f2'))); });
   // Commonwealth Avenue and its MRT viaduct, from the location map
   const ave = extendLine([[300, 0], [470, 120], [585, 240], [700, 330], [840, 440]].map(p => locm(...p)), 700);
-  add(ribbon(ave, 30, 0.33), tar); add(ribbon(ave, 0.6, 0.38), M('#f6f6f2'));
-  add(ribbon(ave.map(([x, z]) => [x + 2, z - 2]), 9, 9), M('#d7d4cc'), me => { me.castShadow = true; me.material.side = THREE.DoubleSide; });
+  EST.hand.push(add(ribbon(ave, 30, 0.33), tar), add(ribbon(ave, 0.6, 0.38), M('#f6f6f2')));
+  add(ribbon(ave.map(([x, z]) => [x + 2, z - 2]), 9, 9), M('#d7d4cc'), me => { EST.hand.push(me); me.castShadow = true; me.material.side = THREE.DoubleSide; });
   // linkways
   [[[395, 395], [470, 520], [545, 690]], [[545, 690], [640, 700], [770, 668]], [[230, 448], [330, 470], [395, 395]]].forEach(p => add(ribbon(p.map(q => sp9(...q)), 4, 0.45), M('#a88b6b')));
   // residential blocks: each wing from the site plan, plus a lift core per block; facade tiles by real storey and bay size
@@ -2649,7 +2709,7 @@ function initEstate() {
   // existing public housing across Commonwealth Drive (heights approximate)
   [['Blk 53', 690, 112, 795, 178], ['Blk 52A', 815, 98, 905, 160], ['Blk 52', 878, 205, 965, 292], ['Blk 50', 862, 440, 965, 522]].forEach(([n, x1, y1, x2, y2]) => {
     const [e1, s1] = sp9(x1, y1), [e2, s2] = sp9(x2, y2), len = Math.hypot(e2 - e1, s2 - s1), h = 12 * SITE.floorH + 3;
-    add(estBoxGeo(len, h, 12), [side, side, roof, roof, side, side], m => { m.position.set((e1 + e2) / 2, h / 2, (s1 + s2) / 2); m.rotation.y = -Math.atan2(s2 - s1, e2 - e1); m.castShadow = true; });
+    add(estBoxGeo(len, h, 12), [side, side, roof, roof, side, side], m => { EST.hand.push(m); m.position.set((e1 + e2) / 2, h / 2, (s1 + s2) / 2); m.rotation.y = -Math.atan2(s2 - s1, e2 - e1); m.castShadow = true; });
   });
   // trees: along the site edge, the roads and through the Rail Corridor
   const R = rng(509), spots = [];
@@ -2684,7 +2744,7 @@ function initEstate() {
   NEARBY.forEach(n => { const far = n.d > 520, k = far ? 520 / n.d : 1; label(`${far ? '<span class="far">→</span>' : ''}${esc(n.name)} <span>· ${fmtDist(n.d)}</span>`, n.x * k, n.kind === 'park' ? 4 : 10, n.z * k, 'poi ' + n.kind, { poi: n }); });
   [['Future housing', 860, 900], ['Future housing', 150, 860], ['Future industrial', 260, 130]].forEach(([t, x, y]) => { const p = sp9(x, y); label(t, p[0], 2, p[1], 'future'); });
   new ResizeObserver(estSize).observe(cvE);
-  EST.ready = true; estHome(false); estSun();
+  EST.ready = true; estHome(false); estSun(); estOSM();
 }
 function estSize() { if (!EST.ready) return; const c = EST.r.domElement, r = c.getBoundingClientRect(); if (!r.width) return; EST.r.setSize(r.width, r.height, false); EST.cam.aspect = r.width / r.height; EST.cam.updateProjectionMatrix(); estRender(); }
 function estHome(anim) { // a three-quarter aerial view from the south-west, like the brochure's artist's impression
@@ -2748,7 +2808,7 @@ function renderEstCard(target) {
     ${EST.tab === 'near' ? (() => { const all = NEARBY.filter(n => n.kind !== 'park' || n.d < 600), shown = EST.nearAll ? all : all.slice(0, 5);
       return `<p class="vtitle">Straight-line distance</p><div class="est-near">${shown.map((n) => `<button data-near="${all.indexOf(n)}"><i class="k-${n.kind}"></i><span>${esc(n.name)}</span><b>${fmtDist(n.d)}</b></button>`).join('')}</div>${all.length > 5 ? `<button class="est-more" data-est="more">${EST.nearAll ? 'Show fewer' : `Show all ${all.length}`}</button>` : ''}`; })() : ''}
     ${EST.tab === 'blocks' ? `<div class="est-blocks">${EST_INFO.blocks.map(([b, f, u]) => `<div${b === '74A' ? ' class="me"' : ''}><b>${b}</b><span>${f} floors · ${u} units</span></div>`).join('')}</div>
-    ` : ''}<p class="est-src">Measured from HDB's site plan and location map in the sales brochure. Surrounding buildings and trees are indicative.</p></div>`;
+    ` : ''}<p class="est-src">Measured from HDB's site plan and location map in the sales brochure. ${EST.osm === 'ready' ? 'Surroundings to about 2 km: © OpenStreetMap contributors. Heights are from OpenStreetMap where known, otherwise estimated.' : 'Surrounding buildings and trees are indicative.'}</p></div>`;
 }
 function openEstate() {
   if (!window.THREE) { toast('3D is still loading.'); return; }
@@ -3459,6 +3519,34 @@ function bind3D() {
 /* ================================================================
    Views: main + inset swap
 ================================================================ */
+/* Realistic plan: a straight-down orthographic render of the 3D flat, lined up under the plan you edit.
+   It has its own canvas and renderer so the 3D inset keeps drawing; the SVG on top keeps every click, drag and measurement. */
+const PP = { cam: null };
+function ppWanted() { return V3.ready && UI.main === '2d' && UI.planLook !== 'drawing' && UI.layer === 'layout'; }
+function ppSync() { // the 3D engine draws the plan from straight above, under a see-through SVG that keeps every click and drag
+  const on = ppWanted(), main = $('#view-main'), mini = $('#view-mini');
+  svg.classList.toggle('photo', on); $('#app').classList.toggle('pp-on', on);
+  if (on) { if (cv.parentNode !== main || cv.nextSibling !== svg) main.insertBefore(cv, svg); }
+  else if (UI.main === '2d' && cv.parentNode === main) mini.appendChild(cv);
+  if (V3.ready) { size3D(); requestRender(); }
+}
+function ppDraw() { // one orthographic frame lined up with the plan's view box
+  const rc = cv.getBoundingClientRect(); if (rc.width < 10) return;
+  if (!PP.cam) { PP.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200); PP.cam.up.set(0, 0, -1); }
+  const k = Math.min(rc.width / VB.w, rc.height / VB.h), vw = rc.width / k, vh = rc.height / k, x0 = VB.x + (VB.w - vw) / 2, y0 = VB.y + (VB.h - vh) / 2;
+  const c = PP.cam; c.position.set(0, 60, 0); c.lookAt(0, 0, 0); Object.assign(c, { left: x0 / 1000, right: (x0 + vw) / 1000, top: -y0 / 1000, bottom: -(y0 + vh) / 1000 }); c.updateProjectionMatrix();
+  // daylight from high up; no ceilings, ceiling fittings, curtains, figure, sky or ground: what a plan shows
+  const keep = [], hide = o => { if (o && o.visible) { o.visible = false; keep.push(o); } };
+  hide(gCeil); hide(avatar); hide(destRing); hide(dome); hide(nbGroup); hide(groundMesh); (NL || []).forEach(hide);
+  ITEMS3D.forEach((e, id) => { const it = S.items.find(i => i.id === id); if (it && CAT[it.type].elec) hide(e.g); });
+  gStatic.traverse(o => { if (o.userData && o.userData.hideOnCut) hide(o); });
+  const bgc = scene.background, fog = scene.fog, L = [hemiL.intensity, fillL.intensity, sunL.intensity, sunL.color.getHex(), renderer.toneMappingExposure], sp = sunL.position.clone();
+  scene.fog = null; scene.background = new THREE.Color(cssVar('--stage') || '#fafafa');
+  hemiL.intensity = 0.42; fillL.intensity = 0.2; sunL.intensity = 0.95; sunL.color.setHex(0xfff4e6); sunL.position.set(4.3, 14, -1.5); renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.needsUpdate = true; renderer.render(scene, c);
+  scene.fog = fog; scene.background = bgc; [hemiL.intensity, fillL.intensity, sunL.intensity] = L; sunL.color.setHex(L[3]); renderer.toneMappingExposure = L[4]; sunL.position.copy(sp); renderer.shadowMap.needsUpdate = true;
+  keep.forEach(o => { o.visible = true; });
+}
 function setMain(m) { setTimeout(syncVignette);
   if (m === '3d' && !V3.ready) m = '2d';
   UI.main = m; saveUI(); autoMini();
@@ -3472,6 +3560,7 @@ function setMain(m) { setTimeout(syncVignette);
   lastPlanSize = '';
   requestAnimationFrame(() => { fitView(); size3D(); requestRender(); });
   renderPlan(); renderTC(); renderHint(); if (typeof renderSunPop === 'function') renderSunPop(); $('#north').style.display = m === '3d' ? '' : 'none';
+  requestAnimationFrame(ppSync);
 }
 $('#mini-swap').onclick = e => { e.stopPropagation(); setMain(UI.main === '3d' ? '2d' : '3d'); };
 $('#view-mini').addEventListener('click', () => { if (UI.main === '2d' && V3.ready) setMain('3d'); });
@@ -3492,6 +3581,7 @@ function renderTC() {
   if (UI.viewOpen) {
     v += segRow('Compare', [['data-ba="before"', 'Before', UI.before], ['data-ba="after"', 'After', !UI.before]]).replace('class="vrow2"', 'class="vrow2 ph-row"');
     if (mode === 'plan') {
+      v += segRow('Plan', [['data-planlook="real"', 'Realistic', UI.planLook !== 'drawing', 'A top-down render of your flat'], ['data-planlook="drawing"', 'Drawing', UI.planLook === 'drawing', 'A clean architectural drawing']]);
       v += `<div class="vrow2"><span>Dimensions</span>${sw(UI.show.dims, 'data-tc="dims"', 'Dimensions')}</div><div class="vrow2"><span>Electrical points</span>${sw(UI.show.elec, 'data-tc="elec"', 'Electrical points')}</div><div class="vrow2"><span>500 mm grid</span>${sw(UI.show.grid, 'data-tc="grid"', 'Grid')}</div><div class="vrow2"><span>Snap to walls</span>${sw(UI.show.snap, 'data-tc="snap"', 'Snap')}</div>`;
     } else {
       v += segRow('Walls', [['data-walls="auto"', 'Auto', UI.walls === 'auto', 'Lower the walls between you and the room'], ['data-walls="full"', 'Full', UI.walls === 'full'], ['data-walls="low"', 'Low', UI.walls === 'low']]);
@@ -3529,7 +3619,8 @@ $('#tc').addEventListener('click', e => {
     else { if (UI.main !== '3d') setMain('3d'); if (m === '3d' && UI.cam === 'walk') camOrbit(); if (m === 'walk' && UI.cam !== 'walk') camWalk(11.4, 4.7, V3v(-1, 0, -0.15), 'fade'); }
     renderTC(); return; }
   if (e.target.closest('[data-tc="view"]')) { UI.viewOpen = !UI.viewOpen; renderTC(); return; }
-  const ly = e.target.closest('[data-layer]'); if (ly) { UI.layer = ly.dataset.layer; svg.classList.toggle('layer-hack', UI.layer === 'hack'); svg.classList.toggle('layer-elec', UI.layer === 'elec'); if (UI.layer === 'elec') UI.show.elec = true; renderPlan(); sync3D(); renderTC(); renderHint(); return; }
+  const ly = e.target.closest('[data-layer]'); if (ly) { UI.layer = ly.dataset.layer; setTimeout(ppSync); svg.classList.toggle('layer-hack', UI.layer === 'hack'); svg.classList.toggle('layer-elec', UI.layer === 'elec'); if (UI.layer === 'elec') UI.show.elec = true; renderPlan(); sync3D(); renderTC(); renderHint(); return; }
+  const pl = e.target.closest('[data-planlook]'); if (pl) { UI.planLook = pl.dataset.planlook; saveUI(); renderTC(); ppSync(); return; }
   const lk = e.target.closest('[data-look]'); if (lk) { if ((UI.look === 'fast') !== (lk.dataset.look === 'fast')) { UI.look = lk.dataset.look; saveUI(); texMatCache.clear(); sync3D(); applyTOD(); renderer.shadowMap.needsUpdate = true; requestRender(); syncVignette(); } renderTC(); return; }
   const wl = e.target.closest('[data-walls]'); if (wl) { UI.walls = wl.dataset.walls; UI.low = UI.walls === 'low'; saveUI(); sync3D(); setScenery(); requestRender(); renderTC(); return; }
   const pv = e.target.closest('[data-povset]'); if (pv) { if (UI.pov !== pv.dataset.povset) setPov(pv.dataset.povset); renderTC(); return; }
