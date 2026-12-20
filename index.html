@@ -877,6 +877,19 @@ body { font: 14px/1.45 var(--font); letter-spacing: -.005em; }
 .pill .meter i, .arow .bar i { background: var(--ink); }
 .room-label { font-family: var(--serif); font-weight: 400; letter-spacing: 0; }
 .room-label .room-sub-t { font-size: .56em; }
+
+/* time-of-day slider: a real track with the elapsed part filled, a solid thumb and time marks */
+input[type=range].hour { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; cursor: pointer; margin: 0; }
+input[type=range].hour::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) var(--p, 50%), var(--line-strong) var(--p, 50%)); }
+input[type=range].hour::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line-strong); }
+input[type=range].hour::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--accent); }
+input[type=range].hour::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); }
+input[type=range].hour::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); }
+.hourwrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.hourticks { position: relative; height: 14px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+.hourticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.hourticks span:last-child { transform: translateX(-100%); }
+.est-card .sunrow { align-items: flex-start; }
 </style>
 </head><!--shell-->
 <body><!--shell-->
@@ -2704,7 +2717,7 @@ function estSun() { // place the sun for the shared month and hour, draw its pat
   EST.hemi.intensity = up ? 0.55 + 0.25 * k : 0.25; EST.hemi.color.set(up ? '#ffffff' : '#7d8db8');
   EST.scene.background.set(up ? (k < 0.4 ? '#efdccb' : '#e9ece6') : '#1c2433'); EST.scene.fog.color.copy(EST.scene.background);
   EST.marker.material.emissiveIntensity = up ? 0.9 : 2.2;
-  EST.r.shadowMap.needsUpdate = true; renderEstCard(); estRender();
+  EST.r.shadowMap.needsUpdate = true; if (EST.dragHour) estSunText(); else renderEstCard(); estRender();
 }
 let estReq = false;
 function estRender() { if (!EST.ready || !EST.open || estReq) return; estReq = true; requestAnimationFrame(() => { estReq = false; if (EST.ctl.update()) estRender(); EST.r.render(EST.scene, EST.cam); estLabels(); }); }
@@ -2714,8 +2727,12 @@ function estLabels() {
   placed.sort((a, b) => (b.el.classList.contains('you') - a.el.classList.contains('you')) || a.sy - b.sy);
   const kept = []; placed.forEach(L => { const hit = kept.some(M => Math.abs(L.sx - M.sx) < (L.w + M.w) / 2 + 4 && Math.abs(L.sy - M.sy) < (L.h + M.h) / 2 + 2); L.el.style.visibility = hit ? 'hidden' : ''; if (!hit) kept.push(L); L.el.style.transform = `translate3d(${L.sx.toFixed(1)}px, ${L.sy.toFixed(1)}px, 0) translate(-50%, -100%)`; });
 }
-function renderEstCard() {
-  const el = $('#est-card'); if (!el) return;
+function estSunText() { // refresh only the words while the slider is being dragged
+  const fresh = document.createElement('div'), keep = EST.tab; renderEstCard(fresh); EST.tab = keep;
+  ['est-when', 'est-suntxt', 'est-pmtxt'].forEach(id => { const a = document.getElementById(id), b = fresh.querySelector('#' + id); if (a && b) a.innerHTML = b.innerHTML; });
+}
+function renderEstCard(target) {
+  const el = target || $('#est-card'); if (!el) return;
   const st = sunState(UI.month, UI.hour), s = st.sp, rooms = [...new Set(st.lit.map(f => f.room && f.room.name).filter(Boolean))], blocked = [...new Set(st.shaded.map(f => f.by.name.replace(/,.*/, '')))];
   const pm = []; for (let h = 14; h < 18.5; h += 0.5) if (sunOnWindows(UI.month, h).some(f => f.room && f.room.id === 'liv')) pm.push(h);
   el.innerHTML = `<div class="est-head"><div><h2>${esc(EST_INFO.name)}</h2><p>${EST_INFO.launch} · ${EST_INFO.town} · ${EST_INFO.units} units · 4 blocks</p></div><button class="iconbtn est-fold" data-est="fold" aria-label="Show or hide details"><svg class="ic sm"><use href="#i-chev"/></svg></button></div>
@@ -2724,10 +2741,10 @@ function renderEstCard() {
       <button class="btn sm est-viewbtn" data-est="view"><svg class="ic sm"><use href="#i-eye"/></svg><span>${EST.view ? 'Back to the estate' : 'See the view from my living room'}</span></button>
       ${EST.view && EST.viewInfo ? `<p class="est-viewnote">Looking ${esc(EST.viewInfo.face)} from the 25th floor. ${EST.viewInfo.blk ? `Straight ahead: <b>${esc(EST.viewInfo.blk)}</b>, about <b>${Math.round(EST.viewInfo.d / 5) * 5} m</b> away.` : 'Nothing blocks the view straight ahead.'} Drag to look around.</p>` : ''}
     <div class="est-tabs" role="tablist">${[['sun', 'Sun'], ['near', 'Nearby'], ['blocks', 'Blocks']].map(([k, t]) => `<button role="tab" data-esttab="${k}" aria-selected="${(EST.tab || 'sun') === k}">${t}</button>`).join('')}</div>
-    ${(EST.tab || 'sun') === 'sun' ? `<p class="vtitle">${MONTHS[UI.month]} · ${fmtHour(UI.hour)}</p>
-    <div class="sunrow"><select class="input" id="est-month" aria-label="Month">${MONTHS.map((m, i) => `<option value="${i}"${i === UI.month ? ' selected' : ''}>${m}</option>`).join('')}</select><input type="range" id="est-hour" min="6.5" max="20" step="0.25" value="${UI.hour}" aria-label="Time of day"></div>
-    <p class="est-sun">${s.el > 0 ? `Sun in the <b>${compass(s.az)}</b>, ${Math.round(s.el)}° up. ` : '<b>The sun has set.</b> '}${s.el > 2 ? (rooms.length ? `Direct sun in your <b>${rooms.map(esc).join(', ')}</b>.` : 'No direct sun on your windows.') : ''}${blocked.length ? ` Shaded by ${blocked.map(esc).join(', ')}.` : ''}</p>
-    <p class="est-note">${pm.length ? `Afternoon sun reaches your living room for about ${pm.length / 2} h (2–6:30 pm) this month.` : 'Your living room gets no direct afternoon sun this month.'}</p>` : ''}
+    ${(EST.tab || 'sun') === 'sun' ? `<p class="vtitle" id="est-when">${MONTHS[UI.month]} · ${fmtHour(UI.hour)}</p>
+    <div class="sunrow"><select class="input" id="est-month" aria-label="Month">${MONTHS.map((m, i) => `<option value="${i}"${i === UI.month ? ' selected' : ''}>${m}</option>`).join('')}</select><div class="hourwrap"><input type="range" class="hour" id="est-hour" min="6.5" max="20" step="0.25" value="${UI.hour}" aria-label="Time of day" style="--p:${((UI.hour - 6.5) / 13.5 * 100).toFixed(1)}%"><div class="hourticks" aria-hidden="true">${[[7, "7 am"], [12, "Noon"], [17, "5 pm"], [20, "8 pm"]].map(([h, t]) => `<span style="left:calc(11px + (100% - 22px) * ${((h - 6.5) / 13.5).toFixed(3)})">${t}</span>`).join("")}</div></div></div>
+    <p class="est-sun" id="est-suntxt">${s.el > 0 ? `Sun in the <b>${compass(s.az)}</b>, ${Math.round(s.el)}° up. ` : '<b>The sun has set.</b> '}${s.el > 2 ? (rooms.length ? `Direct sun in your <b>${rooms.map(esc).join(', ')}</b>.` : 'No direct sun on your windows.') : ''}${blocked.length ? ` Shaded by ${blocked.map(esc).join(', ')}.` : ''}</p>
+    <p class="est-note" id="est-pmtxt">${pm.length ? `Afternoon sun reaches your living room for about ${pm.length / 2} h (2–6:30 pm) this month.` : 'Your living room gets no direct afternoon sun this month.'}</p>` : ''}
     ${EST.tab === 'near' ? (() => { const all = NEARBY.filter(n => n.kind !== 'park' || n.d < 600), shown = EST.nearAll ? all : all.slice(0, 5);
       return `<p class="vtitle">Straight-line distance</p><div class="est-near">${shown.map((n) => `<button data-near="${all.indexOf(n)}"><i class="k-${n.kind}"></i><span>${esc(n.name)}</span><b>${fmtDist(n.d)}</b></button>`).join('')}</div>${all.length > 5 ? `<button class="est-more" data-est="more">${EST.nearAll ? 'Show fewer' : `Show all ${all.length}`}</button>` : ''}`; })() : ''}
     ${EST.tab === 'blocks' ? `<div class="est-blocks">${EST_INFO.blocks.map(([b, f, u]) => `<div${b === '74A' ? ' class="me"' : ''}><b>${b}</b><span>${f} floors · ${u} units</span></div>`).join('')}</div>
@@ -2740,6 +2757,7 @@ function openEstate() {
   estRender(); renderTC();
 }
 function closeEstate() { EST.open = false; $('#estate').hidden = true; $('#app').classList.remove('estate-on'); renderTC(); requestRender(); }
+document.addEventListener('input', e => { const r = e.target; if (r.classList && r.classList.contains('hour')) r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100).toFixed(1) + '%'); }, true);
 $('#estate').addEventListener('click', e => {
   const b = e.target.closest('[data-est]'), n = e.target.closest('[data-near]');
   const tb = e.target.closest('[data-esttab]'); if (tb) { EST.tab = tb.dataset.esttab; renderEstCard(); return; }
@@ -2751,7 +2769,7 @@ $('#estate').addEventListener('click', e => {
   if (b.dataset.est === 'home') { estView(false); estHome(); }
   if (b.dataset.est === 'view') estView(!EST.view);
 });
-$('#estate').addEventListener('input', e => { if (e.target.id === 'est-hour') { UI.hour = +e.target.value; estSun(); const r = $('#est-hour'); if (r) r.focus(); } });
+$('#estate').addEventListener('input', e => { if (e.target.id === 'est-hour') { UI.hour = +e.target.value; EST.dragHour = true; estSun(); EST.dragHour = false; } });
 $('#estate').addEventListener('change', e => {
   if (e.target.id === 'est-hour') { setHour(+e.target.value); estSun(); }
   if (e.target.id === 'est-month') { UI.month = +e.target.value; saveUI(); applyTOD(); estSun(); }
@@ -4155,7 +4173,7 @@ function renderSunPop() {
   const faces = [...new Set(WINDOW_FACE.map(f => `${f.room ? f.room.name : 'Window'}: ${compass(f.bearing)}`))];
   el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h3>Sun study · ${SITE.unit}</h3><button class="iconbtn" data-sunclose="1" aria-label="Close"><svg class="ic sm"><use href="#i-close"/></svg></button></div>
     <div class="sunrow"><label class="field" style="flex:1">Month<select class="input" id="sun-month">${MONTHS.map((m, i) => `<option value="${i}"${i === UI.month ? ' selected' : ''}>${m}</option>`).join('')}</select></label>
-      <div class="field" style="flex:2"><span>Time · <b style="color:var(--ink)" id="sun-hlabel">${fmtHour(UI.hour)}</b></span><input type="range" id="sun-hour" min="7" max="22" step="0.25" value="${UI.hour}" aria-label="Time of day"></div></div>
+      <div class="field" style="flex:2"><span>Time · <b style="color:var(--ink)" id="sun-hlabel">${fmtHour(UI.hour)}</b></span><input type="range" class="hour" id="sun-hour" min="7" max="22" step="0.25" value="${UI.hour}" aria-label="Time of day" style="--p:${((UI.hour - 7) / 15 * 100).toFixed(1)}%"></div></div>
     <div class="btnrow"><button class="btn sm" data-sunh="9">Morning</button><button class="btn sm" data-sunh="13">Noon</button><button class="btn sm" data-sunh="16">Afternoon</button><button class="btn sm" data-sunh="18.75">Sunset</button><button class="btn sm" data-sunh="21">Night</button></div>
     <p class="sunnow">${sp.el > 0 ? `Sun in the <b>${compass(sp.az)}</b>, ${Math.round(sp.el)}° above the horizon.` : '<b>The sun has set.</b>'} ${sp.el > 2 ? (rooms.length ? `Direct sun now: <b>${rooms.map(esc).join(', ')}</b>.` : 'No direct sun through your windows right now.') : ''}${shadeNote}</p>
     <div class="sec"><p class="eyebrow">Afternoon sun, 2–6:30pm in ${MONTHS[UI.month]}</p>${hotList.length ? hotList.map(([n, h]) => `<div class="hotrow"><span>${esc(n)}</span><span class="bar"><i style="width:${Math.min(100, h / 4.5 * 100)}%"></i></span><small>${h} h</small></div>`).join('') : '<p class="hint">No direct afternoon sun this month.</p>'}</div>
