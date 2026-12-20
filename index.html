@@ -1043,6 +1043,30 @@ input[type=range].hour::-moz-range-thumb { width: 18px; height: 18px; border-rad
 .est-noise { display: flex; gap: 8px; align-items: flex-start; }
 .est-noise svg { flex: none; margin-top: 2px; }
 .est-near .k-school { background: #7a5c99; } .est-near .k-health { background: #b42318; } .est-near .k-civic { background: #7d8640; } .est-near .k-bus { background: #2f6c8d; } .est-near .k-park { background: #4f8a62; }
+
+.est-tip { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; display: flex; flex-direction: column; gap: 2px; max-width: 250px; padding: 9px 12px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; font-size: 12px; color: var(--muted); line-height: 1.35; }
+.est-tip b { font-size: 13px; font-weight: 600; color: var(--ink); }
+
+/* per-page controls: a small button bottom-left and a card listing how to move around on this page */
+.ctl-btn { position: absolute; left: var(--gl, 16px); bottom: 16px; z-index: 6; display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px; border-radius: 999px; font: 500 13px var(--font); color: var(--ink); cursor: pointer; box-shadow: var(--shadow); }
+.ctl-btn[aria-expanded="true"] { background: var(--ink); color: var(--surface); }
+#app.drawer-open:not(.estate-on) .ctl-btn, #app.drawer-open:not(.estate-on) .ctl-pop { display: none; }
+.ctl-pop { position: absolute; left: var(--gl, 16px); bottom: 62px; z-index: 21; width: min(360px, calc(100vw - 32px)); max-height: calc(100% - 140px); overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow); border-radius: 12px; }
+.ctl-pop h3 { margin: 0; font-size: 15px; }
+.ctl-pop .ctl-sub { margin: -6px 0 0; font-size: 12px; color: var(--muted); }
+.ctl-rows { display: grid; grid-template-columns: minmax(118px, auto) 1fr; gap: 8px 14px; align-items: center; font-size: 13px; }
+.ctl-rows .how { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; color: var(--ink); font-weight: 500; }
+.ctl-rows .how i { font-style: normal; color: var(--muted); font-weight: 400; }
+.ctl-rows .what { color: var(--muted); }
+.ctl-foot { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.ctl-foot button { border: 0; background: none; padding: 4px 0; font: 500 12px var(--font); color: var(--accent); cursor: pointer; }
+@media (max-width: 760px), (max-height: 500px) {
+  .ctl-btn { top: calc(var(--gt, 12px) + 58px); bottom: auto; left: auto; right: 12px; height: 34px; padding: 0 11px; }
+  .ctl-btn span { display: none; }
+  .ctl-pop { top: calc(var(--gt, 12px) + 100px); bottom: auto; left: 12px; right: 12px; width: auto; }
+  #app.drawer-open .ctl-btn, #app.drawer-open .ctl-pop { display: none; }
+  #app.estate-on .ctl-btn { right: auto; left: 12px; }
+}
 </style>
 </head><!--shell-->
 <body><!--shell-->
@@ -1062,6 +1086,8 @@ input[type=range].hour::-moz-range-thumb { width: 18px; height: 18px; border-rad
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-focus" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-touch" viewBox="0 0 24 24"><path d="M9.5 11V5.5a1.5 1.5 0 013 0V11m0-1.5a1.5 1.5 0 013 0V11m0-.5a1.5 1.5 0 013 0v3.5c0 3.6-2.4 6.5-6 6.5-2.3 0-3.6-.9-4.9-2.6L5.3 15a1.4 1.4 0 012.2-1.7l2 2.2"/></symbol>
+  <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="6.5" y="3.5" width="11" height="17" rx="5.5"/><path d="M12 3.5v5.5"/></symbol>
   <symbol id="i-orbit" viewBox="0 0 24 24"><path d="M12 3.5l7.5 4.25v8.5L12 20.5l-7.5-4.25v-8.5z"/><path d="M4.5 7.75L12 12l7.5-4.25M12 12v8.5"/></symbol>
   <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.8"/><path d="M9.5 20.5l2-5.5 3 2.5v3"/><path d="M8 11.5l3.5-3 3 2.5 3 1"/><path d="M11.5 8.5l-.5 6.5"/></symbol>
   <symbol id="i-cut" viewBox="0 0 24 24"><path d="M4 13l8-4 8 4"/><path d="M4 13v3.5l8 4 8-4V13"/><path d="M4 13l8 4 8-4M12 17v3.5"/><path d="M4 6l8-4 8 4" stroke-dasharray="2 2"/></symbol>
@@ -1163,6 +1189,9 @@ input[type=range].hour::-moz-range-thumb { width: 18px; height: 18px; border-rad
     </div>
   </div>
 
+  <button class="card ctl-btn" id="ctl-btn" aria-expanded="false" aria-controls="ctl-pop"><svg class="ic sm"><use href="#i-mouse"/></svg><span>Controls</span></button>
+  <div class="card ctl-pop" id="ctl-pop" hidden role="dialog" aria-label="How to move around"></div>
+
   <nav class="card rail" id="rail" aria-label="Tools">
     <button class="tool" data-tool="furnish" aria-pressed="false"><svg class="ic"><use href="#i-sofa"/></svg>Furnish</button>
     <button class="tool" data-tool="finishes" aria-pressed="false"><svg class="ic"><use href="#i-roller"/></svg>Finishes</button>
@@ -1228,84 +1257,85 @@ input[type=range].hour::-moz-range-thumb { width: 18px; height: 18px; border-rad
 'use strict';
 /* ---------------------------------------------------------------
    Geometry of Blk 74A, 4-Room Type 2 (mm, origin = top-left grid line)
-   Top chain 3255/2800/3300/3300, bottom 1140/3045/600/1420/2850/1800/1800,
-   left 4950/1550/2550, right 3700/2700/1200 (from y=1450).
+   Checked against the vector linework of HDB's 16th-47th storey plan for unit 509
+   (sales brochure p. 21): outer size 12.68 m x 9.05 m, internal walls to within about 20 mm.
 ---------------------------------------------------------------- */
 const H = (x1, x2, y, t) => [x1, y - t / 2, x2 - x1, t];
 const V = (x, y1, y2, t) => [x - t / 2, y1, t, y2 - y1];
 const Rc = (x, y, w, h) => [x, y, w, h];
 
 const ROOMS = [
-  { id: 'mb', name: 'Main Bedroom', poly: [[0,0],[3255,0],[3255,3500],[4280,3500],[4280,4950],[0,4950]], lx: 1700, ly: 3500 },
-  { id: 'br2', name: 'Bedroom 2', poly: [[3255,0],[6055,0],[6055,3500],[3255,3500]], lx: 4650, ly: 2300 },
-  { id: 'br3', name: 'Bedroom 3', poly: [[6055,0],[8945,0],[8945,3500],[6055,3500]], lx: 7400, ly: 2200 },
-  { id: 'liv', name: 'Living / Dining', poly: [[4280,3500],[8945,3500],[8945,1450],[12650,1450],[12650,5150],[10855,5150],[10855,7850],[9055,7850],[9055,6200],[6205,6200],[6205,4950],[4280,4950]], lx: 10850, ly: 4500 },
-  { id: 'kit', name: 'Kitchen', poly: [[6205,6200],[9055,6200],[9055,9050],[6205,9050]], lx: 7550, ly: 7650, tiled: true },
-  { id: 'yard', name: 'Service Yard', poly: [[4785,6500],[6205,6500],[6205,9050],[4785,9050]], lx: 5500, ly: 7900, tiled: true },
-  { id: 'b1', name: 'Bath / WC 1', poly: [[1500,4950],[3840,4950],[3840,6500],[1500,6500]], lx: 2450, ly: 5650, tiled: true, wet: true },
-  { id: 'b2', name: 'Bath / WC 2', poly: [[3840,4950],[5765,4950],[5765,6500],[3840,6500]], lx: 4900, ly: 5550, tiled: true, wet: true },
-  { id: 'hs', name: 'Household Shelter', poly: [[10855,5150],[12650,5150],[12650,7850],[10855,7850]], lx: 11750, ly: 6450, shelter: true },
+  { id: 'mb', name: 'Main Bedroom', poly: [[0,0],[3162,0],[3162,3383],[4280,3383],[4280,4563],[0,4563]], lx: 1650, ly: 3300 },
+  { id: 'br2', name: 'Bedroom 2', poly: [[3162,0],[5974,0],[5974,3383],[3162,3383]], lx: 4570, ly: 2200 },
+  { id: 'br3', name: 'Bedroom 3', poly: [[5974,0],[9000,0],[9000,3383],[5974,3383]], lx: 7400, ly: 2200 },
+  { id: 'liv', name: 'Living / Dining', poly: [[4280,3383],[9000,3383],[9000,1450],[12650,1450],[12650,5113],[10862,5113],[10862,7658],[9048,7658],[9048,6169],[6273,6169],[6273,4563],[4280,4563]], lx: 10850, ly: 4300 },
+  { id: 'kit', name: 'Kitchen', poly: [[6225,6169],[9048,6169],[9048,9051],[6225,9051]], lx: 7450, ly: 7600, tiled: true },
+  { id: 'yard', name: 'Service Yard', poly: [[4805,6426],[6225,6426],[6225,9051],[4805,9051]], lx: 5520, ly: 7900, tiled: true },
+  { id: 'b1', name: 'Bath / WC 1', poly: [[1470,4563],[3781,4563],[3781,6426],[1470,6426]], lx: 2620, ly: 5500, tiled: true, wet: true },
+  { id: 'b2', name: 'Bath / WC 2', poly: [[3781,4563],[5771,4563],[5771,6426],[3781,6426]], lx: 4780, ly: 5500, tiled: true, wet: true },
+  { id: 'hs', name: 'Household Shelter', poly: [[10862,5113],[12650,5113],[12650,7834],[10862,7834]], lx: 11760, ly: 6470, shelter: true },
 ];
-const LEDGE = { x: 1500, y: 6575, w: 2750, h: 850 };
+const LEDGE = { x: 1420, y: 6500, w: 2650, h: 930 };
 // Outside the front door: entrance alcove, then the block's common corridor leading west to the lift lobby
-const ALCOVE = { x: 9180, y: 7850, w: 3470, h: 1200 };
+const ALCOVE = { x: 9180, y: 7834, w: 3470, h: 1216 };
 const CORRIDOR = { x: 4700, y: 9050, w: 9800, h: 1850 };
 
 // kind: struct (black on HDB plan) | ext (external/fixed) | part (removable partition) | wet (bathroom wall, removable with conditions)
+// Positions measured from the vector linework of HDB's 16th-47th storey plan for unit 509 (sales brochure p. 21).
 const WALLS = [
   // structural columns and walls — HDB: must not be hacked, removed or tampered with
-  { id: 'c_top', kind: 'struct', name: 'Column between Bedrooms 2 and 3', rects: [Rc(4950,-100,1990,400)] },
-  { id: 'c_mb', kind: 'struct', name: 'Column, Main Bedroom', rects: [Rc(-75,0,475,2000)] },
-  { id: 'c_br3', kind: 'struct', name: 'Column, Bedroom 3', rects: [Rc(8780,-75,575,1775)] },
-  { id: 'c_liv', kind: 'struct', name: 'Column, Living', rects: [Rc(12200,1450,525,2100)] },
-  { id: 'c_mbb', kind: 'struct', name: 'Structural wall, Main Bedroom / Bath 1', rects: [Rc(-75,4800,1575,300), Rc(1140,4950,360,1625)] },
-  { id: 'c_b2', kind: 'struct', name: 'Structural wall, Bath 2 / Dining', rects: [Rc(5765,4800,440,1700)] },
-  { id: 'c_kr', kind: 'struct', name: 'Structural wall, Kitchen / Foyer', rects: [Rc(8930,6200,250,2975)] },
-  { id: 'c_kb', kind: 'struct', name: 'Structural wall, Kitchen / Yard rear', rects: [Rc(4710,8925,4470,250)] },
-  { id: 'c_hs', kind: 'struct', name: 'Household shelter walls', rects: [Rc(10730,5025,1995,250), Rc(10730,7725,1995,250), Rc(12525,5025,250,2950), Rc(10730,5025,250,425), Rc(10730,6250,250,1725)] },
+  { id: 'c_top', kind: 'struct', name: 'Column between Bedrooms 2 and 3', rects: [Rc(4939,-235,1964,459)] },
+  { id: 'c_mb', kind: 'struct', name: 'Column, Main Bedroom', rects: [Rc(-78,-75,449,2114)] },
+  { id: 'c_br3', kind: 'struct', name: 'Column, Bedroom 3', rects: [Rc(8749,-75,598,1761)] },
+  { id: 'c_liv', kind: 'struct', name: 'Column, Living', rects: [Rc(12452,1537,449,1964)] },
+  { id: 'c_mbb', kind: 'struct', name: 'Structural wall, Main Bedroom / Bath 1', rects: [Rc(-78,4515,1548,395), Rc(1064,4910,406,1569)] },
+  { id: 'c_b2', kind: 'struct', name: 'Structural wall, Bath 2 / Dining', rects: [Rc(5771,4515,502,1964)] },
+  { id: 'c_kr', kind: 'struct', name: 'Structural wall, Kitchen / Foyer', rects: [Rc(8696,6169,352,2882)] },
+  { id: 'c_kb', kind: 'struct', name: 'Structural wall, Kitchen / Yard rear', rects: [Rc(4747,8699,3949,352)] },
+  { id: 'c_hs', kind: 'struct', name: 'Household shelter walls', rects: [Rc(10862,5113,1964,309), Rc(10862,7535,1964,299), Rc(12527,5422,299,2113), Rc(10862,5422,299,245), Rc(10862,6479,299,1056)] },
   // external / fixed
-  { id: 'e_top', kind: 'ext', name: 'External wall, bedrooms', rects: [H(0,9355,0,150)] },
-  { id: 'e_mbl', kind: 'ext', name: 'External wall, Main Bedroom', rects: [V(0,0,4950,150)] },
-  { id: 'e_br3r', kind: 'ext', name: 'External wall, Bedroom 3', rects: [V(9355,0,1450,150)] },
-  { id: 'e_livt', kind: 'ext', name: 'External wall, Living', rects: [H(9355,12650,1450,150)] },
-  { id: 'e_livr', kind: 'ext', name: 'External wall, Living', rects: [V(12650,1450,5150,150)] },
-  { id: 'e_entry', kind: 'ext', name: 'Entrance wall', rects: [H(9055,9250,7850,150), H(10150,10855,7850,150)] },
-  { id: 'e_bath', kind: 'ext', name: 'Rear wall, bathrooms', rects: [H(1500,5765,6500,150)] },
-  { id: 'e_yard', kind: 'ext', name: 'Yard wall, drying rack side', rects: [V(4785,6575,8925,150)] },
+  { id: 'e_top', kind: 'ext', name: 'External wall, bedrooms', rects: [H(0,9347,0,150)] },
+  { id: 'e_mbl', kind: 'ext', name: 'External wall, Main Bedroom', rects: [V(0,0,4515,150)] },
+  { id: 'e_br3r', kind: 'ext', name: 'External wall, Bedroom 3', rects: [V(9300,0,1450,96)] },
+  { id: 'e_livt', kind: 'ext', name: 'External wall, Living', rects: [H(9300,12650,1462,150)] },
+  { id: 'e_livr', kind: 'ext', name: 'External wall, Living', rects: [V(12676,1462,5113,107)] },
+  { id: 'e_entry', kind: 'ext', name: 'Entrance wall', rects: [H(9048,9230,7658,352), H(10230,10862,7658,352)] },
+  { id: 'e_bath', kind: 'ext', name: 'Rear wall, bathrooms', rects: [H(1470,5771,6426,107)] },
+  { id: 'e_yard', kind: 'ext', name: 'Yard wall, drying rack side', rects: [V(4805,6479,8699,117)] },
   // removable partitions
-  { id: 'p_mb_br2', kind: 'part', name: 'Main Bedroom / Bedroom 2', rects: [V(3255,75,3550,100)], len: 3475 },
-  { id: 'p_mb_cor', kind: 'part', name: 'Main Bedroom / corridor', rects: [V(4280,3450,3640,100), V(4280,4540,4900,100)], len: 1450, door: 'd_mb' },
-  { id: 'p_br2_bot', kind: 'part', name: 'Bedroom 2 / corridor', rects: [H(3305,5050,3500,100), H(5950,6055,3500,100)], len: 2800, door: 'd_br2' },
-  { id: 'p_br2_br3', kind: 'part', name: 'Bedroom 2 / Bedroom 3', rects: [V(6055,300,3550,100)], len: 3200 },
-  { id: 'p_br3_bot', kind: 'part', name: 'Bedroom 3 / corridor', rects: [H(6055,6150,3500,100), H(7050,8995,3500,100)], len: 2890, door: 'd_br3' },
-  { id: 'p_br3_liv', kind: 'part', name: 'Bedroom 3 / Living', rects: [V(8945,1700,3550,100)], len: 1800 },
-  { id: 'p_kit_yard', kind: 'part', name: 'Kitchen / Service Yard', rects: [V(6205,6500,7700,100), V(6205,8500,8925,100)], len: 2550, door: 'd_yard' },
-  { id: 'w_b1', kind: 'wet', name: 'Bath 1 / Main Bedroom', rects: [H(1500,2500,4950,100), H(3200,3840,4950,100)], len: 2340, door: 'd_b1' },
-  { id: 'w_b2', kind: 'wet', name: 'Bath 2 / corridor', rects: [H(3840,4950,4950,100), H(5650,5765,4950,100)], len: 1925, door: 'd_b2' },
-  { id: 'w_bdiv', kind: 'wet', name: 'Bath 1 / Bath 2', rects: [V(3840,5000,6425,100)], len: 1550 },
+  { id: 'p_mb_br2', kind: 'part', name: 'Main Bedroom / Bedroom 2', rects: [V(3162,75,3436,75)], len: 3330 },
+  { id: 'p_mb_cor', kind: 'part', name: 'Main Bedroom / corridor', rects: [V(4280,3436,3600,96)], len: 1080, door: 'd_mb' },
+  { id: 'p_br2_bot', kind: 'part', name: 'Bedroom 2 / corridor', rects: [H(3200,4832,3383,107)], len: 2760, door: 'd_br2' },
+  { id: 'p_br2_br3', kind: 'part', name: 'Bedroom 2 / Bedroom 3', rects: [V(5974,224,3436,106)], len: 3110 },
+  { id: 'p_br3_bot', kind: 'part', name: 'Bedroom 3 / corridor', rects: [H(6027,6127,3383,107), H(7127,8952,3383,107)], len: 2930, door: 'd_br3' },
+  { id: 'p_br3_liv', kind: 'part', name: 'Bedroom 3 / Living', rects: [V(9000,1686,3436,96)], len: 1750 },
+  { id: 'p_kit_yard', kind: 'part', name: 'Kitchen / Service Yard', rects: [V(6225,6479,7034,96), V(6225,8037,8699,96)], len: 2220, door: 'd_yard' },
+  { id: 'w_b1', kind: 'wet', name: 'Bath 1 / Main Bedroom', rects: [H(1470,2366,4563,96), H(3226,3733,4563,96)], len: 2310, door: 'd_b1' },
+  { id: 'w_b2', kind: 'wet', name: 'Bath 2 / corridor', rects: [H(3829,4587,4563,96), H(5547,5771,4563,96)], len: 1990, door: 'd_b2' },
+  { id: 'w_bdiv', kind: 'wet', name: 'Bath 1 / Bath 2', rects: [V(3781,4515,6372,96)], len: 1760 },
 ];
 
 // Window types from the HDB block plan for unit 509: W1 = three-quarter-height window; others standard height.
 const WIN_TYPES = { w1: { label: 'W1', name: 'Three-quarter-height window', sill: 650, head: 2250 }, std: { label: '', name: 'Standard window', sill: 1000, head: 2100 }, high: { label: '', name: 'High window (bathroom)', sill: 1500, head: 2100 } };
 const WINDOWS = [
-  { x1: 450, y1: 0, x2: 3150, y2: 0, t: 'w1' },
-  { x1: 3350, y1: 0, x2: 4950, y2: 0, t: 'w1' },
-  { x1: 6940, y1: 0, x2: 8780, y2: 0, t: 'w1' },
-  { x1: 9500, y1: 1450, x2: 12200, y2: 1450, t: 'w1' },
-  { x1: 12650, y1: 3550, x2: 12650, y2: 5025, t: 'std' },
-  { x1: 0, y1: 2200, x2: 0, y2: 4600, t: 'std' },
-  { x1: 2800, y1: 6500, x2: 3600, y2: 6500, t: 'high' },
+  { x1: 371, y1: 0, x2: 2793, y2: 0, t: 'w1' },
+  { x1: 3380, y1: 0, x2: 4682, y2: 0, t: 'w1' },
+  { x1: 7159, y1: 0, x2: 8471, y2: 0, t: 'w1' },
+  { x1: 9699, y1: 1462, x2: 12122, y2: 1462, t: 'w1' },
+  { x1: 12676, y1: 3530, x2: 12676, y2: 5080, t: 'std' },
+  { x1: 0, y1: 2250, x2: 0, y2: 4300, t: 'std' },
+  { x1: 2334, y1: 6426, x2: 3146, y2: 6426, t: 'high' },
 ];
 // hinge, leaf length, closed angle a0, open angle a1 (deg, SVG coords)
 const DOORS = [
-  { id: 'd_main', hx: 9250, hy: 7850, len: 900, a0: 0, a1: -90, main: true },
-  { id: 'd_mb', hx: 4280, hy: 3640, len: 900, a0: 90, a1: 180 },
-  { id: 'd_b1', hx: 3200, hy: 4950, len: 700, a0: 180, a1: 90 },
-  { id: 'd_b2', hx: 5650, hy: 4950, len: 700, a0: 180, a1: 90 },
-  { id: 'd_br2', hx: 5950, hy: 3500, len: 900, a0: 180, a1: -90 },
-  { id: 'd_br3', hx: 6150, hy: 3500, len: 900, a0: 0, a1: -90 },
-  { id: 'd_yard', hx: 6205, hy: 8500, len: 800, a0: -90, a1: 180 },
-  { id: 'd_hs', hx: 10855, hy: 5450, len: 800, a0: 90, a1: 180 },
+  { id: 'd_main', hx: 9230, hy: 7658, len: 1000, a0: 0, a1: -90, main: true },
+  { id: 'd_mb', hx: 4280, hy: 3600, len: 900, a0: 90, a1: 180 },
+  { id: 'd_b1', hx: 2366, hy: 4563, len: 860, a0: 0, a1: 90 },
+  { id: 'd_b2', hx: 5547, hy: 4563, len: 900, a0: 180, a1: 90 },
+  { id: 'd_br2', hx: 5921, hy: 3383, len: 950, a0: 180, a1: -90 },
+  { id: 'd_br3', hx: 6127, hy: 3383, len: 950, a0: 0, a1: -90 },
+  { id: 'd_yard', hx: 6225, hy: 8037, len: 1000, a0: -90, a1: 180 },
+  { id: 'd_hs', hx: 11012, hy: 5700, len: 760, a0: 90, a1: 180 },
 ];
 
 /* ---------------- Finishes, paint, rates ---------------- */
@@ -1585,35 +1615,35 @@ function furnishForMe() { // drop in the example furniture, keeping your finishe
 function starterItems() {
   const L = [
     // Main bedroom
-    ['bed_queen', 1075, 1300, 90], ['bedside', 2805, 830, 90], ['bedside', 2805, 2950, 90],
-    ['bi_wardrobe', 400, 4200, 180, 2000],
+    ['bed_queen', 994, 1300, 90], ['bedside', 2724, 830, 90], ['bedside', 2724, 2950, 90],
+    ['bi_wardrobe', 400, 3915, 180, 2000],
     // Bedroom 2
-    ['bed_ss', 3310, 80, 0], ['desk', 5400, 800, 90], ['ochair', 4700, 1075, 270], ['bi_wardrobe', 3310, 2850, 180, 1500],
+    ['bed_ss', 3200, 80, 0], ['desk', 5315, 800, 90], ['ochair', 4615, 1075, 270], ['bi_wardrobe', 3200, 2730, 180, 1500],
     // Bedroom 3 (study / guest)
-    ['bi_desk', 7000, 80, 0], ['ochair', 7475, 720, 0], ['bi_shelf', 6110, 800, 270], ['bed_single', 7775, 1450, 0],
+    ['bi_desk', 7000, 80, 0], ['ochair', 7050, 700, 0], ['bi_shelf', 6030, 800, 270], ['bed_single', 7745, 1330, 0],
     // Living & dining
-    ['bi_tv', 8995, 1720, 270, 1800], ['rug', 9850, 1700, 90], ['sofa3', 11300, 1650, 90], ['coffee', 10250, 2150, 90], ['plant', 9450, 1520, 0],
+    ['bi_tv', 9048, 1720, 270, 1800], ['rug', 9850, 1700, 90], ['sofa3', 11300, 1650, 90], ['coffee', 10250, 2150, 90], ['plant', 9450, 1545, 0],
     ['dining6', 6840, 4150, 90],
     // Kitchen
-    ['bi_kbase', 6330, 8325, 180, 2600], ['bi_kbase', 8330, 6825, 90, 1500], ['bi_ktop', 6330, 8575, 180, 2600],
-    ['hob', 8380, 7200, 90], ['sink', 7000, 8425, 180], ['fridge', 6260, 6560, 270],
+    ['bi_kbase', 6330, 8099, 180, 2360], ['bi_kbase', 8096, 6600, 90, 1500], ['bi_ktop', 6330, 8349, 180, 2360],
+    ['hob', 8146, 6975, 90], ['sink', 7000, 8199, 180], ['fridge', 6275, 6560, 270],
     // Yard
-    ['washer', 4880, 6600, 0], ['dryer', 5520, 6600, 0],
+    ['washer', 4880, 8045, 180], ['dryer', 5490, 8045, 180],
     // Foyer
     ['bi_shoe', 9180, 5300, 270],
     // Baths
-    ['toilet', 3150, 5725, 180], ['bi_vanity', 3290, 5000, 90, 650], ['shower', 1500, 5525, 0],
-    ['toilet', 4100, 5000, 0], ['bi_vanity', 4950, 5925, 180, 600], ['shower', 3890, 5725, 0, 800, 700],
+    ['toilet', 3150, 5665, 180], ['bi_vanity', 3230, 4980, 90, 650], ['shower', 1500, 5465, 0],
+    ['toilet', 4100, 4940, 0], ['bi_vanity', 4950, 5865, 180, 600], ['shower', 3890, 5665, 0, 800, 700],
     // Electrical: ceiling points
     ['e_fan', 950, 1550, 0], ['e_light', 1450, 3650, 0], ['e_light', 4500, 1750, 0], ['e_light', 7550, 1750, 0], ['e_fan', 10250, 2050, 0],
     ['e_pendant', 7600, 4950, 0], ['e_light', 4550, 4250, 0], ['e_light', 7450, 7350, 0], ['e_light', 5350, 7550, 0],
     ['e_down', 2550, 5600, 0], ['e_down', 4700, 5600, 0], ['e_light', 9650, 6650, 0], ['e_light', 11600, 6350, 0],
     ['e_down', 9700, 4300, 0], ['e_down', 11900, 4300, 0],
     // Electrical: wall points (rotation puts the back edge on the wall)
-    ['e_power', 3105, 950, 90], ['e_power', 3105, 3100, 90], ['e_power', 5905, 1300, 90], ['e_power', 7700, 75, 0],
-    ['e_power', 8995, 2500, 270], ['e_data', 8995, 2800, 270], ['e_power', 6600, 8825, 180], ['e_power', 8000, 8825, 180],
-    ['e_power', 6255, 7300, 270], ['e_power', 5100, 6575, 0], ['e_switch', 9180, 7600, 270],
-    ['e_ac', 2955, 1600, 90], ['e_ac', 10000, 1525, 0], ['e_ac', 3305, 2200, 270], ['e_ac', 8645, 2200, 90],
+    ['e_power', 3024, 950, 90], ['e_power', 3024, 3000, 90], ['e_power', 5820, 1300, 90], ['e_power', 7700, 75, 0],
+    ['e_power', 9048, 2500, 270], ['e_data', 9048, 2800, 270], ['e_power', 6600, 8599, 180], ['e_power', 7900, 8599, 180],
+    ['e_power', 6273, 7300, 270], ['e_power', 5100, 6575, 0], ['e_switch', 9180, 7380, 270],
+    ['e_ac', 2875, 1600, 90], ['e_ac', 10000, 1537, 0], ['e_ac', 3200, 2200, 270], ['e_ac', 8645, 2200, 90],
   ];
   return L.map(([type, x, y, rot, w, d]) => ({ id: uid(), type, x, y, rot, w: w || CAT[type].w, d: d || CAT[type].d }));
 }
@@ -1981,15 +2011,15 @@ function renderDims() {
   if (!UI.show.dims) { G('g-dims').innerHTML = ''; return; }
   let s = '';
   { const a = 360 - SITE.planUp, cx = 13350, cy = -900; s += `<g transform="translate(${cx} ${cy}) rotate(${a})"><circle r="420" fill="var(--paper)" stroke="var(--muted)" stroke-width="1" vector-effect="non-scaling-stroke"/><path d="M0 -340 L110 60 L0 0 L-110 60 Z" fill="var(--danger)"/><text x="0" y="-150" class="dim-t" style="font-size:150px;font-weight:700;fill:var(--ink)" transform="rotate(${-a} 0 -150)">N</text></g>`; }
-  // labels follow the HDB drawing (its chains sum to 12655 at the bottom; geometry uses 12650)
+  // labels are HDB's own figures (to wall faces); ticks sit on the measured walls, within about 50 mm of them
   const chainH = (xs, y, lb) => { s += `<line x1="${xs[0]}" y1="${y}" x2="${xs[xs.length - 1]}" y2="${y}" class="dim"/>`; xs.forEach(x => { s += `<line x1="${x}" y1="${y - 90}" x2="${x}" y2="${y + 90}" class="dim"/>`; }); for (let i = 0; i < xs.length - 1; i++) s += `<text x="${(xs[i] + xs[i + 1]) / 2}" y="${y - 70}" class="dim-t">${lb ? lb[i] : xs[i + 1] - xs[i]}</text>`; };
-  const chainV = (ys, x) => { s += `<line x1="${x}" y1="${ys[0]}" x2="${x}" y2="${ys[ys.length - 1]}" class="dim"/>`; ys.forEach(y => { s += `<line x1="${x - 90}" y1="${y}" x2="${x + 90}" y2="${y}" class="dim"/>`; }); for (let i = 0; i < ys.length - 1; i++) { const cy = (ys[i] + ys[i + 1]) / 2; s += `<text x="${x - 70}" y="${cy}" class="dim-t" transform="rotate(-90 ${x - 70} ${cy})">${ys[i + 1] - ys[i]}</text>`; } };
-  chainH([0, 3255, 6055, 9355, 12650], -650, [3255, 2800, 3300, 3300]);
+  const chainV = (ys, x, lb) => { s += `<line x1="${x}" y1="${ys[0]}" x2="${x}" y2="${ys[ys.length - 1]}" class="dim"/>`; ys.forEach(y => { s += `<line x1="${x - 90}" y1="${y}" x2="${x + 90}" y2="${y}" class="dim"/>`; }); for (let i = 0; i < ys.length - 1; i++) { const cy = (ys[i] + ys[i + 1]) / 2; s += `<text x="${x - 70}" y="${cy}" class="dim-t" transform="rotate(-90 ${x - 70} ${cy})">${lb ? lb[i] : ys[i + 1] - ys[i]}</text>`; } };
+  chainH([0, 3199, 6027, 9347, 12650], -650, [3255, 2800, 3300, 3300]);
   chainH([0, 12650], -1100);
-  chainH([0, 1140, 4185, 4785, 6205, 9055, 10855, 12650], 9750, [1140, 3045, 600, 1420, 2850, 1800, 1800]);
-  chainV([0, 4950, 6500, 9050], -650);
+  chainH([0, 1064, 4185, 4805, 6225, 9048, 10862, 12650], 9750, [1140, 3045, 600, 1420, 2850, 1800, 1800]);
+  chainV([0, 4910, 6479, 9050], -650, [4950, 1550, 2550]);
   chainV([0, 9050], -1100);
-  chainV([1450, 5150, 7850, 9050], 13350);
+  chainV([1450, 5113, 7834, 9050], 13350, [3700, 2700, 1200]);
   G('g-dims').innerHTML = s;
 }
 function itemTransform(it) {
@@ -2777,8 +2807,8 @@ function estOSM() {
     // landmark buildings take their category's colour, so the market, school or station reads at a glance
     const marks = (D.lm || []).filter(l => l[1] !== 'bus' && l[1] !== 'park').map(l => ({ x: l[2], z: l[3], k: l[1], lm: l })).concat((D.cm || []).map(c => ({ x: c.p[0], z: c.p[1], k: 'work' })));
     const inPoly = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
-    EST.lmTop = new Map();
-    D.b.forEach(b => { const h = b[0], P = dec(b.slice(2)); let c = tint(h, b[1]); if (P.length < 3) return;
+    EST.lmTop = new Map(); EST.bRange = []; EST.bInfo = D.bi || []; EST.bShape = [];
+    D.b.forEach((b, bi) => { const h = b[0], P = dec(b.slice(2)); let c = tint(h, b[1]); if (P.length < 3) return; const v0 = pos.length / 3;
       let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; P.forEach(([x, z]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); });
       const mk = marks.find(m => m.x > x0 && m.x < x1 && m.z > z0 && m.z < z1 && inPoly(m.x, m.z, P));
       if (mk) { c = new THREE.Color(LM_TINT[mk.k] || '#e3e5c9').convertSRGBToLinear(); if (mk.lm) EST.lmTop.set(mk.lm, Math.max(h, EST.lmTop.get(mk.lm) || 0)); }
@@ -2791,13 +2821,14 @@ function estOSM() {
       const tri = THREE.ShapeUtils.triangulateShape(P.map(([x, z]) => new THREE.Vector2(x, z)), []);
       tri.forEach(([i, j, k]) => { const A = P[i], B2 = P[j], C = P[k], up = ((B2[0] - A[0]) * (C[1] - A[1]) - (B2[1] - A[1]) * (C[0] - A[0])) < 0;
         (up ? [A, B2, C] : [A, C, B2]).forEach(v => { pos.push(v[0], h, v[1]); col.push(c.r, c.g, c.b); uv.push(0.3, 0.2); }); }); // roofs sample the plain slab
+      EST.bRange.push(v0); EST.bShape.push([bi, h, P]);
     });
     const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); bg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); bg.computeVertexNormals();
     // one window bay per 3.2 m and one storey per 3 m, so every block reads as a building, not a box
     const fc = document.createElement('canvas'); fc.width = 64; fc.height = 60; const fg = fc.getContext('2d');
     fg.fillStyle = '#ffffff'; fg.fillRect(0, 0, 64, 60); fg.fillStyle = '#c3cbd0'; fg.fillRect(9, 13, 46, 24); fg.fillStyle = '#d3d9dc'; fg.fillRect(9, 13, 46, 5); fg.fillStyle = '#e9e9e6'; fg.fillRect(31, 12, 2, 26); fg.fillStyle = '#ecebe7'; fg.fillRect(0, 48, 64, 12);
     const ftex = new THREE.CanvasTexture(fc); ftex.wrapS = ftex.wrapT = THREE.RepeatWrapping; ftex.repeat.set(1 / 3.2, 1 / 3); ftex.encoding = THREE.sRGBEncoding; ftex.anisotropy = EST.r.capabilities.getMaxAnisotropy();
-    const bm = new THREE.Mesh(bg, M('#ffffff', { vertexColors: true, map: ftex })); bm.receiveShadow = true; S3.add(bm);
+    const bm = EST.bmesh = new THREE.Mesh(bg, M('#ffffff', { vertexColors: true, map: ftex })); bm.receiveShadow = true; S3.add(bm);
     // flat layers: parks, water, roads (elevated ones on columns of light)
     const flat = (list, y, hex, o) => { const P2 = [], I = []; list.forEach(pts => { if (pts.length < 3) return; const base = P2.length / 3;
       THREE.ShapeUtils.triangulateShape(pts.map(([x, z]) => new THREE.Vector2(x, z)), []).forEach(t => { const [a, b, c] = t, A = pts[a], B2 = pts[b], C = pts[c], up = ((B2[0] - A[0]) * (C[1] - A[1]) - (B2[1] - A[1]) * (C[0] - A[0])) < 0; I.push(...(up ? [base + a, base + b, base + c] : [base + a, base + c, base + b])); });
@@ -2807,10 +2838,14 @@ function estOSM() {
     flat(D.g.filter(g => g[0] === 'w').map(g => dec(g.slice(1))), 0.07, '#9fc7da', { roughness: 0.35 });
     const strips = (list, hex, o) => { const P2 = [], I = []; list.forEach(([pts, w, y]) => { const g = ribbon(pts, w, y), a = g.attributes.position.array, base = P2.length / 3; P2.push(...a); g.index.array.forEach(i => I.push(base + i)); g.dispose(); });
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P2, 3)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, M(hex, o)); m.receiveShadow = true; S3.add(m); return m; };
-    strips(D.r.map(r => [dec(r.slice(2)), r[0], r[1] ? 7 : 0.3 + Math.min(r[0], 22) * 0.004]), '#a3a7a9', { roughness: 0.85, side: THREE.DoubleSide });
+    EST.roads = D.r.map(r => ({ w: r[0], el: r[1], p: dec(r.slice(2)) }));
+    strips(EST.roads.filter(r => !r.el && r.w >= 6).map(r => [r.p, r.w + 12, 0.16]), '#dcd6ca', { roughness: 0.95 }); // footpath
+    strips(EST.roads.filter(r => !r.el && r.w >= 6).map(r => [r.p, r.w + 6, 0.2]), '#a9c58a', { roughness: 1 }); // grass verge with the trees
+    strips(EST.roads.filter(r => !r.el && r.w >= 6).map(r => [r.p, r.w + 0.6, 0.26]), '#c9c6be', { roughness: 0.9 }); // kerb
+    strips(EST.roads.map(r => [r.p, r.w, r.el ? 7 : 0.3 + Math.min(r.w, 22) * 0.004]), '#43484c', { roughness: 0.9, side: THREE.DoubleSide }); // asphalt
     strips(D.rl.map(r => [dec(r.slice(1)), 9, r[0] ? 9 : 0.5]), '#d4d1c9', { side: THREE.DoubleSide });
     EST.hand.forEach(m => { m.visible = false; });
-    estTransit(D, strips, M);
+    estTransit(D, strips, M); estLife(D, M);
     EST.osm = 'ready'; EST.osmSrc = D.src;
     Object.assign(EST.ctl, { maxDistance: EST.maxD = 9000 }); EST.cam.far = 40000; EST.cam.updateProjectionMatrix(); EST.scene.fog.near = 2600; EST.scene.fog.far = 6500;
     renderEstCard(); estRender();
@@ -2933,6 +2968,125 @@ function commuteHTML() {
     <ol class="cm-legs">${opt.legs.map(l => `<li class="t-${l.t}"><svg class="ic sm"><use href="#${ic[l.t]}"/></svg><p>${legTxt(l)}</p><b>${l.min} min</b></li>`).join('')}${opt.wait ? `<li class="t-wait"><svg class="ic sm"><use href="#i-clock"/></svg><p>${opt.mode === 'mrt' ? 'Waiting for the train and walking through the stations' : 'Waiting for the bus (a typical gap between buses)'}</p><b>${opt.min - opt.legs.reduce((a, l) => a + l.min, 0)} min</b></li>` : ''}</ol>
     <a class="btn sm cm-gm" href="${gm}" target="_blank" rel="noopener">Check live times in Google Maps<svg class="ic sm"><use href="#i-ext"/></svg></a>
     <p class="est-note">Routes follow real footpaths, roads, MRT tracks and bus routes from OpenStreetMap. Times are estimates: walking at 4.8 km/h, ${opt.mode === 'drive' ? 'driving without traffic plus junctions and parking' : 'about 3 min for a train and 6 min for a bus'}.</p>`;
+}
+/* Life on the streets: traffic keeping left as in Singapore, stopping at signalled junctions, East West Line trains
+   on the viaduct, street trees and lamps, kerb lines and crossings, and a card for any building under the pointer. */
+function estLife(D, M) {
+  const S3 = EST.scene, roads = (EST.roads || []).filter(r => r.p.length > 1), rnd = (() => { let x = 7; return () => (x = (x * 16807) % 2147483647) / 2147483647; })();
+  const lenOf = p => { const c = [0]; for (let i = 1; i < p.length; i++) c.push(c[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return c; };
+  const at = (p, c, s) => { s = Math.max(0, Math.min(c[c.length - 1], s)); let lo = 0, hi = c.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (c[m] <= s) lo = m; else hi = m; } const L = (c[hi] - c[lo]) || 1, t = (s - c[lo]) / L, a = p[lo], b = p[hi]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, (b[0] - a[0]) / L, (b[1] - a[1]) / L]; };
+  const near = (x, z, R) => Math.hypot(x, z) < R;
+  roads.forEach(r => { r.c = lenOf(r.p); r.L = r.c[r.c.length - 1]; });
+  const flat = (list, hex, y) => { if (!list.length) return; const P = [], I = []; list.forEach(([q, w]) => { const g = ribbon(q, w, y), base = P.length / 3; P.push(...g.attributes.position.array); g.index.array.forEach(i => I.push(base + i)); g.dispose(); });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).convertSRGBToLinear(), toneMapped: false })); m.renderOrder = 1; S3.add(m); };
+  const seg = (r, s0, s1, off) => { const a = at(r.p, r.c, s0), b = at(r.p, r.c, s1); return [[a[0] + a[3] * off, a[1] - a[2] * off], [b[0] + b[3] * off, b[1] - b[2] * off]]; };
+  // the road network: road ends that meet, so traffic can carry on from one road to the next
+  const K = (x, z) => Math.round(x / 4) + ',' + Math.round(z / 4), nodes = new Map();
+  roads.forEach(r => { if (r.el) return; [[0, r.p[0]], [1, r.p[r.p.length - 1]]].forEach(([e, q]) => { const k = K(q[0], q[1]); r['k' + e] = k; (nodes.get(k) || nodes.set(k, { ends: [], x: q[0], z: q[1] }).get(k)).ends.push([r, e]); }); });
+  // traffic signals and crossings exactly where OpenStreetMap maps them
+  const proj = (r, x, z) => { let best = [1e9, 0]; for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], b = r.p[i], vx = b[0] - a[0], vz = b[1] - a[1], L2 = vx * vx + vz * vz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * vx + (z - a[1]) * vz) / L2)), d = Math.hypot(a[0] + vx * t - x, a[1] + vz * t - z); if (d < best[0]) best = [d, r.c[i - 1] + t * (r.c[i] - r.c[i - 1])]; } return best; };
+  const RC = 60, rgrid = new Map(); roads.forEach(r => { if (r.el || r.w < 5) return; const seen = new Set(); r.p.forEach(q => { const k = Math.floor(q[0] / RC) + ',' + Math.floor(q[1] / RC); if (!seen.has(k)) { seen.add(k); (rgrid.get(k) || rgrid.set(k, []).get(k)).push(r); } }); });
+  const onRoads = (x, z, mx = 2) => { const out = new Set(), gx = Math.floor(x / RC), gz = Math.floor(z / RC); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) (rgrid.get((gx + i) + ',' + (gz + j)) || []).forEach(r => out.add(r)); return [...out].map(r => [r, ...proj(r, x, z)]).filter(q => q[1] < mx).sort((p, q) => p[1] - q[1]); };
+  const juncs = []; (D.ts || []).concat((D.cr || []).filter(c => c[2] === 2)).forEach(([x, z]) => { if (!near(x, z, 2300)) return; let j = juncs.find(q => Math.hypot(q.x - x, q.z - z) < 40); if (!j) juncs.push(j = { x, z, off: rnd() * 34, ax: null });
+    onRoads(x, z).forEach(([r, , s]) => { const d = at(r.p, r.c, s); if (!j.ax) j.ax = [d[2], d[3]]; (r.stops = r.stops || []).push({ s, j, g: Math.abs(d[2] * j.ax[0] + d[3] * j.ax[1]) > 0.7 ? 0 : 1 }); }); });
+  roads.forEach(r => { if (r.stops) r.stops = r.stops.sort((p, q) => p.s - q.s).filter((q, i, A) => !i || q.s - A[i - 1].s > 12); });
+  const PER = 34, light = (q, t) => { const u = (t + q.j.off + (q.g ? PER / 2 : 0)) % PER; return u < 13 ? 0 : u < 16 ? 1 : 2; }; // 0 green, 1 amber, 2 red
+  // markings: lane dashes, yellow kerb lines, stop lines at the signals, zebra and signalled crossings
+  const white = [], yellow = [], zebra = [];
+  roads.forEach(r => { if (r.el || r.w < 6 || !near(r.p[0][0], r.p[0][1], 2600)) return;
+    if (r.w >= 9) for (let s = 4; s + 3 < r.L - 4; s += 10) white.push([seg(r, s, s + 3, 0), 0.22]);
+    const j0 = (nodes.get(r.k0) || { ends: [] }).ends.length > 1 ? r.w / 2 + 7 : 0, j1 = (nodes.get(r.k1) || { ends: [] }).ends.length > 1 ? r.w / 2 + 7 : 0; // stop short of junctions
+    if (r.L - j0 - j1 > 4) [1, -1].forEach(sd => { const o = sd * (r.w / 2 - 0.45), ss = [j0, ...r.c.filter(c => c > j0 && c < r.L - j1), r.L - j1]; yellow.push([ss.map(c => { const d = at(r.p, r.c, c); return [d[0] + d[3] * o, d[1] - d[2] * o]; }), 0.16]); });
+    (r.stops || []).forEach(q => [1, -1].forEach(dir => { const s = q.s - dir * 7.5; if (s > 2 && s < r.L - 2) white.push([seg(r, s - 0.2, s + 0.2, dir * r.w / 4), r.w / 2 - 0.3]); }));
+  });
+  (D.cr || []).forEach(([x, z, k]) => { if (!near(x, z, 2300)) return; const h = onRoads(x, z)[0]; if (!h) return; const [r, , s] = h;
+    if (k === 2) [-1.8, 1.8].forEach(o => white.push([seg(r, s + o - 0.15, s + o + 0.15, 0), r.w - 0.6])); // signalled crossing: two white lines across
+    else for (let o = -r.w / 2 + 0.8; o < r.w / 2 - 0.5; o += 1.1) zebra.push([seg(r, s - 1.8, s + 1.8, o), 0.55]); });
+  flat(white, '#f2f1ec', 0.46); flat(yellow, '#e2b33c', 0.47); flat(zebra, '#f2f1ec', 0.48);
+  // street furniture is instanced: trees, lamp posts, signal poles and their lamps
+  const cell = 24, grid = new Map(), key = (x, z) => Math.floor(x / cell) + ',' + Math.floor(z / cell);
+  (EST.bShape || []).forEach(([, , P]) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; P.forEach(([x, z]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); });
+    for (let gx = Math.floor((x0 - 3) / cell); gx <= Math.floor((x1 + 3) / cell); gx++) for (let gz = Math.floor((z0 - 3) / cell); gz <= Math.floor((z1 + 3) / cell); gz++) { const k = gx + ',' + gz; (grid.get(k) || grid.set(k, []).get(k)).push([x0 - 3, x1 + 3, z0 - 3, z1 + 3]); } });
+  const blocked = (x, z) => (grid.get(key(x, z)) || []).some(([a, b, c, d]) => x > a && x < b && z > c && z < d) || insideWing(x, -z, 10);
+  const nearJ = (x, z) => juncs.some(j => Math.abs(j.x - x) < 22 && Math.abs(j.z - z) < 22);
+  const trees = [], lamps = [];
+  roads.forEach(r => { if (r.el || r.w < 6 || r.w > 24) return;
+    for (let s = 8; s < r.L - 8; s += 11 + rnd() * 4) { const [x, z, dx, dz] = at(r.p, r.c, s); if (!near(x, z, 1700) || near(x, z, 120)) continue;
+      [1, -1].forEach(sd => { const o = r.w / 2 + 2.4, tx = x + dz * o * sd, tz = z - dx * o * sd; if (trees.length < 9000 && !blocked(tx, tz) && !nearJ(tx, tz) && !onRoads(tx, tz, 14).some(([q, d]) => d < q.w / 2 + 1.5)) trees.push([tx, tz, 0.75 + rnd() * 0.7, rnd()]); }); }
+    if (r.w >= 7) for (let s = 15; s < r.L - 10; s += 36) { const [x, z, dx, dz] = at(r.p, r.c, s); if (!near(x, z, 1500)) continue; const o = r.w / 2 + 0.9; if (lamps.length < 4000 && !blocked(x + dz * o, z - dx * o)) lamps.push([x + dz * o, z - dx * o, -dz, dx]); } });
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), ps = new THREE.Vector3(), sc = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0), cl = new THREE.Color();
+  const inst = (geo, mat, n, shadow) => { const m = new THREE.InstancedMesh(geo, mat, Math.max(1, n)); m.count = n; m.frustumCulled = false; m.castShadow = !!shadow; m.receiveShadow = true; S3.add(m); return m; };
+  const place = (mesh, i, x, y, z, dx, dz, s) => { q.setFromAxisAngle(Y, Math.atan2(-dz, dx)); ps.set(x, y, z); m4.compose(ps, q, s || one); mesh.setMatrixAt(i, m4); };
+  if (trees.length) { const crown = inst(new THREE.IcosahedronGeometry(3.2, 1), M('#6f9e58', { flatShading: true }), trees.length, true), trunk = inst(new THREE.CylinderGeometry(0.22, 0.34, 1, 5), M('#6e5a45'), trees.length);
+    const greens = ['#5c8f4c', '#6a9d55', '#4d8443', '#78a95e', '#567f45', '#3f7440'].map(h => new THREE.Color(h).convertSRGBToLinear());
+    trees.forEach(([x, z, k, r], i) => { const ht = 5.5 * k; sc.set(k * (1 + r * 0.25), k * (0.75 + r * 0.2), k * (1 + r * 0.2)); place(crown, i, x, ht + 1.6 * k, z, Math.cos(r * 6.28), Math.sin(r * 6.28), sc); crown.setColorAt(i, cl.copy(greens[Math.floor(r * 6)]));
+      sc.set(k, ht + 0.5, k); place(trunk, i, x, (ht + 0.5) / 2, z, 1, 0, sc); }); }
+  if (lamps.length) { const pole = inst(new THREE.CylinderGeometry(0.09, 0.13, 8, 5), M('#8a9094', { metalness: 0.5, roughness: 0.4 }), lamps.length), arm = inst(new THREE.BoxGeometry(2.2, 0.12, 0.25), M('#8a9094', { metalness: 0.5, roughness: 0.4 }), lamps.length);
+    lamps.forEach(([x, z, nx, nz], i) => { place(pole, i, x, 4, z, 1, 0); place(arm, i, x + nx * 1.1, 8, z + nz * 1.1, nx, nz); }); }
+  // traffic signals at each approach, on the left kerb 9 m before the junction
+  const heads = []; roads.forEach(r => (r.stops || []).forEach(q => [1, -1].forEach(dir => { const s = q.s - dir * 9; if (s < 1 || s > r.L - 1 || heads.length > 1500) return; const [x, z, dx, dz] = at(r.p, r.c, s), hx = dx * dir, hz = dz * dir, o = r.w / 2 + 0.8; heads.push({ g: q, x: x + hz * o, z: z - hx * o, hx, hz }); })));
+  const sPole = inst(new THREE.CylinderGeometry(0.11, 0.13, 4.6, 6), M('#3c4144', { metalness: 0.4 }), heads.length), sBox = inst(new THREE.BoxGeometry(0.42, 1.15, 0.42), M('#1f2326'), heads.length);
+  const sLamp = inst(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), heads.length);
+  heads.forEach((h, i) => { place(sPole, i, h.x, 2.3, h.z, 1, 0); place(sBox, i, h.x - h.hx * 0.25, 4.2, h.z - h.hz * 0.25, h.hx, h.hz); });
+  const LC = ['#2fe06a', '#ffb020', '#ff3b30'].map(h => new THREE.Color(h)), litNow = new Array(heads.length).fill(-1);
+  const lights = t => { heads.forEach((h, i) => { const st = light(h.g, t); if (st === litNow[i]) return; litNow[i] = st; place(sLamp, i, h.x - h.hx * 0.47, 4.55 - st * 0.35 + 0.35 * 2 - 0.7, h.z - h.hz * 0.47, h.hx, h.hz); sLamp.setColorAt(i, LC[st]); });
+    sLamp.instanceMatrix.needsUpdate = true; if (sLamp.instanceColor) sLamp.instanceColor.needsUpdate = true; };
+  // vehicles follow the road network, keep left, queue behind each other and stop for red lights
+  const drive = roads.filter(r => !r.el && r.w >= 6 && r.L > 25 && near(r.p[0][0], r.p[0][1], 2600)), dset = new Set(drive), veh = [];
+  drive.forEach(r => { const per = (r.w >= 18 ? 26 : r.w >= 11 ? 40 : r.w >= 9 ? 70 : 160) * (near(r.p[0][0], r.p[0][1], 1000) ? 0.5 : 1.4), n = Math.floor(r.L / per * (0.6 + rnd() * 0.8));
+    for (let i = 0; i < n && veh.length < 1800; i++) { const bus = r.w >= 9 && r.w < 22 && rnd() < 0.1; veh.push({ r, s: rnd() * r.L, dir: rnd() < 0.5 ? 1 : -1, vmax: (r.w >= 18 ? 18 : r.w >= 11 ? 13 : 9) * (0.85 + rnd() * 0.3), v: 0, bus, col: rnd(), len: bus ? 12 : 4.6 }); } });
+  const next = (v, k) => { const n = nodes.get(k); const opts = n ? n.ends.filter(([r]) => r !== v.r && dset.has(r)) : []; if (!opts.length) { v.dir = -v.dir; v.s = v.dir > 0 ? 0 : v.r.L; return; }
+    const [r, e] = opts[Math.floor(rnd() * opts.length)]; v.r = r; v.dir = e ? -1 : 1; v.s = e ? r.L : 0; if (v.bus && r.w < 9) v.dir = -v.dir, v.s = e ? 0 : r.L; };
+  const carCols = ['#f4f4f2', '#1d1f22', '#8d9196', '#c9ccd0', '#2c4a7a', '#8c1f24', '#f4f4f2', '#3c3f44', '#e9e6df'].map(h => new THREE.Color(h).convertSRGBToLinear());
+  const cars = veh.filter(v => !v.bus), buses = veh.filter(v => v.bus);
+  const body = inst(new THREE.BoxGeometry(4.5, 0.85, 1.85), M('#ffffff', { roughness: 0.35, metalness: 0.25 }), cars.length), cab = inst(new THREE.BoxGeometry(2.5, 0.65, 1.62), M('#33404a', { roughness: 0.15, metalness: 0.4 }), cars.length);
+  const bBody = inst(new THREE.BoxGeometry(12, 2.6, 2.5), M('#4ea64f', { roughness: 0.5 }), buses.length), bWin = inst(new THREE.BoxGeometry(11.7, 0.95, 2.56), M('#263037', { roughness: 0.15 }), buses.length), bRoof = inst(new THREE.BoxGeometry(11.4, 0.25, 2.3), M('#f1f2ef'), buses.length);
+  cars.forEach((v, i) => body.setColorAt(i, carCols[Math.floor(v.col * carCols.length)]));
+  // trains: six cars on each East West Line track above ground
+  const ewEl = (D.mrt || []).filter(r => r[0] === 'EW' && r[1]).map(r => { const p = []; let x = 0, z = 0; for (let i = 2; i < r.length; i += 2) { x += r[i]; z += r[i + 1]; p.push([x / 2, z / 2]); } return p; });
+  const chains = []; ewEl.forEach(p => { const c = chains.find(qq => Math.hypot(qq[qq.length - 1][0] - p[0][0], qq[qq.length - 1][1] - p[0][1]) < 4); if (c) c.push(...p.slice(1)); else chains.push(p.slice()); });
+  const tracks = chains.map(p => ({ p, c: lenOf(p) })).filter(t => t.c[t.c.length - 1] > 400), trains = tracks.map((t, i) => ({ t, s: (i * 397) % t.c[t.c.length - 1] }));
+  const tCar = inst(new THREE.BoxGeometry(22.5, 3.4, 3.1), M('#eef0ee', { roughness: 0.35 }), trains.length * 6), tWin = inst(new THREE.BoxGeometry(22.6, 1.0, 3.16), M('#2a3238', { roughness: 0.15 }), trains.length * 6), tBand = inst(new THREE.BoxGeometry(22.62, 0.35, 3.18), M('#00953b'), trains.length * 6);
+  let clock = 0;
+  const step = dt => {
+    clock += dt; lights(clock);
+    const lanes = new Map(); veh.forEach(v => { const k = v.r.id || (v.r.id = Math.random()); const key2 = k + (v.dir > 0 ? '+' : '-'); (lanes.get(key2) || lanes.set(key2, []).get(key2)).push(v); });
+    lanes.forEach(list => { list.sort((a, b) => (b.s - a.s) * a.dir);
+      list.forEach((v, i) => { let room = 1e9; if (i) room = Math.abs(list[i - 1].s - v.s) - (list[i - 1].len + v.len) / 2 - 2.5;
+        const st = v.r.stops; if (st) { let q = null; if (v.dir > 0) { for (const c of st) if (c.s - 7 > v.s - 1) { q = c; break; } } else for (let k = st.length - 1; k >= 0; k--) if (st[k].s + 7 < v.s + 1) { q = st[k]; break; }
+          if (q) { const dist = Math.abs(q.s - v.dir * 7 - v.s) - v.len / 2, lt = light(q, clock); if (dist < 40 && lt > 0 && !(lt === 1 && dist < 5)) room = Math.min(room, dist); } }
+        const want = Math.max(0, Math.min(v.vmax, room * 0.9)); v.v += Math.max(-9 * dt, Math.min(3 * dt, want - v.v)); if (room < 0.3) v.v = 0;
+        v.s += v.v * dt * v.dir; if (v.s > v.r.L) { const o = v.s - v.r.L; next(v, v.r.k1); v.s += o * v.dir; } else if (v.s < 0) { const o = -v.s; next(v, v.r.k0); v.s += o * v.dir; } }); });
+    const put = (v, i, parts) => { const [x, z, dx, dz] = at(v.r.p, v.r.c, v.s), fx = dx * v.dir, fz = dz * v.dir, o = v.r.w >= 11 ? v.r.w / 4 + 0.3 : v.r.w / 4, lx = x + fz * o, lz = z - fx * o;
+      parts.forEach(([m, y, back]) => place(m, i, lx - fx * back, y + 0.35, lz - fz * back, fx, fz)); };
+    cars.forEach((v, i) => put(v, i, [[body, 0.55, 0], [cab, 1.3, 0.25]])); buses.forEach((v, i) => put(v, i, [[bBody, 1.55, 0], [bWin, 2.1, 0], [bRoof, 2.95, 0]]));
+    trains.forEach((tr, k) => { const L = tr.t.c[tr.t.c.length - 1]; tr.s = (tr.s + 17 * dt) % L; for (let j = 0; j < 6; j++) { const s = tr.s - j * 23.4, i = k * 6 + j; if (s < 0) { [tCar, tWin, tBand].forEach(m => place(m, i, 0, -60, 0, 1, 0)); continue; } const [x, z, dx, dz] = at(tr.t.p, tr.t.c, s); place(tCar, i, x, 11.8, z, dx, dz); place(tWin, i, x, 12.3, z, dx, dz); place(tBand, i, x, 10.9, z, dx, dz); } });
+    [body, cab, bBody, bWin, bRoof, tCar, tWin, tBand].forEach(m => { m.instanceMatrix.needsUpdate = true; });
+  };
+  step(0); [body].forEach(m => m.instanceColor && (m.instanceColor.needsUpdate = true));
+  const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  EST.lifeStep = step; EST.junctions = juncs.map(j => [Math.round(j.x), Math.round(j.z)]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b)); EST.lifeCount = { cars: cars.length, buses: buses.length, trains: trains.length, trees: trees.length, lamps: lamps.length, signals: heads.length, junctions: juncs.length };
+  if (!calm) { let last = performance.now(), acc = 0; const tick = now => { const dt = Math.min(0.1, (now - last) / 1000); last = now; acc += dt;
+    if (acc >= Math.max(1 / 32, (EST.rms || 0) * 0.003) && EST.open && !document.hidden && !EST.lifePaused && !EST.view) { step(Math.min(0.1, acc)); acc = 0; estRender(); } else if (!EST.open) acc = 0; requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+  estHover();
+}
+function estHover() { // an information card for the building under the pointer, like a map app
+  const cvE = EST.r.domElement, tip = document.createElement('div'); tip.className = 'est-tip'; tip.hidden = true; $('#estate').appendChild(tip);
+  const hl = new THREE.Mesh(EST.bmesh.geometry, new THREE.MeshBasicMaterial({ color: '#e0531f', transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); hl.visible = false; hl.renderOrder = 5; EST.scene.add(hl);
+  const ray = new THREE.Raycaster(), v = new THREE.Vector2(); let timer = 0, lastE = null;
+  const show = () => { const e = lastE; if (!e || EST.view) return; const r = cvE.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v, EST.cam);
+    const own = ray.intersectObjects(EST.wings || [])[0], hit = ray.intersectObject(EST.bmesh)[0]; let html = '';
+    if (own && (!hit || own.distance <= hit.distance)) { const k = String(own.object.userData.blk).replace(/^Blk\s*/, ''), b = EST_INFO.blocks.find(x => x[0] === k); hl.visible = false; if (b) html = `<b>Blk ${esc(k)} Commonwealth Dr${k === '74A' ? ' · your block' : ''}</b><span>${b[1]} floors · ${b[2]} units</span><span>Tanglin Halt Cascadia · BTO, launched ${esc(EST_INFO.launch)}</span>`; }
+    else if (hit) { const vi = hit.faceIndex * 3, R = EST.bRange; let lo = 0, hi = R.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (R[m] <= vi) lo = m; else hi = m - 1; }
+      const [bi, h, P] = EST.bShape[lo], info = EST.bInfo[bi] || [], cx = P.reduce((a, p) => a + p[0], 0) / P.length, cz = P.reduce((a, p) => a + p[1], 0) / P.length, lv = info[1] ? `${info[1]} floors` : `about ${Math.round(h)} m tall`;
+      const kind = { apartments: 'Flats', residential: 'Flats', school: 'School', retail: 'Shops', commercial: 'Commercial', office: 'Offices', industrial: 'Industrial', church: 'Church', temple: 'Temple', hospital: 'Hospital', train_station: 'MRT station', house: 'House', terrace: 'Terrace houses', semidetached_house: 'Semi-detached house' }[info[3]] || '';
+      html = `<b>${esc(info[0] || kind || 'Building')}</b><span>${[info[0] && kind, lv, info[2] && `finished ${info[2]}`].filter(Boolean).map(esc).join(' · ')}</span><span>${fmtDist(Math.round(Math.hypot(cx, cz) / 10) * 10)} from your flat</span>`;
+      const end = lo + 1 < R.length ? R[lo + 1] : EST.bmesh.geometry.attributes.position.count; hl.geometry = EST.bmesh.geometry; hl.visible = true; hl.material.needsUpdate = true; hl.onBeforeRender = (r, sc, c, g) => g.setDrawRange(R[lo], end - R[lo]); hl.onAfterRender = (r, sc, c, g) => g.setDrawRange(0, Infinity); }
+    else hl.visible = false;
+    tip.hidden = !html; if (html) { tip.innerHTML = html; tip.style.transform = `translate(${Math.min(r.width - 260, e.clientX - r.left + 14)}px, ${Math.max(8, e.clientY - r.top - 70)}px)`; } estRender(); };
+  cvE.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons) { tip.hidden = true; return; } lastE = e; clearTimeout(timer); timer = setTimeout(show, 90); });
+  cvE.addEventListener('pointerleave', () => { clearTimeout(timer); tip.hidden = true; hl.visible = false; estRender(); });
+  cvE.addEventListener('click', e => { if (e.pointerType === 'mouse') return; lastE = e; show(); }); // tap for the card on touch screens
 }
 function initEstate() {
   if (EST.ready || !window.THREE) return; EST.hand = [];
@@ -3064,7 +3218,7 @@ function estSun() { // place the sun for the shared month and hour, draw its pat
   EST.r.shadowMap.needsUpdate = true; if (EST.dragHour) estSunText(); else renderEstCard(); estRender();
 }
 let estReq = false;
-function estRender() { if (!EST.ready || !EST.open || estReq) return; estReq = true; requestAnimationFrame(() => { estReq = false; if (EST.ctl.update()) estRender(); if (EST.osm === 'ready' && !EST.view) { const d = EST.cam.position.distanceTo(EST.ctl.target), f = EST.scene.fog; f.near = Math.max(2600, d * 1.5); f.far = f.near * 2.6; } EST.r.render(EST.scene, EST.cam); estLabels(); }); }
+function estRender() { if (!EST.ready || !EST.open || estReq) return; estReq = true; requestAnimationFrame(() => { estReq = false; if (EST.ctl.update()) estRender(); if (EST.osm === 'ready' && !EST.view) { const d = EST.cam.position.distanceTo(EST.ctl.target), f = EST.scene.fog; f.near = Math.max(2600, d * 1.5); f.far = f.near * 2.6; } const t0 = performance.now(); EST.r.render(EST.scene, EST.cam); estLabels(); EST.rms = (EST.rms || 16) * 0.8 + (performance.now() - t0) * 0.2; }); }
 function estLabels() {
   const c = EST.r.domElement, W = c.clientWidth, H = c.clientHeight, v = new THREE.Vector3(), placed = [];
   EST.labels.forEach(L => { v.copy(L.p).project(EST.cam); const off = v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05 || (EST.routeG && (L.lm || L.el.classList.contains('future') || L.el.classList.contains('blk'))); L.el.style.display = off ? 'none' : ''; if (off) return; L.sx = (v.x + 1) / 2 * W; L.sy = (1 - v.y) / 2 * H; if (!L.w) { L.w = L.el.offsetWidth; L.h = L.el.offsetHeight; } placed.push(L); });
@@ -3405,7 +3559,8 @@ function buildStatic() {
         seg(s0, s1, 0, Math.min(sill, H));
         if (H > head) seg(s0, s1, head, H);
         if (H > sill) { const gm = GLASS(); horiz ? pbox(gStatic, s0, y + rh / 2 - 8, s1 - s0, 16, sill, Math.min(head, H), gm, { cut: true }) : pbox(gStatic, x + rw / 2 - 8, s0, 16, s1 - s0, sill, Math.min(head, H), gm, { cut: true });
-          const fr = mat('#d9dcd8', { rough: 0.5 }); horiz ? pbox(gStatic, s0, y + rh / 2 - 30, s1 - s0, 60, sill - 25, sill, fr, { cut: true }) : pbox(gStatic, x + rw / 2 - 30, s0, 60, s1 - s0, sill - 25, sill, fr, { cut: true }); } // sill
+          const fr = mat('#d9dcd8', { rough: 0.5 }); horiz ? pbox(gStatic, s0, y + rh / 2 - 30, s1 - s0, 60, sill - 25, sill, fr, { cut: true }) : pbox(gStatic, x + rw / 2 - 30, s0, 60, s1 - s0, sill - 25, sill, fr, { cut: true }); // sill
+          winFrame(horiz, s0, s1, horiz ? y + rh / 2 : x + rw / 2, sill, Math.min(head, H)); }
         if (fxOn() && sill < 1400 && H > sill) addCurtains(horiz, s0, s1, horiz ? y : x, horiz ? rh : rw, H, w.id);
         cur = s1;
       });
@@ -3424,6 +3579,18 @@ function buildStatic() {
     leaf.castShadow = true; leaf.receiveShadow = true; leaf.userData = { door: d.id, hideOnCut: true, o: { sy: leaf.scale.y, py: leaf.position.y } }; gStatic.add(leaf); wallMeshes.push(leaf); CUTTABLE.push(leaf);
   });
   return true;
+}
+
+/* HDB casement window: dark powder-coated aluminium frame, mullions about every 0.9 m, a top-hung transom near the head
+   and, on the tall W1 windows, a fixed safety panel low down — as on site */
+function winFrame(horiz, s0, s1, c, z0, z1) {
+  const fm = mat('#2b2f33', { rough: 0.45, metal: 0.3 }), len = s1 - s0, D = 70, fw = 55, bar = 40;
+  const fb = (a, b, lo, hi, d) => { const dd = d || D, m = horiz ? pbox(gStatic, a, c - dd / 2, b - a, dd, lo, hi, fm, { cut: true }) : pbox(gStatic, c - dd / 2, a, dd, b - a, lo, hi, fm, { cut: true }); if (m) m.castShadow = true; return m; };
+  fb(s0, s0 + fw, z0, z1); fb(s1 - fw, s1, z0, z1); fb(s0, s1, z1 - fw, z1); fb(s0, s1, z0, z0 + fw);
+  const n = Math.max(1, Math.round(len / 900)); for (let i = 1; i < n; i++) { const m = s0 + len * i / n; fb(m - bar / 2, m + bar / 2, z0, z1); }
+  const h = z1 - z0; if (h > 900) { const t = z1 - Math.min(480, h * 0.24); fb(s0, s1, t - bar / 2, t + bar / 2); }
+  if (h > 1400) { const b = z0 + Math.min(420, h * 0.24); fb(s0, s1, b - bar / 2, b + bar / 2); }
+  if (n >= 2 && h > 900) { const m = s0 + len / n / 2, hz = z0 + h * 0.48; fb(m - 12, m + 12, hz - 70, hz + 70, D + 60); } // casement handle
 }
 
 /* sheer curtains drawn to each side of a window, with a slim ceiling track */
@@ -3866,6 +4033,7 @@ $('#mini-toggle').onclick = () => { UI.miniUser = true; setMini(!$('#mini').clas
 
 /* top-centre controls depend on the main view */
 function renderTC() {
+  if (typeof renderCtl === 'function') renderCtl();
   const tc = $('#tc'), walk = UI.main === '3d' && UI.cam === 'walk', mode = EST.open ? 'estate' : UI.main === '2d' ? 'plan' : walk ? 'walk' : '3d';
   const sw = (on, attr, label) => `<button class="switch" role="switch" aria-checked="${!!on}" ${attr} aria-label="${label}"></button>`;
   const segRow = (label, opts) => `<div class="vrow2"><span>${label}</span><div class="seg">${opts.map(([attr, txt, on, title]) => `<button ${attr} aria-pressed="${!!on}" title="${title || txt}"><span>${txt}</span></button>`).join('')}</div></div>`;
@@ -4153,7 +4321,7 @@ function renderHint() {
   else if (UI.moveId && selItem()) msg = `Drag the ${(selItem().label || CAT[selItem().type].name).toLowerCase()} to move it, then tap Done.`;
   else if (UI.cam === 'walk' && UI.main === '3d' && selItem()) msg = 'Press Move to reposition it.';
   else if (!UI.sel && !UI.before && isEmptyFlat()) { h.hidden = false; h.classList.add('cta'); h.innerHTML = `<span>Your flat is empty.</span><button class="btn primary sm" data-hint="furnish">Furnish it for me</button>`; return; }
-  else if (!UI.hintOff && !UI.sel && !UI.seen[tipKey = UI.main === '2d' ? 'plan' : UI.cam === 'walk' ? 'walk' : '3d']) msg = UI.main === '3d' ? (UI.cam === 'walk' ? (coarse ? 'Tap the floor to walk · drag to look around' : 'Click the floor or use W A S D to walk · right-drag to look · ? for all keys') : (coarse ? 'Drag to turn · pinch to zoom · double-tap a floor to walk in' : 'Right-drag to turn · scroll to zoom · double-click a floor to walk in · ? for all keys')) : 'Drag to pan · scroll to zoom · drag furniture to move it';
+  else if (!UI.hintOff && !UI.sel && !UI.seen[tipKey = UI.main === '2d' ? 'plan' : UI.cam === 'walk' ? 'walk' : '3d']) msg = UI.main === '3d' ? (UI.cam === 'walk' ? (coarse ? 'Tap the floor to walk · drag to look around' : 'Click the floor or use W A S D to walk · right-drag to look · ? for all keys') : (coarse ? 'Drag to turn · pinch to zoom · double-tap a floor to walk in' : 'Right-drag to turn · scroll to zoom · double-click a floor to walk in · ? for all keys')) : (coarse ? 'Drag to pan · pinch to zoom · drag furniture to move it' : 'Drag to pan · scroll to zoom · drag furniture to move it');
   h.hidden = !msg;
   clearTimeout(window.__tipT); if (msg && tipKey) window.__tipT = setTimeout(() => { UI.seen[tipKey] = 1; saveUI(); renderHint(); }, 9000);
   if (msg) h.innerHTML = `<span>${msg}</span><button data-hint="x" aria-label="Dismiss"><svg class="ic sm"><use href="#i-close"/></svg></button>`;
@@ -4472,6 +4640,7 @@ document.addEventListener('keydown', e => {
     case 'escape':
       if (UI.placing) { cancelPlacing(); break; }
       if (!$('#keys-pop').hidden) { $('#keys-pop').hidden = true; break; }
+      if (!$('#ctl-pop').hidden) { $('#ctl-pop').hidden = true; renderCtl(); break; }
       if (UI.viewOpen) { UI.viewOpen = false; renderTC(); break; }
       if (!$('#area-pop').hidden) { $('#area-pop').hidden = true; break; }
       if (!$('#share-pop').hidden) { $('#share-pop').hidden = true; }
@@ -4835,6 +5004,30 @@ function renderAll() {
   if (UI.menu) renderMenu();
   sync3D();
 }
+
+/* ---------------- Controls: how to move around on each page ---------------- */
+const CTL = {
+  estate: { t: 'Getting around the estate', mouse: [['Left-drag', 'Turn the view'], ['Right-drag', 'Move the map'], ['Scroll', 'Zoom in and out'], ['Hover a building', 'Its name, floors and year'], ['Nearby · Commute', 'Walking and travel routes'], ['Reset view', 'Back to your block']],
+    touch: [['One finger', 'Turn the view'], ['Two fingers', 'Move the map'], ['Pinch', 'Zoom in and out'], ['Tap a building', 'Its name, floors and year'], ['Nearby · Commute', 'Walking and travel routes']] },
+  plan: { t: 'Plan', mouse: [['Drag empty floor', 'Move the plan'], ['Scroll', 'Zoom'], ['Click', 'Select furniture'], ['Drag furniture', 'Move it'], ['<kbd>R</kbd>', 'Rotate the selected item'], ['<kbd>Del</kbd>', 'Delete it'], ['<kbd>Ctrl</kbd> <kbd>Z</kbd>', 'Undo'], ['<kbd>Tab</kbd>', 'Swap plan and 3D']],
+    touch: [['Drag empty floor', 'Move the plan'], ['Pinch', 'Zoom'], ['Tap', 'Select furniture'], ['Drag furniture', 'Move it'], ['Bar at the bottom', 'Rotate, copy or delete']] },
+  '3d': { t: '3D view', mouse: [['Right-drag', 'Turn around the flat'], ['<kbd>Alt</kbd> + left-drag', 'Also turns'], ['Middle-drag', 'Move sideways'], ['Scroll', 'Zoom'], ['Click', 'Select furniture'], ['Double-click a floor', 'Walk in from there']],
+    touch: [['One finger', 'Turn around the flat'], ['Two fingers', 'Move sideways'], ['Pinch', 'Zoom'], ['Tap', 'Select furniture'], ['Double-tap a floor', 'Walk in from there']] },
+  walk: { t: 'Walking through', mouse: [['<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>', 'Walk'], ['<kbd>Q</kbd> <kbd>E</kbd>', 'Turn'], ['Right-drag', 'Look around'], ['Click the floor', 'Walk there'], ['Scroll', 'Camera closer or further back'], ['<kbd>Space</kbd>', 'Jump over something'], ['Click furniture', 'Select it, then Move to shift it']],
+    touch: [['Tap the floor', 'Walk there'], ['Drag', 'Look around'], ['Joystick', 'Walk'], ['Pinch', 'Camera closer or further back'], ['Tap furniture', 'Select it, then Move to shift it']] },
+};
+function ctlPage() { return EST.open ? 'estate' : UI.main === '2d' ? 'plan' : UI.cam === 'walk' ? 'walk' : '3d'; }
+function renderCtl() {
+  const pop = $('#ctl-pop'), btn = $('#ctl-btn'); if (!pop || !btn) return; btn.setAttribute('aria-expanded', String(!pop.hidden)); if (pop.hidden) return;
+  const c = CTL[ctlPage()], rows = coarse ? c.touch : c.mouse;
+  pop.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h3>${c.t}</h3><button class="iconbtn" data-ctlclose="1" aria-label="Close"><svg class="ic sm"><use href="#i-close"/></svg></button></div>
+    <p class="ctl-sub">${coarse ? 'On a touch screen' : 'With a mouse or trackpad'}</p>
+    <div class="ctl-rows">${rows.map(([h, w]) => `<span class="how">${h}</span><span class="what">${w}</span>`).join('')}</div>
+    <div class="ctl-foot"><span>${coarse ? 'This card changes on each page' : 'Changes with each page'}</span>${coarse ? '' : '<button data-ctlkeys="1">All keyboard shortcuts</button>'}</div>`;
+}
+if (coarse) $('#ctl-btn use').setAttribute('href', '#i-touch');
+$('#ctl-btn').addEventListener('click', () => { const pop = $('#ctl-pop'); pop.hidden = !pop.hidden; renderCtl(); });
+$('#ctl-pop').addEventListener('click', e => { if (e.target.closest('[data-ctlclose]')) { $('#ctl-pop').hidden = true; renderCtl(); } if (e.target.closest('[data-ctlkeys]')) { $('#ctl-pop').hidden = true; renderCtl(); $('#keys-pop').hidden = false; } });
 
 /* ---------------- Boot ---------------- */
 renderPlan(); renderTop(); renderTC(); renderRail(); renderDrawer(); renderHint(); renderBadge();

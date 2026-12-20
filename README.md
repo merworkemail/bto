@@ -47,6 +47,8 @@ The 3D model fills the screen, and the controls float on top of it so they don't
   - **Commute.** Routes to work at DSTA (Defence Technology Tower A, 1 Depot Rd) and the Great Eastern Centre (1 Pickering St). Each destination offers bus, MRT and drive options, with every leg drawn in 3D and listed step by step. Routes follow real footpaths, one-way streets, MRT track and bus routes from OpenStreetMap. Times are estimates: walking at 4.8 km/h, about 3 min waiting for a train and 6 min for a bus, and driving without traffic. Use **Check live times in Google Maps** for live times.
   - **Walking times.** The card shows how far the MRT, market and supermarket are on foot (6, 3 and 6 min from Blk 74A). These are worked out along real footpaths and crossings, not straight lines.
   - **Nearby.** About 35 landmarks at their real positions from OpenStreetMap: the MRT station, bus stops (with stop numbers), markets, supermarkets, schools, clinics, community centres and parks. They are sorted by walking time, their buildings are tinted by type, and each has a pin. Tap one to see the walking route on the map. A note gives the distance to the nearest noise sources: the MRT viaduct (about 260 m) and Commonwealth Ave (about 260 m).
+  - **Streets that move.** Cars and buses drive on the main roads, keeping left as in Singapore. They follow the road network from one road to the next, queue behind each other and stop for red lights. East West Line trains run along the viaduct. The traffic lights and crossings are at their real positions from OpenStreetMap (about 90 signalled junctions and 380 crossings). The scene also has lane markings, yellow kerb lines, stop lines, zebra crossings, grass verges, footpaths, street lamps and about 7,000 street trees. The traffic pauses when the tab is hidden, animates less often on slow devices, and doesn't move at all if the device is set to reduce motion.
+  - **Building info.** Hover over any building (tap on a touch screen) to highlight it and see its name or block number, number of floors, the year it was finished, and how far it is from your flat. The estate's own blocks show their floors and number of units.
   - **See the view from my living room.** This puts you at your living-room window on the 25th floor. Drag to look around. The card says what's straight ahead and how far away it is: for #25-509, looking NNW, the corner of Blk 75A is about 20 m away, which matches the site plan.
 - **Theme.** The app is light by default. **View › Theme** switches to Dark, or to Device to follow your phone or computer.
 - **Furnish it for me.** An empty flat shows a **Furnish it for me** button that adds the example layout in one go. Undo takes it back, and **File › Reset** always returns the bare flat.
@@ -70,10 +72,11 @@ The 3D model fills the screen, and the controls float on top of it so they don't
   - Day, Sunset and Night are real times. The plan inset shows north.
   - The view outside the windows is drawn from level 25. It shows in first person, and in third person when you look toward the horizon; from above you see plain ground instead.
 - **Neighbouring blocks.** Blocks 74A (its other wings), 74B, 75A and 75B are modelled from the site plan at their planned heights. The sun study says which windows they put in shadow, and the blocks are visible through your windows when walking.
-- **Window heights.** The W1 three-quarter-height windows (bedrooms and living front) and the standard windows match the HDB plan in 3D, and are labelled on the plan.
+- **Windows.** The W1 three-quarter-height windows (bedrooms and living front) and the standard windows match the HDB plan in 3D, and are labelled on the plan. In 3D they have dark aluminium frames, mullions about every 0.9 m, a top-hung transom, and, on the tall W1 windows, a fixed lower panel, as on site.
 - **Share by link.** **File → Share a link** creates a short link to the exact design, using the system share sheet on phones. Opening it adds the design as a new option.
 - **Character.** Walk as a man (177 cm) or a woman (170 cm). Both heights can be edited, and first person uses that person's eye level.
 - **Bare house.** The flat as handed over, with no furniture and nothing changed, is always available. Use File → Reset to bare house, the pinned row in Versions & history, or a new "Bare house" design option. All of these can be undone.
+- **Controls on every page.** The **Controls** button (bottom left; top right with a hand icon on phones) lists how to move around on the page you're on: Estate, Plan, 3D or Walk. It shows mouse or touch controls to suit the device, and links to all the keyboard shortcuts. **Esc** closes it.
 - **Mouse controls.** Left-click selects things and walks. Right-drag orbits or looks around, middle-drag pans, and the wheel zooms. Option/Alt + drag also orbits on trackpads.
 - **Walking.**
   - Space jumps, and Q / E turn.
@@ -98,7 +101,7 @@ The 3D model fills the screen, and the controls float on top of it so they don't
   - Twist two fingers to rotate the selected item.
   - Pinch to zoom.
 
-- **Floor plan to scale** from the HDB plan, with dimension strings.
+- **Floor plan to scale.** Every wall, column, door and window is placed from the vector linework of HDB's 16th–47th storey plan for unit 509, measured against the plan's own scale. The outer size (12.68 m × 9.05 m) matches it to within 0.2%, and internal walls to within about 20 mm. The dimension strings show HDB's own figures, measured to wall faces.
 - **Walls.** Selecting a wall tells you what you can do with it:
   - **Structural:** can't be hacked.
   - **Wet area:** needs waterproofing and HDB approval.
@@ -155,4 +158,4 @@ The 3D view borrows techniques from architectural and product visualisation tool
 - Map data © OpenStreetMap contributors, under the ODbL (`estate-osm.json`). Google Maps data isn't used because its terms don't allow copying it into another map.
 
 - HDB rules always win over this app. Structural elements, the household shelter's walls, and wet-area tiles in the first 3 years can't be hacked.
-- Geometry is read off the HDB sales plan, so wall thicknesses and positions are approximate, typically within about 100 mm.
+- Geometry is measured from the vector drawing in HDB's sales brochure, typically to within about 20 mm. The brochure plan is indicative, so check critical sizes (built-in carpentry, appliances) on site after key collection.
