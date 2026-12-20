@@ -912,6 +912,42 @@ input[type=range].hour::-moz-range-thumb { width: 18px; height: 18px; border-rad
 .seg.mode button:hover { opacity: 1; background: none; }
 .seg.mode button[aria-pressed="true"] { opacity: 1; background: var(--ink); color: var(--surface); }
 .topbar .viewbtn { color: var(--ink); }
+
+/* inspector */
+.insp { position: absolute; right: var(--gr); top: calc(var(--gt) + 60px); width: 316px; max-height: calc(100% - var(--gt) - 60px - var(--gb)); overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 18px; z-index: 6; }
+.app.insp-on .mini { display: none !important; }
+@media (min-width: 1000px) { .app.insp-on #selbar { display: none !important; } }
+.insp-head { display: flex; align-items: center; gap: 12px; }
+.insp-head .th { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 8px; padding: 4px; flex: none; }
+.insp-head .th svg { width: 100%; height: 100%; }
+.who2 { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.who2 b { font-family: var(--serif); font-weight: 400; font-size: 22px; line-height: 1.1; }
+.who2 small { color: var(--muted); font-size: 12px; }
+.insp-warn { margin: -6px 0 0; display: flex; gap: 8px; align-items: baseline; font-size: 13px; line-height: 1.4; }
+.insp-warn i { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); flex: none; transform: translateY(-1px); }
+.insp-sec { display: flex; flex-direction: column; gap: 8px; }
+.insp-sec .vtitle { margin: 0; }
+.insp-dims { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.insp-dims label, .insp-rot label { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--muted); }
+.insp input[type=number], .insp-rot input { width: 100%; height: 36px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 0 10px; background: var(--surface); font-family: var(--mono); font-size: 13.5px; color: var(--ink); }
+.insp input[type=number]:focus { outline: none; border-color: var(--ink); }
+.insp-rot { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: end; }
+.insp-rot .btn { height: 36px; gap: 4px; font-family: var(--mono); }
+.insp-sa { display: grid; grid-template-columns: 1fr 1.3fr 1fr; grid-template-rows: auto 44px auto; gap: 6px; align-items: center; justify-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
+.insp-sa span { font-family: var(--mono); font-size: 13px; padding: 3px 8px; border-radius: 6px; background: var(--surface-2); min-width: 44px; text-align: center; }
+.insp-sa .sa-t { grid-column: 2; grid-row: 1; } .insp-sa .sa-l { grid-column: 1; grid-row: 2; } .insp-sa .sa-r { grid-column: 3; grid-row: 2; } .insp-sa .sa-b { grid-column: 2; grid-row: 3; }
+.insp-sa .sa-box { grid-column: 2; grid-row: 2; width: 100%; height: 100%; border: 1px dashed var(--line-strong); border-radius: 4px; background: var(--surface-2); }
+.insp-sa .bad { background: var(--danger-weak); color: var(--danger); } .insp-sa .tight { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.insp-note { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.insp .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.insp select.input { height: 36px; }
+.insp-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.insp-acts .btn { height: 38px; }
+
+.wl-c[data-wl="bare"] { border-color: var(--line); box-shadow: none; }
+.wl-c[data-wl="example"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.hintchip.cta { background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); padding: 6px 6px 6px 14px; gap: 12px; }
+.hintchip.cta .btn { height: 32px; }
 </style>
 </head><!--shell-->
 <body><!--shell-->
@@ -1072,6 +1108,7 @@ input[type=range].hour::-moz-range-thumb { width: 18px; height: 18px; border-rad
     <div class="card selbar" id="selbar" hidden></div>
   </div>
 
+  <aside class="card insp" id="insp" hidden aria-label="Selected furniture"></aside>
   <div class="card menu" id="menu" hidden></div>
   <div class="toast" id="toast" hidden></div>
   <div class="welcome-bg" id="welcome" hidden><div class="card welcome" role="dialog" aria-modal="true" aria-labelledby="wl-t">
@@ -1079,8 +1116,8 @@ input[type=range].hour::-moz-range-thumb { width: 18px; height: 18px; border-rad
     <h2 id="wl-t">Plan your flat, to scale</h2>
     <p class="wl-sub">Drawn from HDB’s plans for your unit: 958 sq ft, every wall and window where it really is. Nothing you do here changes anything outside this device.</p>
     <div class="wl-choices">
+      <button class="wl-c" data-wl="example"><b>Start furnished</b><small>A complete layout to look around and change. You can reset to the bare flat any time</small></button>
       <button class="wl-c" data-wl="bare"><b>Start with my empty flat</b><small>The flat as handed over, ready for your own furniture</small></button>
-      <button class="wl-c" data-wl="example"><b>Explore an example layout</b><small>A furnished version to look around first. You can reset to the bare flat any time</small></button>
     </div>
     <div class="wl-tips"><span><svg class="ic sm"><use href="#i-map"/></svg><b>Plan</b> to arrange</span><span><svg class="ic sm"><use href="#i-orbit"/></svg><b>3D</b> to see it</span><span><svg class="ic sm"><use href="#i-walk"/></svg><b>Walk</b> to feel the space</span></div>
   </div></div>
@@ -1440,6 +1477,12 @@ function swatchSet(it) { const t = CAT[it.type]; if (t.custom) return 'custom'; 
 function shade(hex, k) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255; const t = k < 0 ? 0 : 255, a = Math.abs(k); r = Math.round(r + (t - r) * a); g = Math.round(g + (t - g) * a); b = Math.round(b + (t - b) * a); return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1); }
 
 /* ---------------- Starter layout ---------------- */
+function isEmptyFlat() { return !S.items.some(i => { const t = CAT[i.type]; return t && !t.elec && !t.rate; }); }
+function furnishForMe() { // drop in the example furniture, keeping your finishes, walls, built-ins and electrical points; one Undo takes it back
+  mutate(() => { const kept = S.items.filter(i => { const t = CAT[i.type]; return t && (t.elec || t.rate); }), keptTypes = new Set(kept.map(i => i.type + '@' + Math.round(i.x / 100) + ',' + Math.round(i.y / 100)));
+    S.items = kept.concat(starterItems().filter(i => !keptTypes.has(i.type + '@' + Math.round(i.x / 100) + ',' + Math.round(i.y / 100)))); UI.sel = null; });
+  toast('Furnished with the example layout. Undo takes it back; File › Reset gives you the bare flat.', 4500);
+}
 function starterItems() {
   const L = [
     // Main bedroom
@@ -3713,6 +3756,7 @@ function toggleWall(id) { mutate(() => { const cur = S.walls[id] && S.walls[id].
 const thumb = (type, cls = '') => { const t = CAT[type]; return `<svg viewBox="${-60} ${-60} ${t.w + 120} ${t.d + 120}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g class="item ${t.rate ? 'built' : ''} ${cls}">${drawItem(type, t.w, t.d)}</g></svg>`; };
 function floorSwatch(r) { const st = S.rooms[r.id]; return patSpec(r, st).c[0]; }
 function renderSelBar() {
+  renderInsp();
   const bar = $('#selbar'), sel = UI.sel;
   if (!sel || (sel.kind === 'item' && !selItem())) { bar.hidden = true; return; }
   bar.hidden = false;
@@ -3791,6 +3835,55 @@ function sbExtra(it) {
   </div>`;
 }
 
+/* ---------------- Inspector (desktop): the selected piece, its size, the space around it, and what to swap it for ---------------- */
+function spaceAround(it) { // free floor to the nearest wall or other furniture on each side, in mm
+  const f = fp(it), res = clearances(f);
+  S.items.forEach(o => { if (o === it) return; const t = CAT[o.type]; if (t.under || t.elec || t.over) return; const g = fp(o);
+    const vOv = g.y < f.y + f.h - 1 && g.y + g.h > f.y + 1, hOv = g.x < f.x + f.w - 1 && g.x + g.w > f.x + 1;
+    if (vOv) { if (g.x + g.w <= f.x + 1) res.l = Math.min(res.l, f.x - (g.x + g.w)); if (g.x >= f.x + f.w - 1) res.r = Math.min(res.r, g.x - (f.x + f.w)); }
+    if (hOv) { if (g.y + g.h <= f.y + 1) res.t = Math.min(res.t, f.y - (g.y + g.h)); if (g.y >= f.y + f.h - 1) res.b = Math.min(res.b, g.y - (f.y + f.h)); } });
+  return res;
+}
+const inspWide = () => window.matchMedia('(min-width: 1000px)').matches;
+function renderInsp() {
+  const el = $('#insp'), it = UI.sel && UI.sel.kind === 'item' && selItem();
+  const on = !!it && inspWide() && !(UI.cam === 'walk' && UI.main === '3d');
+  el.hidden = !on; $('#app').classList.toggle('insp-on', on); if (!on) return;
+  const t = CAT[it.type], bad = BAD.get(it.id), f = fp(it), room = roomAt(f.x + f.w / 2, f.y + f.h / 2), sp = spaceAround(it);
+  const cell = (k, cls) => { const v = sp[k]; const ok = isFinite(v); const lvl = !ok ? '' : v < 150 ? '' : v < 600 ? ' bad' : v < 800 ? ' tight' : ''; return `<span class="sa-${cls}${lvl}">${ok ? mmf(Math.max(0, v)) : '—'}</span>`; };
+  const alts = Object.entries(CAT).filter(([k, c]) => k !== it.type && c.icon === t.icon && c.cat === t.cat && !c.rate);
+  const set = swatchSet(it);
+  el.innerHTML = `<div class="insp-head"><div class="th">${thumb(it.type)}</div><div class="who2"><b>${esc(it.label || t.name)}</b><small>${room ? esc(room.name) : 'Outside the rooms'}</small></div><button class="iconbtn" data-in="close" aria-label="Deselect" title="Deselect (Esc)"><svg class="ic sm"><use href="#i-close"/></svg></button></div>
+    ${bad ? `<p class="insp-warn"><i></i>${esc(bad)}</p>` : ''}
+    <div class="insp-sec"><p class="vtitle">Size, mm</p><div class="insp-dims">
+      <label><span>Width</span><input type="number" inputmode="numeric" id="in-w" min="100" step="10" value="${Math.round(it.w)}"></label>
+      <label><span>Depth</span><input type="number" inputmode="numeric" id="in-d" min="100" step="10" value="${Math.round(it.d)}"></label>
+      <label><span>Height</span><input type="number" inputmode="numeric" id="in-h" min="10" step="10" value="${Math.round(it.h || t.h || 750)}"></label></div>
+      <div class="insp-rot"><label><span>Angle</span><input id="in-rot" value="${it.rot}°" readonly></label><button class="btn sm" data-in="rotl" title="Rotate left (Shift+R)"><svg class="ic sm"><use href="#i-rotl"/></svg>90°</button><button class="btn sm" data-in="rotr" title="Rotate right (R)"><svg class="ic sm"><use href="#i-rotr"/></svg>90°</button></div></div>
+    ${t.under || t.elec ? '' : `<div class="insp-sec"><p class="vtitle">Space around it, mm</p><div class="insp-sa">${cell('t', 't')}${cell('l', 'l')}<i class="sa-box"></i>${cell('r', 'r')}${cell('b', 'b')}</div><p class="insp-note">To the nearest wall or furniture. Under 600 is hard to walk past; 800 is comfortable.</p></div>`}
+    ${set ? `<div class="insp-sec"><p class="vtitle">${set === 'fabric' ? 'Fabric' : set === 'lam' ? 'Laminate' : set === 'wood' ? 'Wood' : 'Colour'}</p><span class="swatches">${SWATCHES[set].map(([n, c]) => `<button class="sw" data-col="${c}" title="${esc(n)}" aria-label="${esc(n)}" aria-pressed="${(it.col || '') === c}" style="background:${c}"></button>`).join('')}</span></div>` : ''}
+    ${alts.length ? `<div class="insp-sec"><p class="vtitle">Swap for</p><select class="input" id="in-swap"><option value="">${esc(t.name)}</option>${alts.map(([k, c]) => `<option value="${k}">${esc(c.name)} · ${mmf(c.w)} × ${mmf(c.d)}</option>`).join('')}</select></div>` : ''}
+    <div class="insp-acts"><button class="btn" data-in="dup"><svg class="ic sm"><use href="#i-copy"/></svg>Duplicate</button><button class="btn danger" data-in="del"><svg class="ic sm"><use href="#i-trash"/></svg>Delete</button></div>`;
+}
+$('#insp').addEventListener('click', e => {
+  const b = e.target.closest('[data-in], [data-col]'); if (!b) return;
+  if (b.dataset.col != null) { const it = selItem(); if (it) mutate(() => { it.col = b.dataset.col || undefined; }); return; }
+  const k = b.dataset.in;
+  if (k === 'close') return select(null);
+  if (k === 'rotl') return rotateSel(-90);
+  if (k === 'rotr') return rotateSel(90);
+  if (k === 'dup') return dupSel();
+  if (k === 'del') return deleteSel();
+});
+$('#insp').addEventListener('change', e => {
+  const it = selItem(); if (!it) return; const id = e.target.id, v = +e.target.value;
+  if (id === 'in-w') return mutate(() => { const f = fp(it), cx = f.x + f.w / 2, cy = f.y + f.h / 2; it.w = Math.max(100, v || it.w); const g = fp(it); it.x = cx - g.w / 2; it.y = cy - g.h / 2; });
+  if (id === 'in-d') return mutate(() => { const f = fp(it), cx = f.x + f.w / 2, cy = f.y + f.h / 2; it.d = Math.max(100, v || it.d); const g = fp(it); it.x = cx - g.w / 2; it.y = cy - g.h / 2; });
+  if (id === 'in-h') return mutate(() => { it.h = Math.max(10, v || it.h || 750); });
+  if (id === 'in-swap' && e.target.value) { const k = e.target.value, c = CAT[k]; return mutate(() => { const f = fp(it), cx = f.x + f.w / 2, cy = f.y + f.h / 2; it.type = k; it.w = c.w; it.d = c.d; delete it.h; delete it.label; const g = fp(it); it.x = cx - g.w / 2; it.y = cy - g.h / 2; snapItem(it); }); }
+});
+window.addEventListener('resize', () => { if (UI.sel) renderInsp(); });
+
 /* ---------------- Hint chip ---------------- */
 function dragReadout(it) { // live clearance while dragging in 3D
   const c = clearances(fp(it)), v = Math.min(...['l', 'r', 't', 'b'].map(k => c[k]).filter(x => isFinite(x) && x >= 150));
@@ -3799,7 +3892,7 @@ function dragReadout(it) { // live clearance while dragging in 3D
   h.hidden = false; h.innerHTML = `<span><b style="color:${lvl[1]};filter:brightness(1.6)">${mmf(v)} mm</b> to the nearest wall · ${lvl[0]}</span>`;
 }
 function renderHint() {
-  const h = $('#hint');
+  const h = $('#hint'); h.classList.remove('cta');
   let msg = '';
   let tipKey = null;
   if (UI.placing) msg = coarse ? 'Drag to position it.' : 'Move to position it · click to place · R rotates · Esc cancels';
@@ -3807,12 +3900,13 @@ function renderHint() {
   else if (UI.tool === 'measure') msg = 'Drag across the plan to measure. Press Esc when you’re done.';
   else if (UI.moveId && selItem()) msg = `Drag the ${(selItem().label || CAT[selItem().type].name).toLowerCase()} to move it, then tap Done.`;
   else if (UI.cam === 'walk' && UI.main === '3d' && selItem()) msg = 'Press Move to reposition it.';
+  else if (!UI.sel && !UI.before && isEmptyFlat()) { h.hidden = false; h.classList.add('cta'); h.innerHTML = `<span>Your flat is empty.</span><button class="btn primary sm" data-hint="furnish">Furnish it for me</button>`; return; }
   else if (!UI.hintOff && !UI.sel && !UI.seen[tipKey = UI.main === '2d' ? 'plan' : UI.cam === 'walk' ? 'walk' : '3d']) msg = UI.main === '3d' ? (UI.cam === 'walk' ? (coarse ? 'Tap the floor to walk · drag to look around' : 'Click the floor or use W A S D to walk · right-drag to look · ? for all keys') : (coarse ? 'Drag to turn · pinch to zoom · double-tap a floor to walk in' : 'Right-drag to turn · scroll to zoom · double-click a floor to walk in · ? for all keys')) : 'Drag to pan · scroll to zoom · drag furniture to move it';
   h.hidden = !msg;
   clearTimeout(window.__tipT); if (msg && tipKey) window.__tipT = setTimeout(() => { UI.seen[tipKey] = 1; saveUI(); renderHint(); }, 9000);
   if (msg) h.innerHTML = `<span>${msg}</span><button data-hint="x" aria-label="Dismiss"><svg class="ic sm"><use href="#i-close"/></svg></button>`;
 }
-$('#hint').addEventListener('click', e => { if (!e.target.closest('[data-hint]')) return; if (UI.moveId) { UI.moveId = null; renderSelBar(); renderHint(); return; } if (UI.tool === 'measure') { closeTool(); return; } UI.hintOff = true; saveUI(); renderHint(); });
+$('#hint').addEventListener('click', e => { if (!e.target.closest('[data-hint]')) return; if (e.target.closest('[data-hint="furnish"]')) { furnishForMe(); return; } if (UI.moveId) { UI.moveId = null; renderSelBar(); renderHint(); return; } if (UI.tool === 'measure') { closeTool(); return; } UI.hintOff = true; saveUI(); renderHint(); });
 
 /* ================================================================
    Tools + drawer
