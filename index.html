@@ -91,6 +91,61 @@ svg.ic.sm { width: 16px; height: 16px; }
 .view-main > svg, .view-main > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
 .view-main > svg { background: var(--paper); }
 .view-main .vign { position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse 80% 75% at 50% 48%, transparent 58%, rgba(28,20,12,.26) 100%); }
+.estate { position: absolute; inset: 0; z-index: 5; background: #e9ece6; }
+.est-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+.est-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.est-l { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 12px; font-weight: 600; line-height: 1.2; color: #17201c; background: #fff; border: 1px solid #cfd5ce; border-radius: 999px; padding: 3px 9px; box-shadow: 0 1px 2px rgba(18,28,24,.1), 0 3px 8px rgba(18,28,24,.08); margin-top: -6px; }
+.est-l::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 6px; background: #9aa39d; }
+.est-l span { color: #66716b; font-weight: 500; }
+.est-l .far { color: #0f6e5e; margin-right: 3px; }
+.est-l.blk { background: rgba(255,255,255,.88); font-size: 11px; }
+.est-l.you { background: #e8730f; border-color: #e8730f; color: #fff; font-size: 13px; padding: 4px 11px; z-index: 2; }
+.est-l.you::after { background: #e8730f; height: 10px; }
+.est-l.future { background: none; border: 0; box-shadow: none; color: #7c857f; font-weight: 500; font-size: 11px; }
+.est-l.future::after { display: none; }
+.est-card { position: absolute; left: var(--gl); top: calc(var(--gt) + 68px); width: 348px; max-height: calc(100% - var(--gt) - 84px); overflow: hidden; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+.est-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.est-head h2 { margin: 0; font-size: 19px; letter-spacing: -.01em; }
+.est-head p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+.est-card .est-fold { display: none; }
+.est-body { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; margin: 0 -16px -16px; padding: 0 16px 16px; }
+.est-you { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: #fff3e6; border: 1px solid #f6d2ad; color: #17201c; }
+.est-you .dot { width: 12px; height: 12px; border-radius: 3px; background: #e8730f; flex: none; box-shadow: 0 0 0 4px rgba(232,115,15,.18); }
+.est-you div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.est-card .est-viewbtn { justify-content: center; gap: 8px; height: 38px; border-radius: 10px; background: #fff; border: 1px solid #d5dbd4; font-weight: 600; color: #17201c; }
+.est-card .est-viewbtn:hover { background: #f3f5f1; }
+.estate.est-viewing .est-l.you { display: none; }
+.est-viewnote { margin: 0; font-size: 13px; color: #3c4641; line-height: 1.45; }
+.est-you small { color: #66716b; font-size: 12px; }
+.est-card .vtitle { margin: 4px 0 0; }
+.est-card .sunrow { display: flex; gap: 8px; align-items: center; }
+.est-card .sunrow select { width: auto; height: 34px; }
+.est-card .sunrow input { flex: 1; accent-color: #e8730f; }
+.est-sun, .est-note { margin: 0; font-size: 13px; line-height: 1.45; }
+.est-note { color: var(--muted); }
+.est-near { display: flex; flex-direction: column; }
+.est-near button { display: flex; align-items: center; gap: 10px; padding: 7px 6px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 13px; text-align: left; border-radius: 8px; cursor: pointer; }
+.est-near button:hover { background: var(--surface-2); }
+.est-near span { flex: 1; min-width: 0; }
+.est-near b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); }
+.est-near i { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--muted); }
+.est-near .k-mrt { background: #d42e12; } .est-near .k-bus { background: #2f6c8d; } .est-near .k-food { background: #c08a2d; } .est-near .k-park { background: #4f8a62; } .est-near .k-school { background: #7a5c99; } .est-near .k-health { background: #b42318; } .est-near .k-civic { background: #7d8640; } .est-near .k-work { background: #66716b; }
+.est-blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.est-blocks div { padding: 8px 10px; border-radius: 10px; background: var(--surface-2); display: flex; flex-direction: column; font-size: 12px; color: var(--muted); }
+.est-blocks b { color: var(--ink); font-size: 14px; }
+.est-blocks .me { background: #fff3e6; outline: 1px solid #f6d2ad; }
+.est-src { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+.est-home { position: absolute; right: var(--gr); bottom: var(--gb); height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 8px; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; box-shadow: var(--shadow-sm); }
+.app.estate-on .rail, .app.estate-on .mini, .app.estate-on .bottom-zone, .app.estate-on .northarrow, .app.estate-on #where, .app.estate-on .joy, .app.estate-on .jumpbtn, .app.estate-on .bchip, .app.estate-on #sun-pop { display: none !important; }
+@media (max-width: 760px) {
+  .est-card { top: auto; bottom: var(--gb); left: var(--gr); right: var(--gr); width: auto; max-height: 50%; padding: 12px 14px; }
+  .est-body { margin: 0 -14px -12px; padding: 0 14px 12px; }
+  .est-card .est-fold { display: inline-grid; transform: rotate(-90deg); }
+  .est-card.folded .est-body { display: none; }
+  .est-card.folded .est-fold { transform: rotate(90deg); }
+  .est-head h2 { font-size: 16px; }
+  .est-home { bottom: auto; top: calc(var(--gt) + 64px); height: 36px; }
+}
 .labels3d { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
 .rl { position: absolute; left: 0; top: 0; display: flex; align-items: baseline; gap: 6px; padding: 5px 11px; border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 12.5px; font-weight: 600; white-space: nowrap; box-shadow: var(--shadow-sm); border: 1px solid var(--line); pointer-events: auto; cursor: pointer; will-change: transform; }
 .rl small { font-weight: 400; color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
@@ -754,11 +809,13 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border: 1px soli
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.8l2.5 5.2 5.6.7-4.1 3.9 1 5.6-5-2.8-5 2.8 1-5.6-4.1-3.9 5.6-.7z"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/></symbol>
   <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></symbol>
+  <symbol id="i-city" viewBox="0 0 24 24"><path d="M3.5 20.5h17M5.5 20.5V9.5h5v11M10.5 20.5V4.5h6v16M16.5 20.5v-8h3v8"/><path d="M7.5 12.5h1M7.5 15.5h1M12.5 7.5h2M12.5 10.5h2M12.5 13.5h2"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
 </svg>
 
 <div class="app" id="app">
   <div class="view-main" id="view-main"></div>
+  <div class="estate" id="estate" hidden><div class="est-labels" id="est-labels" aria-hidden="true"></div><div class="card est-card" id="est-card" role="region" aria-label="Estate details"></div><button class="card est-home" data-est="home"><svg class="ic sm"><use href="#i-orbit"/></svg>Reset view</button></div>
   <div class="loading" id="loading" hidden><span>Building your flat in 3D…</span></div>
 
   <div class="card pop" id="designs" hidden role="dialog" aria-label="Design options"></div>
@@ -2213,7 +2270,7 @@ const TOD_HOURS = { day: 11, sunset: 18.75, night: 21 };
 /* Neighbouring towers, measured from the HDB site plan (scale bar: 150 m). Each wing: two centreline ends in site-plan pixels
    (zoomed sheet, 6.615 px per metre, north up), approx. depth 11 m, height from storeys. Origin = centre of unit 509. */
 const SITE_PX = { ox: 740, oy: 440, k: 6.615 };
-const NEIGHBOURS = [
+const ESTATE_WINGS = [
   ['Blk 74A, units 505/507 wing', 510, 545, 690, 480, 47], ['Blk 74A, units 513/515 wing', 735, 560, 895, 500, 47], ['Blk 74A, units 501/503 wing', 585, 680, 740, 620, 47],
   ['Blk 74A, unit 511', 820, 400, 880, 375, 47, true],
   ['Blk 75A', 500, 90, 660, 40, 47], ['Blk 75A', 415, 260, 575, 210, 47], ['Blk 75A', 365, 175, 500, 130, 47], ['Blk 75A', 655, 160, 760, 275, 47],
@@ -2223,7 +2280,8 @@ const NEIGHBOURS = [
   const E = x => (x - SITE_PX.ox) / SITE_PX.k, N = y => -(y - SITE_PX.oy) / SITE_PX.k;
   const e1 = E(x1), n1 = N(y1), e2 = E(x2), n2 = N(y2);
   return { name, ownWing: !!ownWing, cE: (e1 + e2) / 2, cN: (n1 + n2) / 2, len: Math.hypot(e2 - e1, n2 - n1) + (ownWing ? 0 : 2), dep: 11, brg: Math.atan2(e2 - e1, n2 - n1) * 180 / Math.PI, h: storeys * SITE.floorH + 3 };
-}).filter(b => !b.ownWing);
+});
+const NEIGHBOURS = ESTATE_WINGS.filter(b => !b.ownWing);
 const unitBase = () => (SITE.level - 1) * SITE.floorH; // floor level of #25 above ground, m
 function planToEN(xmm, ymm) { // plan mm -> metres east/north of unit centre
   const dx = (xmm - 6325) / 1000, up = -(ymm - 4525) / 1000, U = SITE.planUp * Math.PI / 180, R = (SITE.planUp + 90) * Math.PI / 180;
@@ -2352,6 +2410,229 @@ function planEN(E, N) { // metres east/north of unit centre -> scene position (m
   const dx = E * Math.sin(R) + N * Math.cos(R), up = E * Math.sin(U) + N * Math.cos(U);
   return { x: 6.325 + dx, z: 4.525 - up };
 }
+/* ---------------- Estate: Tanglin Halt Cascadia in 3D, with the sun and what's nearby ----------------
+   Everything here is measured from HDB's own sales brochure: the site plan (scale bar 150 m) for the blocks, carpark,
+   roads and reserves, and the Queenstown location map (scale bar 500 m) for nearby places. Scene units are metres,
+   x = east, z = south, y = up, with the origin at the centre of unit #25-509. Distances are straight-line. */
+const EST = { ready: false, open: false, labels: [], need: true };
+const SP9 = { ox: 640.8, oy: 595.1, k: 3.233 }; // site-plan sheet (110 dpi): px per metre, unit #25-509 at (ox, oy), north up
+const sp9 = (x, y) => [(x - SP9.ox) / SP9.k, (y - SP9.oy) / SP9.k]; // -> [east m, south m]
+const LOC = { ox: 452, oy: 330, k: 1.754 }; // location map crop (240 dpi): metres per px
+const locm = (x, y) => [(x - LOC.ox) * LOC.k, (y - LOC.oy) * LOC.k];
+const EST_INFO = { name: 'Tanglin Halt Cascadia', launch: 'Oct 2023', town: 'Queenstown', units: 973,
+  blocks: [['74A', 47, 352], ['74B', 25, 132], ['75A', 47, 357], ['75B', 25, 132]] };
+const NEARBY = [ // name, kind, [east, south] metres
+  ['Commonwealth MRT', 'mrt', locm(585, 240)], ['Bus stop · Commonwealth Dr', 'bus', sp9(820, 575)], ['Tanglin Halt Neighbourhood Centre', 'food', locm(563, 425)],
+  ['Church of the Blessed Sacrament', 'civic', sp9(965, 72)], ['New Town Primary School', 'school', locm(660, 375)], ['Queenstown Community Centre', 'civic', locm(705, 428)],
+  ['Queenstown Polyclinic', 'health', locm(748, 478)], ['Rail Corridor', 'park', sp9(150, 640)], ['Proposed park', 'park', sp9(500, 945)],
+  ['Biopolis', 'work', locm(215, 165)], ['Commonwealth Park', 'park', locm(520, 615)], ['Buona Vista MRT', 'mrt', [-640, -700]], ['Queenstown MRT', 'mrt', [1090, 660]],
+].map(([name, kind, [e, s]]) => ({ name, kind, x: e, z: s, d: Math.round(Math.hypot(e, s) / 10) * 10 }));
+const fmtDist = d => d >= 1000 ? (d / 1000).toFixed(1) + ' km' : d + ' m';
+
+function estBoxGeo(w, h, d) { // box in metres with UVs in metres, so a facade texture tiles by real size
+  const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv;
+  for (let i = 0; i < uv.count; i++) { const f = Math.floor(i / 4), du = f < 2 ? d : w, dv = f === 2 || f === 3 ? d : h; uv.setXY(i, uv.getX(i) * du, uv.getY(i) * dv); }
+  return g;
+}
+function facadeTex(ER) { // one 6 m bay by one storey: cream frame, glazing, a terracotta panel and the floor slab
+  const c = document.createElement('canvas'); c.width = 96; c.height = 48; const g = c.getContext('2d');
+  g.fillStyle = '#f2ece2'; g.fillRect(0, 0, 96, 48);
+  g.fillStyle = '#c4714f'; g.fillRect(4, 0, 12, 48); // terracotta fin, continuous up the block
+  g.fillStyle = '#9aa5ae'; g.fillRect(30, 15, 54, 20); g.fillStyle = '#b8c2c9'; g.fillRect(30, 15, 54, 5);
+  g.fillStyle = '#e4dccf'; g.fillRect(0, 44, 96, 4);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 6, 1 / SITE.floorH); t.encoding = THREE.sRGBEncoding; t.anisotropy = ER.capabilities.getMaxAnisotropy(); return t;
+}
+function ribbon(pts, w, y) { // a flat strip of width w along a polyline of [east, south] points
+  const pos = [], idx = [];
+  pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1, nx = -dz / L * w / 2, nz = dx / L * w / 2;
+    pos.push(p[0] + nx, y, p[1] + nz, p[0] - nx, y, p[1] - nz); if (i) { const k = i * 2; idx.push(k - 2, k, k - 1, k - 1, k, k + 1); } });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+function flatPoly(pts, y) { const s = new THREE.Shape(pts.map(([e, so]) => new THREE.Vector2(e, -so))); const g = new THREE.ShapeGeometry(s); g.rotateX(-Math.PI / 2); g.translate(0, y, 0); return g; }
+function extendLine(p, d) { // carry both ends of a polyline straight on by d metres
+  const ext = (a, b) => { const dx = a[0] - b[0], dz = a[1] - b[1], L = Math.hypot(dx, dz) || 1; return [a[0] + dx / L * d, a[1] + dz / L * d]; };
+  return [ext(p[0], p[1])].concat(p, [ext(p[p.length - 1], p[p.length - 2])]);
+}
+function insideWing(x, z, pad) { return ESTATE_WINGS.some(b => { const t = b.brg * Math.PI / 180, ux = Math.sin(t), uz = -Math.cos(t), rx = x - b.cE, rz = z + b.cN; return Math.abs(rx * ux + rz * uz) < b.len / 2 + pad && Math.abs(-rx * uz + rz * ux) < b.dep / 2 + pad; }); }
+
+function initEstate() {
+  if (EST.ready || !window.THREE) return;
+  const wrap = $('#estate'), cvE = document.createElement('canvas'); cvE.className = 'est-cv'; cvE.setAttribute('aria-label', 'Tanglin Halt Cascadia in 3D'); wrap.prepend(cvE);
+  const ER = EST.r = new THREE.WebGLRenderer({ canvas: cvE, antialias: true, powerPreference: 'high-performance' });
+  ER.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)); ER.outputEncoding = THREE.sRGBEncoding; ER.toneMapping = THREE.ACESFilmicToneMapping; ER.toneMappingExposure = 1.0;
+  ER.shadowMap.enabled = true; ER.shadowMap.type = THREE.PCFSoftShadowMap; ER.shadowMap.autoUpdate = false;
+  const S3 = EST.scene = new THREE.Scene(); S3.background = new THREE.Color('#e9ece6'); S3.fog = new THREE.Fog('#e9ece6', 1500, 3200);
+  const cam = EST.cam = new THREE.PerspectiveCamera(36, 1, 2, 4000);
+  const ctl = EST.ctl = new THREE.OrbitControls(cam, cvE); ctl.enableDamping = true; ctl.dampingFactor = 0.08; ctl.maxPolarAngle = 0.47 * Math.PI; ctl.minDistance = 60; ctl.maxDistance = 1100; ctl.screenSpacePanning = false;
+  ctl.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+  ctl.addEventListener('change', estRender);
+  EST.hemi = new THREE.HemisphereLight(0xffffff, 0xb9b3a4, 0.7); S3.add(EST.hemi);
+  const sun = EST.sun = new THREE.DirectionalLight(0xfff1dc, 1.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, near: 50, far: 1400 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.6;
+  S3.add(sun, sun.target); sun.target.position.set(-20, 0, 30);
+  const M = (hex, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: new THREE.Color(hex).convertSRGBToLinear(), roughness: 0.95 }, o));
+  const add = (geo, m, f) => { const me = new THREE.Mesh(geo, m); me.receiveShadow = true; if (f) f(me); S3.add(me); return me; };
+  // ground, the site, reserves, roads and paths (all traced from the site plan)
+  add(new THREE.PlaneGeometry(3000, 3000).rotateX(-Math.PI / 2), M('#ebe7de'));
+  const site = [[80, 352], [300, 262], [548, 220], [600, 268], [812, 664], [372, 905]].map(p => sp9(...p));
+  add(flatPoly(site, 0.15), M('#cbe0ae'));
+  add(flatPoly([[380, 905], [812, 668], [930, 640], [930, 975], [380, 975]].map(p => sp9(...p)), 0.08), M('#d9e6c6')); // park and future sites to the south
+  add(flatPoly([[40, 360], [80, 352], [372, 905], [330, 930]].map(p => sp9(...p)), 0.12), M('#b5d395')); // Rail Corridor
+  const rail = [[-10, 330], [60, 450], [180, 650], [330, 935], [420, 1100]].map(p => sp9(...p));
+  add(ribbon(rail, 4, 0.3), M('#d9ccae'));
+  add(ribbon([[370, 912], [815, 676], [1000, 600]].map(p => sp9(...p)), 9, 0.25), M('#a9cfe0', { roughness: 0.4 })); // drainage reserve
+  const roads = [
+    [[[520, 120], [575, 190], [655, 360], [740, 560], [850, 760], [960, 980]], 20], // Commonwealth Drive
+    [[[0, 285], [150, 250], [320, 212], [470, 186], [575, 190]], 18], // future road
+    [[[575, 190], [690, 140], [800, 95], [900, 40]], 14], // Tanglin Halt Road
+  ].map(([p, w]) => [extendLine(p.map(q => sp9(...q)), 420), w]);
+  const tar = M('#a9adae', { roughness: 0.9 });
+  roads.forEach(([p, w]) => { add(ribbon(p, w, 0.35), tar); add(ribbon(p, 0.5, 0.4), M('#f6f6f2')); });
+  // Commonwealth Avenue and its MRT viaduct, from the location map
+  const ave = extendLine([[300, 0], [470, 120], [585, 240], [700, 330], [840, 440]].map(p => locm(...p)), 700);
+  add(ribbon(ave, 30, 0.33), tar); add(ribbon(ave, 0.6, 0.38), M('#f6f6f2'));
+  add(ribbon(ave.map(([x, z]) => [x + 2, z - 2]), 9, 9), M('#d7d4cc'), me => { me.castShadow = true; me.material.side = THREE.DoubleSide; });
+  // linkways
+  [[[395, 395], [470, 520], [545, 690]], [[545, 690], [640, 700], [770, 668]], [[230, 448], [330, 470], [395, 395]]].forEach(p => add(ribbon(p.map(q => sp9(...q)), 4, 0.45), M('#a88b6b')));
+  // residential blocks: each wing from the site plan, plus a lift core per block; facade tiles by real storey and bay size
+  const ft = facadeTex(ER), side = M('#ffffff', { map: ft, roughness: 0.85 }), roof = M('#dcd8cf');
+  ESTATE_WINGS.forEach(b => {
+    const geo = estBoxGeo(b.len, b.h, b.dep), me = new THREE.Mesh(geo, [side, side, roof, roof, side, side]);
+    me.position.set(b.cE, b.h / 2, -b.cN); me.rotation.y = -(b.brg - 90) * Math.PI / 180; me.castShadow = me.receiveShadow = true; me.userData.blk = b.name.split(',')[0]; S3.add(me); (EST.wings = EST.wings || []).push(me);
+    const tank = add(new THREE.BoxGeometry(6, 3, 5), roof, m => { m.castShadow = true; }); tank.position.set(b.cE, b.h + 1.5, -b.cN); tank.rotation.y = me.rotation.y;
+  });
+  const cores = {}; ESTATE_WINGS.forEach(b => { const k = b.name.slice(0, 7); (cores[k] = cores[k] || []).push(b); });
+  EST.blockAt = {};
+  Object.entries(cores).forEach(([k, ws]) => { const x = ws.reduce((a, b) => a + b.cE, 0) / ws.length, z = -ws.reduce((a, b) => a + b.cN, 0) / ws.length, h = Math.max(...ws.map(b => b.h)) + 4;
+    add(new THREE.BoxGeometry(10, h, 10), M('#f6f3ec'), m => { m.position.set(x, h / 2, z); m.castShadow = true; }); EST.blockAt[k.replace('Blk ', '')] = { x, z, h }; });
+  // multi-storey carpark 75 with its roof garden, bin centre 76 and the precinct pavilion 74
+  const cp = new THREE.Shape([[135, 330], [405, 238], [452, 372], [200, 445]].map(p => { const [e, s] = sp9(...p); return new THREE.Vector2(e, -s); }));
+  const cg = new THREE.ExtrudeGeometry(cp, { depth: 19, bevelEnabled: false }); cg.rotateX(-Math.PI / 2);
+  add(cg, [M('#8fbf63'), M('#a7674a')], m => { m.castShadow = true; });
+  const bc = sp9(492, 272); add(new THREE.BoxGeometry(30, 7, 11), M('#c9c6bf'), m => { m.position.set(bc[0], 3.5, bc[1]); m.rotation.y = 1.2; m.castShadow = true; });
+  const pv = sp9(622, 718); add(new THREE.BoxGeometry(14, 4, 12), M('#9b7b5c'), m => { m.position.set(pv[0], 2, pv[1]); m.castShadow = true; });
+  // existing public housing across Commonwealth Drive (heights approximate)
+  [['Blk 53', 690, 112, 795, 178], ['Blk 52A', 815, 98, 905, 160], ['Blk 52', 878, 205, 965, 292], ['Blk 50', 862, 440, 965, 522]].forEach(([n, x1, y1, x2, y2]) => {
+    const [e1, s1] = sp9(x1, y1), [e2, s2] = sp9(x2, y2), len = Math.hypot(e2 - e1, s2 - s1), h = 12 * SITE.floorH + 3;
+    add(estBoxGeo(len, h, 12), [side, side, roof, roof, side, side], m => { m.position.set((e1 + e2) / 2, h / 2, (s1 + s2) / 2); m.rotation.y = -Math.atan2(s2 - s1, e2 - e1); m.castShadow = true; });
+  });
+  // trees: along the site edge, the roads and through the Rail Corridor
+  const R = rng(509), spots = [];
+  const along = (pts, step, off, jit) => { for (let i = 1; i < pts.length; i++) { const [x1, z1] = pts[i - 1], [x2, z2] = pts[i], L = Math.hypot(x2 - x1, z2 - z1), nx = -(z2 - z1) / L, nz = (x2 - x1) / L; for (let d = 0; d < L; d += step) [off, -off].forEach(o => { if (o) spots.push([x1 + (x2 - x1) * d / L + nx * o + (R() - 0.5) * jit, z1 + (z2 - z1) * d / L + nz * o + (R() - 0.5) * jit]); }); } };
+  roads.forEach(([p, w]) => along(p, 13, w / 2 + 4, 2)); along(ave, 15, 20, 2);
+  along(site.concat([site[0]]), 9, 5, 3);
+  for (let i = 0; i < 420; i++) { const t = R(), a = rail[Math.min(rail.length - 2, Math.floor(t * (rail.length - 1)))], b = rail[Math.min(rail.length - 1, Math.floor(t * (rail.length - 1)) + 1)], f = R(); spots.push([a[0] + (b[0] - a[0]) * f + (R() - 0.5) * 34, a[1] + (b[1] - a[1]) * f + (R() - 0.5) * 34]); }
+  for (let i = 0; i < 260; i++) { const [x, z] = sp9(120 + R() * 700, 260 + R() * 660); if (inPoly(site, x, z) && !insideWing(x, z, 8)) spots.push([x, z]); }
+  const pk = sp9(560, 940); for (let i = 0; i < 70; i++) spots.push([pk[0] + (R() - 0.5) * 140, pk[1] + (R() - 0.5) * 40]);
+  const okSpots = spots.filter(([x, z]) => !insideWing(x, z, 3) && !inPoly([[135, 330], [405, 238], [452, 372], [200, 445]].map(p => sp9(...p)), x, z));
+  const crown = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), M('#ffffff'), okSpots.length), trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.25, 0.35, 1, 6), M('#7a6450'), okSpots.length);
+  const o3 = new THREE.Object3D(), greens = ['#5f9a4e', '#4f8a45', '#73a95a', '#3f7a3f', '#86b566'].map(h => new THREE.Color(h).convertSRGBToLinear());
+  okSpots.forEach(([x, z], i) => { const s = 2.6 + R() * 2.4, th = 2.5 + R() * 2.5;
+    o3.position.set(x, th + s * 0.7, z); o3.scale.set(s, s * 0.85, s); o3.rotation.set(0, R() * 6, 0); o3.updateMatrix(); crown.setMatrixAt(i, o3.matrix); crown.setColorAt(i, greens[i % 5]);
+    o3.position.set(x, th / 2, z); o3.scale.set(1, th, 1); o3.updateMatrix(); trunk.setMatrixAt(i, o3.matrix); });
+  crown.castShadow = true; crown.receiveShadow = true; trunk.castShadow = true; S3.add(crown, trunk);
+  // your flat: a glowing marker on the 25th floor of Blk 74A, the same size and turn as the plan
+  const mk = EST.marker = add(new THREE.BoxGeometry(13.8, SITE.floorH * 0.96, 12.4), new THREE.MeshStandardMaterial({ color: new THREE.Color('#ff9a3c').convertSRGBToLinear(), emissive: new THREE.Color('#ff7a1a').convertSRGBToLinear(), emissiveIntensity: 0.9, roughness: 0.5 }));
+  mk.position.set(0, unitBase() + SITE.floorH / 2, 0); mk.rotation.y = -SITE.planUp * Math.PI / 180; mk.scale.set(1.08, 1.02, 1.08);
+  const ghost = new THREE.Mesh(mk.geometry, new THREE.MeshBasicMaterial({ color: '#ff8a1f', transparent: true, opacity: 0.45, depthTest: false, depthWrite: false, fog: false }));
+  ghost.renderOrder = 10; mk.add(ghost); // seen through any block in the way
+  // the sun and its path across the sky for the chosen month
+  const glowC = document.createElement('canvas'); glowC.width = glowC.height = 128; const gg = glowC.getContext('2d'), rg = gg.createRadialGradient(64, 64, 4, 64, 64, 64); rg.addColorStop(0, 'rgba(255,214,120,1)'); rg.addColorStop(0.25, 'rgba(255,170,60,.65)'); rg.addColorStop(1, 'rgba(255,150,40,0)'); gg.fillStyle = rg; gg.fillRect(0, 0, 128, 128);
+  EST.sunBall = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(glowC), depthWrite: false, fog: false })); EST.sunBall.scale.set(46, 46, 1); S3.add(EST.sunBall);
+  EST.core = new THREE.Mesh(new THREE.SphereGeometry(5, 20, 12), new THREE.MeshBasicMaterial({ color: '#fff4d6', fog: false })); S3.add(EST.core);
+  // labels
+  const lay = $('#est-labels');
+  const label = (html, x, y, z, cls, extra) => { const el = document.createElement('div'); el.className = 'est-l ' + (cls || ''); el.innerHTML = html; lay.appendChild(el); const L = Object.assign({ el, p: new THREE.Vector3(x, y, z) }, extra); EST.labels.push(L); return L; };
+  Object.entries(EST.blockAt).forEach(([k, b]) => label(`Blk ${esc(k)}`, b.x, b.h + 8, b.z, 'blk'));
+  label(`<b>${esc(SITE.unit)}</b> · your flat`, 0, unitBase() + 4, 0, 'you');
+  const cpc = sp9(290, 340); label('Carpark · roof garden', cpc[0], 22, cpc[1], 'blk');
+  NEARBY.forEach(n => { const far = n.d > 520, k = far ? 520 / n.d : 1; label(`${far ? '<span class="far">→</span>' : ''}${esc(n.name)} <span>· ${fmtDist(n.d)}</span>`, n.x * k, n.kind === 'park' ? 4 : 10, n.z * k, 'poi ' + n.kind, { poi: n }); });
+  [['Future housing', 860, 900], ['Future housing', 150, 860], ['Future industrial', 260, 130]].forEach(([t, x, y]) => { const p = sp9(x, y); label(t, p[0], 2, p[1], 'future'); });
+  new ResizeObserver(estSize).observe(cvE);
+  EST.ready = true; estHome(false); estSun();
+}
+function estSize() { if (!EST.ready) return; const c = EST.r.domElement, r = c.getBoundingClientRect(); if (!r.width) return; EST.r.setSize(r.width, r.height, false); EST.cam.aspect = r.width / r.height; EST.cam.updateProjectionMatrix(); estRender(); }
+function estHome(anim) { // a three-quarter aerial view from the south-west, like the brochure's artist's impression
+  const port = (EST.cam.aspect || 1.5) < 0.9, d = port ? 980 : 690, cx = port ? -10 : -45;
+  EST.ctl.target.set(cx, 30, 45); EST.cam.position.set(cx - d * 0.42, 30 + d * 0.6, 45 + d * 0.68); EST.ctl.update(); estRender();
+}
+function estView(on) { // stand at the living-room window on the 25th floor and look out; drag to look around
+  if (!EST.ready || !!EST.view === on) return; EST.view = on; EST.marker.visible = !on;
+  const ctl = EST.ctl, cam = EST.cam;
+  if (on) { const f = WINDOW_FACE.find(f => f.room && f.room.id === 'liv'), w = f.w, p = planToEN((w.x1 + w.x2) / 2, (w.y1 + w.y2) / 2), b = f.bearing * Math.PI / 180, dx = Math.sin(b), dz = -Math.cos(b), y = unitBase() + 1.5;
+    cam.position.set(p.E + dx * 0.3, y, -p.N + dz * 0.3);
+    const hit = new THREE.Raycaster(cam.position.clone(), new THREE.Vector3(dx, 0, dz), 0.5, 2000).intersectObjects(EST.wings)[0];
+    EST.viewInfo = { face: compass(f.bearing), blk: hit && hit.object.userData.blk, d: hit && hit.distance }; ctl.target.set(p.E + dx * 1.3, y - 0.06, -p.N + dz * 1.3); cam.fov = 62;
+    Object.assign(ctl, { minDistance: 1, maxDistance: 1, enablePan: false, enableZoom: false, maxPolarAngle: Math.PI, rotateSpeed: -0.35 });
+  } else { cam.fov = 36; Object.assign(ctl, { minDistance: 60, maxDistance: 1100, enablePan: true, enableZoom: true, maxPolarAngle: 0.47 * Math.PI, rotateSpeed: 1 }); estHome(); }
+  cam.updateProjectionMatrix(); $('#estate').classList.toggle('est-viewing', on); ctl.update(); renderEstCard(); estRender();
+}
+function estFocus(x, z) { if (EST.view) estView(false); const off = EST.cam.position.clone().sub(EST.ctl.target), t0 = EST.ctl.target.clone(), p0 = EST.cam.position.clone(), t1 = new THREE.Vector3(x * 0.6, 20, z * 0.6), st = performance.now();
+  const step = () => { const k = Math.min(1, (performance.now() - st) / 600), e = 1 - Math.pow(1 - k, 3); EST.ctl.target.lerpVectors(t0, t1, e); EST.cam.position.copy(p0).lerp(t1.clone().add(off), e); EST.ctl.update(); estRender(); if (k < 1) requestAnimationFrame(step); }; step(); }
+function estSun() { // place the sun for the shared month and hour, draw its path, and light the estate
+  if (!EST.ready) return;
+  const S3 = EST.scene, R = 420, dir = (el, az) => { const a = az * Math.PI / 180, e = el * Math.PI / 180; return new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)); };
+  if (EST.arc) { S3.remove(EST.arc); EST.arc.geometry.dispose(); }
+  const pts = []; for (let h = 6; h <= 20; h += 0.25) { const s = solarPos(UI.month, h); if (s.el > -1) pts.push(dir(s.el, s.az).multiplyScalar(R)); }
+  EST.arc = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: '#f2a33a', dashSize: 5, gapSize: 7, fog: false })); EST.arc.computeLineDistances(); S3.add(EST.arc);
+  const s = solarPos(UI.month, UI.hour), up = s.el > 0, v = dir(Math.max(s.el, 0.5), s.az);
+  EST.sunBall.visible = EST.core.visible = up; EST.sunBall.position.copy(v).multiplyScalar(R); EST.core.position.copy(EST.sunBall.position);
+  const k = Math.min(1, Math.max(0, s.el / 25));
+  EST.sun.intensity = up ? 0.5 + 1.2 * k : 0; EST.sun.color.set(k < 0.5 ? '#ffb27a' : '#fff1dc'); EST.sun.position.copy(EST.sun.target.position).addScaledVector(v, 700);
+  EST.hemi.intensity = up ? 0.55 + 0.25 * k : 0.25; EST.hemi.color.set(up ? '#ffffff' : '#7d8db8');
+  EST.scene.background.set(up ? (k < 0.4 ? '#efdccb' : '#e9ece6') : '#1c2433'); EST.scene.fog.color.copy(EST.scene.background);
+  EST.marker.material.emissiveIntensity = up ? 0.9 : 2.2;
+  EST.r.shadowMap.needsUpdate = true; renderEstCard(); estRender();
+}
+let estReq = false;
+function estRender() { if (!EST.ready || !EST.open || estReq) return; estReq = true; requestAnimationFrame(() => { estReq = false; if (EST.ctl.update()) estRender(); EST.r.render(EST.scene, EST.cam); estLabels(); }); }
+function estLabels() {
+  const c = EST.r.domElement, W = c.clientWidth, H = c.clientHeight, v = new THREE.Vector3(), placed = [];
+  EST.labels.forEach(L => { v.copy(L.p).project(EST.cam); const off = v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05; L.el.style.display = off ? 'none' : ''; if (off) return; L.sx = (v.x + 1) / 2 * W; L.sy = (1 - v.y) / 2 * H; if (!L.w) { L.w = L.el.offsetWidth; L.h = L.el.offsetHeight; } placed.push(L); });
+  placed.sort((a, b) => (b.el.classList.contains('you') - a.el.classList.contains('you')) || a.sy - b.sy);
+  const kept = []; placed.forEach(L => { const hit = kept.some(M => Math.abs(L.sx - M.sx) < (L.w + M.w) / 2 + 4 && Math.abs(L.sy - M.sy) < (L.h + M.h) / 2 + 2); L.el.style.visibility = hit ? 'hidden' : ''; if (!hit) kept.push(L); L.el.style.transform = `translate3d(${L.sx.toFixed(1)}px, ${L.sy.toFixed(1)}px, 0) translate(-50%, -100%)`; });
+}
+function renderEstCard() {
+  const el = $('#est-card'); if (!el) return;
+  const st = sunState(UI.month, UI.hour), s = st.sp, rooms = [...new Set(st.lit.map(f => f.room && f.room.name).filter(Boolean))], blocked = [...new Set(st.shaded.map(f => f.by.name.replace(/,.*/, '')))];
+  const pm = []; for (let h = 14; h < 18.5; h += 0.5) if (sunOnWindows(UI.month, h).some(f => f.room && f.room.id === 'liv')) pm.push(h);
+  el.innerHTML = `<div class="est-head"><div><h2>${esc(EST_INFO.name)}</h2><p>${EST_INFO.launch} · ${EST_INFO.town} · ${EST_INFO.units} units · 4 blocks</p></div><button class="iconbtn est-fold" data-est="fold" aria-label="Show or hide details"><svg class="ic sm"><use href="#i-chev"/></svg></button></div>
+    <div class="est-body">
+    <div class="est-you"><span class="dot"></span><div><b>${esc(SITE.unit)} · Blk 74A</b><small>4-room · ${SITE.level}th of 47 floors · living room faces ${compass(WINDOW_FACE.find(f => f.room && f.room.id === 'liv').bearing)}</small></div><button class="btn sm primary" data-est="flat">Open my flat</button></div>
+      <button class="btn sm est-viewbtn" data-est="view"><svg class="ic sm"><use href="#i-eye"/></svg><span>${EST.view ? 'Back to the estate' : 'See the view from my living room'}</span></button>
+      ${EST.view && EST.viewInfo ? `<p class="est-viewnote">Looking ${esc(EST.viewInfo.face)} from the 25th floor. ${EST.viewInfo.blk ? `Straight ahead: <b>${esc(EST.viewInfo.blk)}</b>, about <b>${Math.round(EST.viewInfo.d / 5) * 5} m</b> away.` : 'Nothing blocks the view straight ahead.'} Drag to look around.</p>` : ''}
+    <p class="vtitle">Sun · ${MONTHS[UI.month]}, ${fmtHour(UI.hour)}</p>
+    <div class="sunrow"><select class="input" id="est-month" aria-label="Month">${MONTHS.map((m, i) => `<option value="${i}"${i === UI.month ? ' selected' : ''}>${m}</option>`).join('')}</select><input type="range" id="est-hour" min="6.5" max="20" step="0.25" value="${UI.hour}" aria-label="Time of day"></div>
+    <p class="est-sun">${s.el > 0 ? `Sun in the <b>${compass(s.az)}</b>, ${Math.round(s.el)}° up. ` : '<b>The sun has set.</b> '}${s.el > 2 ? (rooms.length ? `Direct sun in your <b>${rooms.map(esc).join(', ')}</b>.` : 'No direct sun on your windows.') : ''}${blocked.length ? ` Shaded by ${blocked.map(esc).join(', ')}.` : ''}</p>
+    <p class="est-note">${pm.length ? `Afternoon sun reaches your living room for about ${pm.length / 2} h (2–6:30 pm) this month.` : 'Your living room gets no direct afternoon sun this month.'}</p>
+    <p class="vtitle">Nearby · straight-line distance</p>
+    <div class="est-near">${NEARBY.filter(n => n.kind !== 'park' || n.d < 600).map((n, i) => `<button data-near="${i}"><i class="k-${n.kind}"></i><span>${esc(n.name)}</span><b>${fmtDist(n.d)}</b></button>`).join('')}</div>
+    <p class="vtitle">Blocks</p>
+    <div class="est-blocks">${EST_INFO.blocks.map(([b, f, u]) => `<div${b === '74A' ? ' class="me"' : ''}><b>${b}</b><span>${f} floors · ${u} units</span></div>`).join('')}</div>
+    <p class="est-src">Measured from HDB's site plan and location map in the sales brochure. Surrounding buildings and trees are indicative.</p></div>`;
+}
+function openEstate() {
+  if (!window.THREE) { toast('3D is still loading.'); return; }
+  EST.open = true; $('#estate').hidden = false; $('#app').classList.add('estate-on'); UI.viewOpen = false;
+  if (!EST.ready) initEstate(); else { renderEstCard(); estSize(); }
+  estRender(); renderTC();
+}
+function closeEstate() { EST.open = false; $('#estate').hidden = true; $('#app').classList.remove('estate-on'); renderTC(); requestRender(); }
+$('#estate').addEventListener('click', e => {
+  const b = e.target.closest('[data-est]'), n = e.target.closest('[data-near]');
+  if (n) { const p = NEARBY.filter(q => q.kind !== 'park' || q.d < 600)[+n.dataset.near]; estFocus(p.x, p.z); return; }
+  if (!b) return;
+  if (b.dataset.est === 'flat') { closeEstate(); if (UI.main !== '3d') setMain('3d'); if (UI.cam === 'walk') camOrbit(); renderTC(); }
+  if (b.dataset.est === 'fold') $('#est-card').classList.toggle('folded');
+  if (b.dataset.est === 'home') { estView(false); estHome(); }
+  if (b.dataset.est === 'view') estView(!EST.view);
+});
+$('#estate').addEventListener('input', e => { if (e.target.id === 'est-hour') { UI.hour = +e.target.value; estSun(); const r = $('#est-hour'); if (r) r.focus(); } });
+$('#estate').addEventListener('change', e => {
+  if (e.target.id === 'est-hour') { setHour(+e.target.value); estSun(); }
+  if (e.target.id === 'est-month') { UI.month = +e.target.value; saveUI(); applyTOD(); estSun(); }
+});
+
 function setScenery() {
   if (!V3.ready) return; syncVignette();
   if (!dome) {
@@ -3061,7 +3342,7 @@ $('#mini-toggle').onclick = () => { UI.miniUser = true; setMini(!$('#mini').clas
 
 /* top-centre controls depend on the main view */
 function renderTC() {
-  const tc = $('#tc'), walk = UI.main === '3d' && UI.cam === 'walk', mode = UI.main === '2d' ? 'plan' : walk ? 'walk' : '3d';
+  const tc = $('#tc'), walk = UI.main === '3d' && UI.cam === 'walk', mode = EST.open ? 'estate' : UI.main === '2d' ? 'plan' : walk ? 'walk' : '3d';
   const sw = (on, attr, label) => `<button class="switch" role="switch" aria-checked="${!!on}" ${attr} aria-label="${label}"></button>`;
   const segRow = (label, opts) => `<div class="vrow2"><span>${label}</span><div class="seg">${opts.map(([attr, txt, on, title]) => `<button ${attr} aria-pressed="${!!on}" title="${title || txt}"><span>${txt}</span></button>`).join('')}</div></div>`;
   const allClosed = activeDoors().every(d => S.doors[d.id] === 'closed'), allOpen = activeDoors().every(d => S.doors[d.id] !== 'closed');
@@ -3084,6 +3365,7 @@ function renderTC() {
     v += segRow('Doors', [['data-doorsset="open"', 'Open', allOpen], ['data-doorsset="closed"', 'Closed', allClosed]]);
   }
   tc.innerHTML = `<div class="seg mode" role="group" aria-label="View">
+      <button data-mode="estate" aria-pressed="${mode === 'estate'}" title="The estate: blocks, sun and what's nearby"><svg class="ic sm"><use href="#i-city"/></svg><span>Estate</span></button>
       <button data-mode="plan" aria-pressed="${mode === 'plan'}" title="Floor plan"><svg class="ic sm"><use href="#i-map"/></svg><span>Plan</span></button>
       <button data-mode="3d" aria-pressed="${mode === '3d'}" title="3D overview"><svg class="ic sm"><use href="#i-orbit"/></svg><span>3D</span></button>
       <button data-mode="walk" aria-pressed="${mode === 'walk'}" title="Walk through"><svg class="ic sm"><use href="#i-walk"/></svg><span>Walk</span></button>
@@ -3099,6 +3381,7 @@ $('#tc').addEventListener('change', e => { const g = e.target.closest('[data-got
 $('#tc').addEventListener('click', e => {
   const md = e.target.closest('[data-mode]');
   if (md) { const m = md.dataset.mode; UI.viewOpen = false; if (UI.sbExpand) { UI.sbExpand = false; renderSelBar(); }
+    if (m === 'estate') { openEstate(); return; } if (EST.open) closeEstate();
     if (m === 'plan') { if (UI.main !== '2d') setMain('2d'); }
     else if (!V3.ready) toast('3D is still loading.');
     else { if (UI.main !== '3d') setMain('3d'); if (m === '3d' && UI.cam === 'walk') camOrbit(); if (m === 'walk' && UI.cam !== 'walk') camWalk(11.4, 4.7, V3v(-1, 0, -0.15), 'fade'); }

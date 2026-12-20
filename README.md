@@ -40,6 +40,10 @@ The 3D model fills the screen, and the controls float on top of it so they don't
 
 ## Features
 
+- **Estate.** The **Estate** button (first in the mode switch) opens Tanglin Halt Cascadia in 3D: all four blocks at their real heights (74A and 75A are 47 storeys, 74B and 75B are 25), the carpark with its roof garden, the Rail Corridor, the proposed park, and the roads and MRT line around it. Positions are measured from the site plan and location map in HDB's brochure. #25-509 glows orange, and you can still see it through other blocks.
+  - **Sun.** The sun moves along its real path for the month and hour you choose and casts shadows across the estate. The card says which of your windows get direct sun and which block is shading them.
+  - **Nearby.** A list of nearby places (MRT, bus stop, the neighbourhood centre, schools, the polyclinic, parks) with straight-line distances from your flat. Click a place to fly to it.
+  - **See the view from my living room.** This puts you at your living-room window on the 25th floor. Drag to look around. The card says what's straight ahead and how far away it is: for #25-509, looking NNW, the corner of Blk 75A is about 20 m away, which matches the site plan.
 - **Design options.** Click the house name at the top left to keep several complete versions of the flat (Option A, B, C…). Each has its own layout and finishes. You can duplicate, rename or delete them, and **Compare** them side by side.
 - **Before / After.** One switch (or the **B** key) flips between the flat as handed over and your design. The Before view is read-only and is highlighted while it's on.
 - **Electrical layout.** Electrical symbols stay off the plan until you choose the **Electrical** layer, switch them on in View, or add an electrical item. Place ceiling lights, downlights, pendants, fans, power points, data points, switches and aircon units. They show as standard symbols on the plan and appear in 3D.
