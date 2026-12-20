@@ -519,6 +519,9 @@ textarea { width: 100%; min-height: 72px; border: 1px solid var(--line-strong); 
   .pop.roomlist2 { top: calc(var(--gt) + 194px); }
   .pop.charpop { top: calc(var(--gt) + 100px); }
   .pop.sunpop { top: calc(var(--gt) + 100px); right: var(--gl); left: var(--gl); width: auto; max-height: 60vh; }
+  .pop.sunpop.compact { top: auto; bottom: calc(var(--gb) + 70px); max-height: none; padding-top: 10px; padding-bottom: 10px; }
+  .sunpop.compact .sec, .sunpop.compact details, .sunpop.compact .hint, .sunpop.compact .shade { display: none; }
+  .sunpop.compact h3 { font-size: 15px; } .sunpop.compact .btnrow { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .northarrow { right: auto; left: var(--gl); bottom: auto; top: calc(var(--gt) + 104px); width: 38px; height: 38px; }
   .toast { top: calc(var(--gt) + 150px); }
   .rail { top: auto; bottom: var(--gb); left: var(--gl); right: var(--gr); width: auto; flex-direction: row; justify-content: space-around; padding: 4px; }
@@ -577,6 +580,7 @@ textarea { width: 100%; min-height: 72px; border: 1px solid var(--line-strong); 
 .sunray { stroke: #e0a21b; stroke-width: 1.5px; stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; pointer-events: none; }
 .sunmark { pointer-events: none; } .sunmark circle { fill: #ffc94d; stroke: #e0a21b; stroke-width: 1.5px; vector-effect: non-scaling-stroke; } .sunmark line { stroke: #e0a21b; stroke-width: 2px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .sunmark text { fill: var(--ink); text-anchor: middle; font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 500; paint-order: stroke; stroke: var(--stage); stroke-width: 4px; vector-effect: non-scaling-stroke; }
+@media (max-width: 760px) { .sunmark text { display: none; } }
 .sunmark.down circle { fill: #9aa3b5; stroke: #6c7486; } .sunmark.down line { stroke: #6c7486; }
 .walk-gap { stroke: var(--warn); stroke-width: 2px; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
 .walk-gap-t { font: 600 150px var(--mono); fill: var(--warn); text-anchor: middle; paint-order: stroke; stroke: var(--paper); stroke-width: 40px; }
@@ -2051,6 +2055,7 @@ function renderItems() {
 }
 function pxToMM() { const r = svg.getBoundingClientRect(); if (!r.width || !r.height) return 10; return Math.max(VB.w / r.width, VB.h / r.height) || 10; }
 function renderOverlay() {
+  renderSun(); // the sun marker and its label keep a constant screen size as you zoom
   let s = '';
   const k = pxToMM();
   if (UI.sel && UI.sel.kind === 'room') s += `<path d="${polyD(ROOM_BY[UI.sel.id].poly)}" class="room-sel"/>`;
@@ -2099,7 +2104,7 @@ function renderSun() {
     <text y="${50 * k}" style="font-size:${12 * k}px">${up ? `${fmtHour(UI.hour)} · ${compass(sp.az)} ${Math.round(sp.el)}°` : `${fmtHour(UI.hour)} · sun down`}</text></g>`;
   g.innerHTML = s;
 }
-function renderPlan() { renderDefs(); renderFloors(); renderGrid(); renderSun(); renderWalls(); renderItems(); renderOpenings(); renderLabels(); renderDims(); renderOverlay(); renderCam(); }
+function renderPlan() { renderDefs(); renderFloors(); renderGrid(); renderWalls(); renderItems(); renderOpenings(); renderLabels(); renderDims(); renderOverlay(); renderCam(); }
 
 
 /* ================================================================
@@ -2121,6 +2126,7 @@ function fitView() {
   if (!phone && !land && !isMini()) { const app = $('#app'); if (app.classList.contains('drawer-open')) pad[3] = 104 + 360; if (app.classList.contains('insp-on')) pad[1] = 56 + 316; }
   if (!phone && !isMini() && !$('#app').classList.contains('drawer-open') && $('#ctl-pop') && !$('#ctl-pop').hidden) pad[3] = Math.max(pad[3], 16 + $('#ctl-pop').offsetWidth + 20); // the open Controls card
   if (phone && !isMini() && $('#app').classList.contains('drawer-open')) { const dt = $('#drawer').getBoundingClientRect().top; if (dt > r.top + 160) pad[2] = Math.max(pad[2], r.bottom - dt + 12), pad[0] = 70; } // phone: the plan sits above the sheet // keep the flat clear of the open drawer and inspector
+  const sb = $('#sun-pop'); if (phone && !isMini() && !sb.hidden && sb.classList.contains('compact')) { const st = sb.getBoundingClientRect().top; if (st > r.top + 160) pad[2] = Math.max(pad[2], r.bottom - st + 12), pad[0] = 70; } // phone: the plan sits above the sun bar
   const aw = Math.max(50, W - pad[1] - pad[3]), ah = Math.max(50, Hh - pad[0] - pad[2]);
   const k = Math.max(box.w / aw, box.h / ah);
   VB.w = W * k; VB.h = Hh * k;
@@ -2417,7 +2423,7 @@ function overviewPose(aspect) {
 }
 /* ---- Walk mode: third-person avatar (default) or first person; eased, collision-aware movement ---- */
 const AV = { x: 11.4, z: 4.7, y: 0, vy: 0, yaw: -Math.PI / 2, vx: 0, vz: 0, dest: null, dist: 3.4, t: 0, blockedT: 0, lastTip: 0 };
-let avatar, legL, legR, destRing, avMats = [], wallMeshes = [], OBST = [];
+let avatar, legL, legR, armL, armR, destRing, avMats = [], wallMeshes = [], OBST = [];
 const V3v = (x, y, z) => new THREE.Vector3(x, y, z);
 const charH = () => (UI.char.kind === 'f' ? UI.char.f : UI.char.m) / 100; // metres
 const eyeH = () => charH() - 0.11;
@@ -2430,16 +2436,33 @@ function buildAvatar() {
   const M = hex => { const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(hex).convertSRGBToLinear(), roughness: 0.7, transparent: true }); avMats.push(m); return m; };
   const skin = M(fem ? '#e9cdb5' : '#e2c3a6'), shirt = M(fem ? '#b25d6e' : '#2f7a6c'), pants = M(fem ? '#3c3f57' : '#394047'), shoe = M('#22262a'), hair = M(fem ? '#3a2a22' : '#2a2522');
   const add = (parent, geo, m, x, y, z, sx, sy, sz) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.castShadow = true; parent.add(o); return o; };
-  const sh = fem ? 0.9 : 1; // narrower shoulders and hips for the woman
-  const leg = (x) => { const g = new THREE.Group(); g.position.set(x * sh, 0.86, 0); add(g, UNIT_CYL, pants, 0, -0.42, 0, 0.066, 0.84, 0.07); add(g, UNIT_BOX, shoe, 0, -0.83, 0.04, 0.095, 0.06, 0.2); body.add(g); return g; };
-  legL = leg(-0.09); legR = leg(0.09);
-  add(body, UNIT_CYL, shirt, 0, 1.15, 0, 0.19 * sh, 0.62, 0.12);
-  add(body, UNIT_SPH, shirt, 0, 1.44, 0, 0.21 * sh, 0.07, 0.12);
-  add(body, UNIT_CYL, skin, -0.215 * sh, 1.12, 0, 0.04, 0.56, 0.04); add(body, UNIT_CYL, skin, 0.215 * sh, 1.12, 0, 0.04, 0.56, 0.04); // arms
-  add(body, UNIT_CYL, skin, 0, 1.5, 0, 0.045, 0.1, 0.045);
-  add(body, UNIT_SPH, skin, 0, 1.63, 0, 0.105, 0.125, 0.11);
-  if (fem) { add(body, UNIT_SPH, hair, 0, 1.67, -0.025, 0.118, 0.1, 0.12); add(body, UNIT_SPH, hair, 0, 1.5, -0.075, 0.11, 0.17, 0.06); } // shoulder-length hair
-  else add(body, UNIT_SPH, hair, 0, 1.69, -0.02, 0.11, 0.08, 0.11);
+  const lathe = pts => { const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 22); g.computeVertexNormals(); return g; }; // smooth body of revolution, [radius, height] from the bottom up
+  const sh = fem ? 0.9 : 1; // narrower shoulders for the woman
+  // legs hang from the hip joint at 0.88 m: tapered thigh, knee, calf and ankle, with a rounded shoe
+  const legGeo = lathe([[0, -0.81], [0.042, -0.8], [0.046, -0.7], [0.06, -0.55], [0.052, -0.42], [0.06, -0.36], [0.078, -0.18], [0.08, -0.06], [0.066, 0.02], [0, 0.03]]);
+  const shoeGeo = new THREE.SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+  const leg = x => { const g = new THREE.Group(); g.position.set(x * sh, 0.88, 0); add(g, legGeo, pants, 0, 0, 0, fem ? 0.92 : 1, 1, fem ? 0.92 : 1);
+    add(g, shoeGeo, shoe, 0, -0.878, 0.035, 0.05, 0.08, 0.125); body.add(g); return g; };
+  legL = leg(-0.088); legR = leg(0.088);
+  // hips in trousers, then a shaped torso: waist, chest and rounded shoulders, flattened front to back
+  const hips = add(body, lathe([[0, 0.8], [0.15, 0.81], [0.172, 0.88], [0.165, 0.98], [0.152, 1.04], [0, 1.045]]), pants, 0, 0, 0, sh, 1, 0.7);
+  const torso = add(body, lathe(fem
+    ? [[0, 0.98], [0.158, 0.99], [0.14, 1.08], [0.155, 1.2], [0.165, 1.28], [0.17, 1.36], [0.15, 1.42], [0.1, 1.455], [0.05, 1.47], [0, 1.472]]
+    : [[0, 0.98], [0.16, 0.99], [0.158, 1.08], [0.172, 1.22], [0.188, 1.33], [0.19, 1.38], [0.165, 1.43], [0.1, 1.465], [0.05, 1.475], [0, 1.477]]), shirt, 0, 0, 0, sh, 1, 0.62);
+  void hips; void torso;
+  // arms hang from the shoulders and swing as you walk: sleeve, forearm and hand
+  const armGeo = lathe([[0, -0.3], [0.036, -0.295], [0.044, -0.2], [0.05, -0.05], [0.052, 0.01], [0, 0.04]]), foreGeo = lathe([[0, -0.27], [0.028, -0.265], [0.034, -0.17], [0.04, -0.03], [0.036, 0.005], [0, 0.01]]);
+  const arm = side => { const g = new THREE.Group(); g.position.set(side * 0.19 * sh, 1.4, 0); g.rotation.z = side * 0.07;
+    add(g, armGeo, shirt, 0, 0, 0, 1, 1, 1); add(g, foreGeo, skin, 0, -0.29, 0.01, fem ? 0.9 : 1, 1, fem ? 0.9 : 1); add(g, UNIT_SPH, skin, 0, -0.6, 0.015, 0.032, 0.075, 0.022); body.add(g); return g; };
+  armL = arm(-1); armR = arm(1);
+  add(body, lathe([[0, 1.43], [0.05, 1.43], [0.046, 1.5], [0.05, 1.55], [0, 1.555]]), skin, 0, 0, 0, fem ? 0.88 : 1, 1, fem ? 0.88 : 1); // neck
+  const head = new THREE.Group(); head.position.set(0, 1.638, 0.005); body.add(head);
+  add(head, UNIT_SPH, skin, 0, 0, 0, 0.088, 0.112, 0.1); add(head, UNIT_SPH, skin, 0, -0.055, 0.03, 0.068, 0.06, 0.07); // skull and jaw
+  add(head, UNIT_SPH, skin, 0, -0.005, 0.098, 0.013, 0.022, 0.018); // nose
+  [-1, 1].forEach(i => add(head, UNIT_SPH, skin, i * 0.088, -0.005, 0, 0.012, 0.026, 0.016)); // ears
+  const cap = new THREE.SphereGeometry(1, 24, 14, 0, Math.PI * 2, 0, Math.PI * (fem ? 0.6 : 0.64));
+  const hc = add(head, cap, hair, 0, 0.012, -0.012, 0.097, 0.114, 0.108); hc.rotation.x = fem ? -0.42 : -0.22; // hairline above the forehead, longer at the back
+  if (fem) { add(head, UNIT_SPH, hair, 0, -0.1, -0.06, 0.1, 0.17, 0.06); [-1, 1].forEach(i => add(head, UNIT_SPH, hair, i * 0.075, -0.07, -0.01, 0.03, 0.12, 0.06)); } // shoulder-length hair
   body.scale.setScalar(charH() / 1.755); // model is built 1.755 m tall
   avatar.visible = false; scene.add(avatar);
   if (!destRing) {
@@ -2453,7 +2476,7 @@ function setChar(c) {
   renderTC(); renderCharPop();
 }
 function avatarOpacity(o) { avMats.forEach(m => { m.opacity = o; m.depthWrite = false; }); }
-function placeAvatar(sp = 0) { if (!avatar) return; avatar.position.set(AV.x, AV.y, AV.z); avatar.rotation.y = AV.yaw; const sw = Math.sin(AV.t) * Math.min(0.45, sp * 0.38); legL.rotation.x = sw; legR.rotation.x = -sw; }
+function placeAvatar(sp = 0) { if (!avatar) return; avatar.position.set(AV.x, AV.y, AV.z); avatar.rotation.y = AV.yaw; const sw = Math.sin(AV.t) * Math.min(0.45, sp * 0.38); legL.rotation.x = sw; legR.rotation.x = -sw; armL.rotation.x = -sw * 0.8; armR.rotation.x = sw * 0.8; }
 const inRect = (r, x, y) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
 function walkable(xm, zm) { const x = xm * 1000, y = zm * 1000; return !!roomAt(x, y) || inRect({ x: ALCOVE.x - 40, y: ALCOVE.y - 120, w: ALCOVE.w + 80, h: ALCOVE.h + 140 }, x, y) || inRect({ x: CORRIDOR.x + 200, y: CORRIDOR.y - 20, w: CORRIDOR.w - 400, h: CORRIDOR.h - 260 }, x, y); }
 function obstacleRects() {
@@ -5053,9 +5076,12 @@ function lightPhaseName() { const el = solarPos(UI.month, UI.hour).el; return el
 function fmtHour(h) { const H = Math.floor(h), M = Math.round((h - H) * 60); const ap = H >= 12 ? 'pm' : 'am', h12 = ((H + 11) % 12) + 1; return `${h12}${M ? ':' + String(M).padStart(2, '0') : ''}${ap}`; }
 function setHour(h) { UI.hour = Math.round(h * 4) / 4; saveUI(); applyTOD(); renderTC(); renderSunPop(); }
 function renderSunPop() {
-  const el = $('#sun-pop'); el.hidden = !(UI.sunOpen && !EST.open && (UI.main === '3d' || UI.show.sun)); if (el.hidden) return;
+  const el = $('#sun-pop'), was = el.hidden ? '' : el.className; el.hidden = !(UI.sunOpen && !EST.open && (UI.main === '3d' || UI.show.sun));
+  if (UI.main === '2d' && (el.hidden ? '' : 'x') !== (was ? 'x' : '')) requestAnimationFrame(fitView); // make room for the bar, or give it back
+  if (el.hidden) return;
+  el.classList.toggle('compact', UI.main === '2d' && window.matchMedia('(max-width: 760px)').matches); // phones, plan view: a slim bar so the sunlit floor stays visible
   const st = sunState(UI.month, UI.hour), sp = st.sp, lit = st.lit;
-  const shadeNote = st.shaded.length ? ` <span style="display:block;margin-top:4px">In shadow: ${[...new Set(st.shaded.map(f => `${f.room ? f.room.name : 'window'} (behind ${f.by.name})`))].map(esc).join('; ')}.</span>` : '';
+  const shadeNote = st.shaded.length ? ` <span class="shade" style="display:block;margin-top:4px">In shadow: ${[...new Set(st.shaded.map(f => `${f.room ? f.room.name : 'window'} (behind ${f.by.name})`))].map(esc).join('; ')}.</span>` : '';
   const rooms = [...new Set(lit.map(f => f.room && f.room.name).filter(Boolean))];
   const hot = {}; for (let h = 14; h < 18.5; h += 0.5) new Set(sunOnWindows(UI.month, h).map(f => f.room && f.room.name).filter(Boolean)).forEach(n => { hot[n] = (hot[n] || 0) + 0.5; }); // each half-hour counted once per room
   const hotList = Object.entries(hot).sort((a, b) => b[1] - a[1]);
