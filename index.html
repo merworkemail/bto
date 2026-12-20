@@ -995,6 +995,40 @@ input[type=range].hour::-moz-range-thumb { width: 18px; height: 18px; border-rad
 .cm-legs i.mrt { display: inline-block; margin-right: 5px; vertical-align: -1px; }
 .cm-gm { justify-content: center; gap: 6px; text-decoration: none; }
 :root[data-theme="dark"] .est-l.stn.main, :root[data-theme="dark"] .est-l.exit { background: #0c6b3a; color: #fff; }
+
+/* furnish drawer: a dense catalogue grouped by room, and what's in the flat */
+.fur-tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.fur-tabs button { padding: 0 0 9px; margin-bottom: -1px; font: inherit; font-size: 13px; font-weight: 500; color: var(--muted); background: none; border: 0; border-bottom: 1.5px solid transparent; cursor: pointer; }
+.fur-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.fur-tabs .num { font-size: 11px; color: var(--muted); margin-left: 3px; }
+#fur-cat > .search { margin-bottom: 6px; }
+.flist { display: flex; flex-direction: column; }
+.fgrp { margin: 14px 0 4px; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.fgrp.row { display: flex; align-items: center; gap: 8px; text-transform: none; letter-spacing: 0; font-size: 12.5px; color: var(--ink); border-top: 1px solid var(--line); padding-top: 12px; margin-top: 10px; }
+.fgrp.row:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+.fgrp.row span { font-weight: 500; }
+.fgrp.row small { color: var(--muted); font-size: 11px; }
+.fgrp.row .linkbtn { margin-left: auto; font: inherit; font-size: 12px; font-weight: 500; color: var(--accent); background: none; border: 0; cursor: pointer; padding: 0; }
+.fgrp.row .linkbtn:hover { text-decoration: underline; text-underline-offset: 3px; }
+.frow { display: grid; grid-template-columns: 40px 1fr 18px; align-items: center; gap: 12px; width: 100%; padding: 6px 8px; margin: 0 -8px; width: calc(100% + 16px); border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.frow:hover, .frow.on { background: var(--surface-2); }
+.frow.on { box-shadow: inset 2px 0 0 var(--accent); }
+.frow .th { width: 40px; height: 40px; border-radius: 6px; background: var(--surface-2); display: grid; place-items: center; overflow: hidden; }
+.frow:hover .th { background: var(--surface); }
+.frow .th svg { width: 34px; height: 34px; }
+.frow .tx { display: flex; flex-direction: column; min-width: 0; }
+.frow .tx b { font-weight: 500; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.frow .tx small { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: -.02em; }
+.frow .tx small em { font-family: var(--font); font-style: normal; color: var(--accent); }
+.frow .add { color: var(--muted); }
+.frow:hover .add { color: var(--ink); }
+.frow.mine { grid-template-columns: 1fr 28px; padding: 0 8px 0 0; }
+.frow.mine .tx2 { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; padding: 6px 0 6px 8px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.frow.mine .iconbtn { width: 28px; height: 28px; }
+.fur-none { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+.fur-empty { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-radius: 8px; background: var(--accent-weak); margin-bottom: 10px; }
+.fur-empty p { margin: 0; font-size: 13px; }
+#fur-cat .more { margin-top: 12px; }
 </style>
 </head><!--shell-->
 <body><!--shell-->
@@ -1603,6 +1637,12 @@ function uid() { return 'i' + Date.now().toString(36) + Math.random().toString(3
 const $ = (s, r = document) => r.querySelector(s);
 const money = n => 'S$' + Math.round(n).toLocaleString('en-SG');
 const mmf = n => Math.round(n).toLocaleString('en-SG');
+const HGT = { bed_king: 1000, bed_queen: 1000, bed_ss: 900, bed_single: 900, bedside: 550, dresser: 750, wardrobe: 2000, cot: 900, sofa3: 850, sofa2: 850, armchair: 800, coffee: 420, tvc: 500, rug: 10,
+  dining4: 750, dining6: 750, sideboard: 800, bookshelf: 1800, plant: 1200, desk: 750, ochair: 1050, fridge: 1800, washer: 850, dryer: 850, island: 900, stool: 750, hob: 900, sink: 900, toilet: 780,
+  shower: 2000, bi_wardrobe: 2400, bi_kbase: 900, bi_ktop: 700, bi_shoe: 1000, bi_tv: 450, bi_desk: 750, bi_shelf: 2000, bi_vanity: 850, bi_seat: 450, bed_storage: 1000, bed_bunk: 1600, bench: 450,
+  tv_wall: 840, console: 800, floorlamp: 1600, piano: 1250, desk_stand: 1200, dishwasher: 820, bi_tall: 2100, washstack: 1700, dry_rack: 100, ac_cond: 600, heater: 900 }; // typical heights, mm
+const itemH = it => +it.h || CAT[it.type].h || HGT[it.type] || 750;
+const cmSize = (w, d, h) => `${Math.round(w / 10)} × ${Math.round(d / 10)}${h ? ' × ' + Math.round(h / 10) : ''} cm`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ls = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -1714,10 +1754,12 @@ if (hot && hot.snapshot) { try { hot.snapshot(() => ({ state: S })); } catch (e)
 const SQFT = 10.7639;
 function fmtArea(m2) { return (typeof UI !== 'undefined' && UI.units === 'm') ? `${m2.toFixed(1)} m²` : `${Math.round(m2 * SQFT).toLocaleString('en-SG')} sq ft`; }
 const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-const UI = { sel: null, tool: null, main: '3d', cat: 'All', q: '', show: { dims: true, grid: false, furn: true, snap: true, labels: true, elec: true }, measure: null, cam: 'orbit', low: false, menu: null, hintOff: false, finRoom: 'liv', layer: 'layout', walls: 'auto', units: 'ft', seen: {}, tod: 'day', hour: 11, month: new Date().getMonth(), pov: 'third', char: { kind: 'm', m: 177, f: 170 } };
-try { const u = JSON.parse(ls.get(KEY_UI) || '{}'); if (u.show) Object.assign(UI.show, u.show); if (u.hintOff) UI.hintOff = true; if (u.main === '2d') UI.main = '2d'; if (u.planLook === 'drawing') UI.planLook = 'drawing'; if (['day', 'sunset', 'night'].includes(u.tod)) { UI.tod = u.tod; UI.hour = { day: 11, sunset: 18.75, night: 21 }[u.tod]; } if (u.hour >= 6 && u.hour <= 23) UI.hour = +u.hour; if (u.month >= 0 && u.month <= 11) UI.month = +u.month; if (u.pov === 'first') UI.pov = 'first'; if (u.ghost) UI.ghost = true; if (['auto', 'full', 'low'].includes(u.walls)) UI.walls = u.walls; if (u.units === 'm') UI.units = 'm'; if (u.look === 'fast') UI.look = 'fast'; if (u.seen && typeof u.seen === 'object') UI.seen = u.seen; UI.low = UI.walls === 'low'; if (u.char && (u.char.kind === 'm' || u.char.kind === 'f')) UI.char = { kind: u.char.kind, m: Math.min(220, Math.max(100, +u.char.m || 177)), f: Math.min(220, Math.max(100, +u.char.f || 170)) }; } catch (e) {}
+const UI = { theme: 'light', sel: null, tool: null, main: '3d', cat: 'All', q: '', show: { dims: true, grid: false, furn: true, snap: true, labels: true, elec: true }, measure: null, cam: 'orbit', low: false, menu: null, hintOff: false, finRoom: 'liv', layer: 'layout', walls: 'auto', units: 'ft', seen: {}, tod: 'day', hour: 11, month: new Date().getMonth(), pov: 'third', char: { kind: 'm', m: 177, f: 170 } };
+try { const u = JSON.parse(ls.get(KEY_UI) || '{}'); if (u.show) Object.assign(UI.show, u.show); if (u.hintOff) UI.hintOff = true; if (u.main === '2d') UI.main = '2d'; if (u.planLook === 'drawing') UI.planLook = 'drawing'; if (['light', 'dark', 'auto'].includes(u.theme)) UI.theme = u.theme; if (['day', 'sunset', 'night'].includes(u.tod)) { UI.tod = u.tod; UI.hour = { day: 11, sunset: 18.75, night: 21 }[u.tod]; } if (u.hour >= 6 && u.hour <= 23) UI.hour = +u.hour; if (u.month >= 0 && u.month <= 11) UI.month = +u.month; if (u.pov === 'first') UI.pov = 'first'; if (u.ghost) UI.ghost = true; if (['auto', 'full', 'low'].includes(u.walls)) UI.walls = u.walls; if (u.units === 'm') UI.units = 'm'; if (u.look === 'fast') UI.look = 'fast'; if (u.seen && typeof u.seen === 'object') UI.seen = u.seen; UI.low = UI.walls === 'low'; if (u.char && (u.char.kind === 'm' || u.char.kind === 'f')) UI.char = { kind: u.char.kind, m: Math.min(220, Math.max(100, +u.char.m || 177)), f: Math.min(220, Math.max(100, +u.char.f || 170)) }; } catch (e) {}
+applyTheme();
 UI.seen = UI.seen || {}; if (!UI.seen.v3) { UI.show.elec = false; UI.seen.v3 = 1; }
-function saveUI() { ls.set(KEY_UI, JSON.stringify({ show: UI.show, hintOff: UI.hintOff, main: UI.main, tod: UI.tod, hour: UI.hour, month: UI.month, pov: UI.pov, char: UI.char, ghost: !!UI.ghost, walls: UI.walls, units: UI.units, seen: UI.seen, look: UI.look, planLook: UI.planLook })); }
+function saveUI() { ls.set(KEY_UI, JSON.stringify({ show: UI.show, hintOff: UI.hintOff, main: UI.main, tod: UI.tod, hour: UI.hour, month: UI.month, pov: UI.pov, char: UI.char, ghost: !!UI.ghost, walls: UI.walls, units: UI.units, seen: UI.seen, look: UI.look, planLook: UI.planLook, theme: UI.theme })); }
+function applyTheme() { const t = UI.theme || 'light'; if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; } // light unless you choose otherwise
 function validateSel() {
   if (!UI.sel) return;
   if (UI.sel.kind === 'item' && !S.items.find(i => i.id === UI.sel.id)) UI.sel = null;
@@ -2000,6 +2042,8 @@ function fitView() {
   const r = svg.getBoundingClientRect(), W = r.width || 800, Hh = r.height || 600;
   // keep the drawing clear of the floating chrome when the plan is the main view
   const phone = W < 760, land = !phone && Hh < 500, pad = isMini() ? [0, 0, 0, 0] : phone ? [150, 12, 150, 12] : land ? [56, 16, 16, 70] : [76, 56, 84, 104]; // top, right, bottom, left (px)
+  if (!phone && !land && !isMini()) { const app = $('#app'); if (app.classList.contains('drawer-open')) pad[3] = 104 + 360; if (app.classList.contains('insp-on')) pad[1] = 56 + 316; }
+  if (phone && !isMini() && $('#app').classList.contains('drawer-open')) { const dt = $('#drawer').getBoundingClientRect().top; if (dt > r.top + 160) pad[2] = Math.max(pad[2], r.bottom - dt + 12), pad[0] = 70; } // phone: the plan sits above the sheet // keep the flat clear of the open drawer and inspector
   const aw = Math.max(50, W - pad[1] - pad[3]), ah = Math.max(50, Hh - pad[0] - pad[2]);
   const k = Math.max(box.w / aw, box.h / ah);
   VB.w = W * k; VB.h = Hh * k;
@@ -3795,6 +3839,7 @@ function renderTC() {
   let v = '';
   if (UI.viewOpen) {
     v += segRow('Compare', [['data-ba="before"', 'Before', UI.before], ['data-ba="after"', 'After', !UI.before]]).replace('class="vrow2"', 'class="vrow2 ph-row"');
+    v += segRow('Theme', [['data-theme-set="light"', 'Light', (UI.theme || 'light') === 'light'], ['data-theme-set="dark"', 'Dark', UI.theme === 'dark'], ['data-theme-set="auto"', 'Device', UI.theme === 'auto', 'Match your device’s light or dark setting']]);
     if (mode === 'plan') {
       v += segRow('Plan', [['data-planlook="real"', 'Realistic', UI.planLook !== 'drawing', 'A top-down render of your flat'], ['data-planlook="drawing"', 'Drawing', UI.planLook === 'drawing', 'A clean architectural drawing']]);
       v += `<div class="vrow2"><span>Dimensions</span>${sw(UI.show.dims, 'data-tc="dims"', 'Dimensions')}</div><div class="vrow2"><span>Electrical points</span>${sw(UI.show.elec, 'data-tc="elec"', 'Electrical points')}</div><div class="vrow2"><span>500 mm grid</span>${sw(UI.show.grid, 'data-tc="grid"', 'Grid')}</div><div class="vrow2"><span>Snap to walls</span>${sw(UI.show.snap, 'data-tc="snap"', 'Snap')}</div>`;
@@ -3835,6 +3880,7 @@ $('#tc').addEventListener('click', e => {
     renderTC(); return; }
   if (e.target.closest('[data-tc="view"]')) { UI.viewOpen = !UI.viewOpen; renderTC(); return; }
   const ly = e.target.closest('[data-layer]'); if (ly) { UI.layer = ly.dataset.layer; setTimeout(ppSync); svg.classList.toggle('layer-hack', UI.layer === 'hack'); svg.classList.toggle('layer-elec', UI.layer === 'elec'); if (UI.layer === 'elec') UI.show.elec = true; renderPlan(); sync3D(); renderTC(); renderHint(); return; }
+  const th = e.target.closest('[data-theme-set]'); if (th) { UI.theme = th.dataset.themeSet; saveUI(); applyTheme(); renderTC(); if (typeof renderAll === 'function') renderAll(); if (V3.ready) requestRender(); return; }
   const pl = e.target.closest('[data-planlook]'); if (pl) { UI.planLook = pl.dataset.planlook; saveUI(); renderTC(); ppSync(); return; }
   const lk = e.target.closest('[data-look]'); if (lk) { if ((UI.look === 'fast') !== (lk.dataset.look === 'fast')) { UI.look = lk.dataset.look; saveUI(); texMatCache.clear(); sync3D(); applyTOD(); renderer.shadowMap.needsUpdate = true; requestRender(); syncVignette(); } renderTC(); return; }
   const wl = e.target.closest('[data-walls]'); if (wl) { UI.walls = wl.dataset.walls; UI.low = UI.walls === 'low'; saveUI(); sync3D(); setScenery(); requestRender(); renderTC(); return; }
@@ -4030,7 +4076,7 @@ function renderInsp() {
     <div class="insp-sec"><p class="vtitle">Size, mm</p><div class="insp-dims">
       <label><span>Width</span><input type="number" inputmode="numeric" id="in-w" min="100" step="10" value="${Math.round(it.w)}"></label>
       <label><span>Depth</span><input type="number" inputmode="numeric" id="in-d" min="100" step="10" value="${Math.round(it.d)}"></label>
-      <label><span>Height</span><input type="number" inputmode="numeric" id="in-h" min="10" step="10" value="${Math.round(it.h || t.h || 750)}"></label></div>
+      <label><span>Height</span><input type="number" inputmode="numeric" id="in-h" min="10" step="10" value="${Math.round(itemH(it))}"></label></div>
       <div class="insp-rot"><label><span>Angle</span><input id="in-rot" value="${it.rot}°" readonly></label><button class="btn sm" data-in="rotl" title="Rotate left (Shift+R)"><svg class="ic sm"><use href="#i-rotl"/></svg>90°</button><button class="btn sm" data-in="rotr" title="Rotate right (R)"><svg class="ic sm"><use href="#i-rotr"/></svg>90°</button></div></div>
     ${t.under || t.elec ? '' : `<div class="insp-sec"><p class="vtitle">Space around it, mm</p><div class="insp-sa">${cell('t', 't')}${cell('l', 'l')}<i class="sa-box"></i>${cell('r', 'r')}${cell('b', 'b')}</div><p class="insp-note">To the nearest wall or furniture. Under 600 is hard to walk past; 800 is comfortable.</p></div>`}
     ${set ? `<div class="insp-sec"><p class="vtitle">${set === 'fabric' ? 'Fabric' : set === 'lam' ? 'Laminate' : set === 'wood' ? 'Wood' : 'Colour'}</p><span class="swatches">${SWATCHES[set].map(([n, c]) => `<button class="sw" data-col="${c}" title="${esc(n)}" aria-label="${esc(n)}" aria-pressed="${(it.col || '') === c}" style="background:${c}"></button>`).join('')}</span></div>` : ''}
@@ -4051,7 +4097,7 @@ $('#insp').addEventListener('change', e => {
   const it = selItem(); if (!it) return; const id = e.target.id, v = +e.target.value;
   if (id === 'in-w') return mutate(() => { const f = fp(it), cx = f.x + f.w / 2, cy = f.y + f.h / 2; it.w = Math.max(100, v || it.w); const g = fp(it); it.x = cx - g.w / 2; it.y = cy - g.h / 2; });
   if (id === 'in-d') return mutate(() => { const f = fp(it), cx = f.x + f.w / 2, cy = f.y + f.h / 2; it.d = Math.max(100, v || it.d); const g = fp(it); it.x = cx - g.w / 2; it.y = cy - g.h / 2; });
-  if (id === 'in-h') return mutate(() => { it.h = Math.max(10, v || it.h || 750); });
+  if (id === 'in-h') return mutate(() => { it.h = Math.max(10, v || itemH(it)); });
   if (id === 'in-swap' && e.target.value) { const k = e.target.value, c = CAT[k]; return mutate(() => { const f = fp(it), cx = f.x + f.w / 2, cy = f.y + f.h / 2; it.type = k; it.w = c.w; it.d = c.d; delete it.h; delete it.label; const g = fp(it); it.x = cx - g.w / 2; it.y = cy - g.h / 2; snapItem(it); }); }
 });
 window.addEventListener('resize', () => { if (UI.sel) renderInsp(); });
@@ -4106,7 +4152,8 @@ $('#drawer-close').onclick = closeTool;
 const body = $('#drawer-body');
 function renderDrawer() {
   const open = UI.tool && UI.tool !== 'measure';
-  $('#drawer').hidden = !open; $('#app').classList.toggle('drawer-open', !!open);
+  const was = $('#app').classList.contains('drawer-open'); $('#drawer').hidden = !open; $('#app').classList.toggle('drawer-open', !!open);
+  if (was !== !!open && UI.main === '2d') requestAnimationFrame(() => requestAnimationFrame(fitView)); // make room for the drawer
   if (!open) return;
   $('#drawer-title').textContent = TOOL_TITLES[UI.tool];
   const st = body.scrollTop, same = body.dataset.tool === UI.tool;
@@ -4120,7 +4167,11 @@ function renderDrawer() {
 const KEY_MY = 'bto74a.myitems';
 function myItems() { try { const a = JSON.parse(ls.get(KEY_MY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function furnishShell() {
-  return `<details class="more" id="add-own"${UI.addOpen ? ' open' : ''}><summary><svg class="ic sm" style="vertical-align:-3px"><use href="#i-plusbox"/></svg> Add your own item (any size)</summary>
+  return `<div class="fur-tabs" role="tablist"><button role="tab" data-furtab="flat" aria-selected="${UI.furTab === 'flat'}">In this flat <span class="num" id="fur-n"></span></button><button role="tab" data-furtab="cat" aria-selected="${UI.furTab !== 'flat'}">Catalogue</button></div>
+    <div id="fur-cat"${UI.furTab === 'flat' ? ' hidden' : ''}>
+    <label class="search"><svg class="ic sm"><use href="#i-search"/></svg><input id="cat-q" type="search" placeholder="Search: sofa, fridge, cot…" value="${esc(UI.q)}" aria-label="Search catalogue"></label>
+    <div class="flist" id="cat-list"></div>
+    <details class="more" id="add-own"${UI.addOpen ? ' open' : ''}><summary><svg class="ic sm" style="vertical-align:-3px"><use href="#i-plusbox"/></svg> Add your own item (any size)</summary>
     <form class="addform" id="own-form" style="margin-top:10px" novalidate>
       <label class="field full">Name<input class="input" id="own-name" maxlength="40" placeholder="e.g. 3-seat sofa from the showroom" required></label>
       <label class="field">Width (mm)<input class="input" id="own-w" type="number" inputmode="numeric" min="50" placeholder="2000" required></label>
@@ -4130,23 +4181,39 @@ function furnishShell() {
       <p class="hint full" id="own-err" hidden></p>
       <div class="btnrow full"><button class="btn primary sm" type="submit">Add to plan</button><span class="hint">Also saved under My items.</span></div>
     </form></details>
-    <label class="search"><svg class="ic sm"><use href="#i-search"/></svg><input id="cat-q" type="search" placeholder="Search beds, sofas, cabinets…" value="${esc(UI.q)}" aria-label="Search catalogue"></label>
-    <div class="chips" id="cat-chips" role="group" aria-label="Category"></div>
-    <div class="cards" id="cat-list"></div>
-    <p class="hint">Click to place an item in the middle of your view, or drag it into a room. Sizes are width × depth in mm. Built-in carpentry is priced per metre run.</p>`;
+    <p class="hint">Click to place an item, or drag it into a room. Sizes are width × depth × height.</p></div>
+    <div id="fur-flat"${UI.furTab === 'flat' ? '' : ' hidden'}></div>`;
 }
+const CAT_ORDER = ['Bedroom', 'Living & dining', 'Study', 'Kitchen & yard', 'Bath', 'Built-in', 'Electrical'];
 function renderCatalogue() {
-  const chips = $('#cat-chips'), list = $('#cat-list'); if (!chips) return;
-  chips.innerHTML = CATS.map(c => `<button class="chip" data-cat="${esc(c)}" aria-pressed="${UI.cat === c}">${esc(c)}</button>`).join('');
-  const q = UI.q.trim().toLowerCase();
-  const mine = myItems().filter(m => (UI.cat === 'All' || UI.cat === 'My items') && (!q || m.label.toLowerCase().includes(q)));
-  const items = Object.entries(CAT).filter(([k, t]) => !t.custom && (UI.cat === 'All' || t.cat === UI.cat || ALSO_IN[k] === UI.cat) && (!q || t.name.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q)));
-  const mineHTML = mine.map((m, i) => `<div class="icard" style="position:relative"><button data-addmine="${i}" title="Add ${esc(m.label)}" style="text-align:left;display:flex;flex-direction:column;gap:2px"><span class="thumb"><svg viewBox="-60 -60 ${m.w + 120} ${m.d + 120}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g class="item" style="--furn:color-mix(in srgb, ${m.col} 62%, var(--paper))">${DRAW.custom(m.w, m.d, m)}</g></svg></span><span class="tag">My item</span><span class="nm">${esc(m.label)}</span><span class="mt">${mmf(m.w)} × ${mmf(m.d)} × ${mmf(m.h)}</span></button><button class="iconbtn" data-delmine="${i}" aria-label="Remove ${esc(m.label)} from My items" title="Remove from My items" style="position:absolute;top:6px;right:6px;width:28px;height:28px"><svg class="ic sm"><use href="#i-close"/></svg></button></div>`).join('');
-  if (UI.cat === 'My items' && !mine.length) { list.innerHTML = '<p class="hint" style="grid-column:1/-1">Nothing here yet. Use “Add your own item” above to enter any product’s width, depth and height.</p>'; return; }
-  list.innerHTML = mineHTML + (items.length ? items.map(([k, t]) => `<button class="icard" draggable="true" data-add="${k}" title="Add ${esc(t.name)}">
-      <span class="thumb">${thumb(k)}</span>${t.rate ? '<span class="tag">Built-in</span>' : ''}<span class="nm">${esc(t.name)}</span>
-      <span class="mt">${t.elec ? esc(CAT_ELEC_NOTE[t.elec]) : mmf(t.w) + ' × ' + mmf(t.d) + ' mm'}</span></button>`).join('')
-    : (mine.length ? '' : `<p class="hint" style="grid-column:1/-1">Nothing matches “${esc(UI.q)}”. Try “bed”, “cabinet” or “table”, or add your own item.</p>`));
+  const list = $('#cat-list'); if (!list) return;
+  const nFurn = S.items.filter(i => { const t = CAT[i.type]; return t && !t.elec; }).length, nEl = $('#fur-n'); if (nEl) nEl.textContent = nFurn;
+  renderFlatList();
+  const q = UI.q.trim().toLowerCase(), hit = (...a) => !q || a.some(x => x && x.toLowerCase().includes(q));
+  const row = (k, t) => `<button class="frow" draggable="true" data-add="${k}" title="Add ${esc(t.name)}"><span class="th">${thumb(k)}</span><span class="tx"><b>${esc(t.name)}</b><small>${t.elec ? esc(CAT_ELEC_NOTE[t.elec]) : cmSize(t.w, t.d, t.h || HGT[k])}</small></span><svg class="ic sm add"><use href="#i-plus"/></svg></button>`;
+  const mine = myItems().map((m, i) => [m, i]).filter(([m]) => hit(m.label));
+  let html = mine.length ? `<p class="fgrp">My items</p>` + mine.map(([m, i]) => `<div class="frow mine"><button class="tx2" data-addmine="${i}" title="Add ${esc(m.label)}"><span class="th"><svg viewBox="-60 -60 ${m.w + 120} ${m.d + 120}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g class="item" style="--furn:color-mix(in srgb, ${m.col} 62%, var(--paper))">${DRAW.custom(m.w, m.d, m)}</g></svg></span><span class="tx"><b>${esc(m.label)}</b><small>${cmSize(m.w, m.d, m.h)}</small></span></button><button class="iconbtn" data-delmine="${i}" aria-label="Remove ${esc(m.label)} from My items" title="Remove from My items"><svg class="ic sm"><use href="#i-close"/></svg></button></div>`).join('') : '';
+  CAT_ORDER.forEach(c => { const items = Object.entries(CAT).filter(([k, t]) => !t.custom && t.cat === c && hit(t.name, t.cat)); if (items.length) html += `<p class="fgrp">${esc(c)}</p>` + items.map(([k, t]) => row(k, t)).join(''); });
+  list.innerHTML = html || `<p class="hint">Nothing matches “${esc(UI.q)}”. Try “bed”, “cabinet” or “table”, or add your own item below.</p>`;
+}
+function itemRoom(it) { const f = fp(it); return roomAt(f.x + f.w / 2, f.y + f.h / 2); }
+function renderFlatList() { // what is in the flat now, room by room; empty rooms can be furnished in one tap
+  const el = $('#fur-flat'); if (!el || el.hidden) return;
+  const furn = S.items.filter(i => CAT[i.type] && !CAT[i.type].elec), nElec = S.items.length - furn.length, by = new Map();
+  furn.forEach(it => { const r = itemRoom(it), k = r ? r.id : '_'; (by.get(k) || by.set(k, []).get(k)).push(it); });
+  const starter = starterItems().filter(i => !CAT[i.type].elec);
+  const rooms = ROOMS.filter(r => !r.ledge).map(r => [r.id, r.name]).concat(by.has('_') ? [['_', 'Elsewhere']] : []);
+  el.innerHTML = (isEmptyFlat() ? `<div class="fur-empty"><p>Your flat is empty.</p><button class="btn primary sm" data-hint="furnish">Furnish it for me</button></div>` : '') + rooms.map(([id, name]) => {
+    const list = by.get(id) || [], canFill = id !== '_' && starter.some(i => { const r = itemRoom(i); return r && r.id === id; });
+    if (!list.length && !canFill) return '';
+    return `<div class="fgrp row"><span>${esc(name)}</span><small class="num">${list.length || ''}</small>${!list.length ? `<button class="linkbtn" data-furroom="${id}">Furnish this room</button>` : ''}</div>` +
+      (list.length ? list.map(it => `<button class="frow${UI.sel && UI.sel.id === it.id ? ' on' : ''}" data-selitem="${it.id}"><span class="th">${it.type === 'custom' ? '' : thumb(it.type)}</span><span class="tx"><b>${esc(it.label || CAT[it.type].name)}</b><small>${cmSize(it.w, it.d, itemH(it))}${BAD.get(it.id) ? ' · <em>needs space</em>' : ''}</small></span></button>`).join('') : `<p class="fur-none">Empty</p>`);
+  }).join('') + (nElec ? `<p class="hint">Plus ${nElec} electrical point${nElec > 1 ? 's' : ''}. Choose the Electrical layer in View to see them.</p>` : '');
+}
+function furnishRoom(id) {
+  const add = starterItems().filter(i => !CAT[i.type].elec && (r => r && r.id === id)(itemRoom(i)));
+  if (!add.length) return; mutate(() => { S.items = S.items.concat(add); UI.sel = null; });
+  toast(`${ROOM_BY[id] ? ROOM_BY[id].name : 'Room'} furnished with ${add.length} item${add.length > 1 ? 's' : ''}. Undo takes it back.`, 3500);
 }
 
 /* Finishes */
@@ -4241,7 +4308,10 @@ function renderBadge() {
 body.addEventListener('click', e => {
   const b = e.target.closest('button, [data-wsel]'); if (!b) return;
   const r = UI.finRoom;
-  if (b.dataset.cat) { UI.cat = b.dataset.cat; return renderCatalogue(); }
+  if (b.dataset.furtab) { UI.furTab = b.dataset.furtab; saveUI(); body.querySelectorAll('[data-furtab]').forEach(x => x.setAttribute('aria-selected', x === b)); $('#fur-cat').hidden = UI.furTab === 'flat'; $('#fur-flat').hidden = UI.furTab !== 'flat'; return renderCatalogue(); }
+  if (b.dataset.furroom) return furnishRoom(b.dataset.furroom);
+  if (b.dataset.selitem) { const it = S.items.find(i => i.id === b.dataset.selitem); if (it) select({ kind: 'item', id: it.id }); return renderCatalogue(); }
+  if (b.dataset.hint === 'furnish') { furnishForMe(); return; }
   if (b.dataset.add) return coarse ? addItem(b.dataset.add) : startPlacing(b.dataset.add);
   if (b.dataset.owncol) { body.querySelectorAll('[data-owncol]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
   if (b.dataset.addmine) { const m = myItems()[+b.dataset.addmine]; if (m) addCustom(m); return; }
@@ -4727,6 +4797,7 @@ function renderAll() {
   if (typeof renderJoy === 'function') renderJoy();
   renderPlan(); renderTop(); renderSelBar(); renderHint();
   if (UI.tool && UI.tool !== 'furnish' && UI.tool !== 'measure') renderDrawer();
+  if (UI.tool === 'furnish') { renderFlatList(); const n = $('#fur-n'); if (n) n.textContent = S.items.filter(i => CAT[i.type] && !CAT[i.type].elec).length; }
   if (UI.menu) renderMenu();
   sync3D();
 }
