@@ -53,10 +53,10 @@ The 3D model fills the screen, and the controls float on top of it so they don't
   - **Building info.** Hover over any building (tap on a touch screen) to highlight it and see its name or block number, number of floors, the year it was finished, and how far it is from your flat. The estate's own blocks show their floors and number of units.
   - **See the view from my living room.** This puts you at your living-room window on the 25th floor. Drag to look around. The card says what's straight ahead and how far away it is: for #25-509, looking NNW, the corner of Blk 75A is about 20 m away, which matches the site plan.
 - **Theme.** The app is light by default. **View › Theme** switches to Dark, or to Device to follow your phone or computer.
-- **Furnish it for me.** An empty flat shows a **Furnish it for me** button that adds the example layout in one go. Undo takes it back, and **File › Reset** always returns the bare flat.
+- **Furnish it for me.** An empty flat shows a **Furnish it for me** button that adds the example layout in one go. Undo takes it back, and **File › Reset** always returns the bare flat. The example layout passes every layout check: no blocked doors or doorways, no overlaps, and walkways of at least 600 mm.
 - **Furnish.** The **Catalogue** tab is a compact list grouped by room, with search and sizes as width × depth × height in cm. **In this flat** lists what's placed in each room: tap a row to select that piece, or **Furnish this room** to fill an empty room with the example furniture.
 - **Inspector.** On a computer, selecting a piece of furniture opens a panel on the right. It has exact width, depth and height, rotation, a diagram of the space around the piece (red under 600 mm, amber under 800 mm), colours, and **Swap for** a similar item in the same spot.
-- **Realistic plan.** The 2D plan is rendered top-down from the 3D model, with real materials, furniture and soft shadows. Door leaves and swing arcs are drawn over the render. **View › Plan › Drawing** brings back the line drawing.
+- **Realistic plan.** The 2D plan is rendered top-down from the 3D model, with real materials, furniture and soft shadows. Door leaves and swing arcs are drawn over the render. Wall cabinets and the cooker hood sit above the cut, as on an architect's plan: the hob, sink and worktop show beneath them, and wall cabinets are outlined dashed. **View › Plan › Drawing** brings back the line drawing.
 - **Design options.** Click the house name at the top left to keep several complete versions of the flat (Option A, B, C…). Each has its own layout and finishes. You can duplicate, rename or delete them, and **Compare** them side by side.
 - **Before / After.** One switch (or the **B** key) flips between the flat as handed over and your design. The Before view is read-only and is highlighted while it's on.
 - **Electrical layout.** Electrical symbols stay off the plan until you choose the **Electrical** layer, switch them on in View, or add an electrical item. Place ceiling lights, downlights, pendants, fans, power points, data points, switches and aircon units. They show as standard symbols on the plan and appear in 3D.
@@ -83,7 +83,7 @@ The 3D model fills the screen, and the controls float on top of it so they don't
   The main bedroom's west wall (450 mm) and the living room's east wall have no windows. The east wall is the party wall with unit 511. The brochure gives no sill or head heights, so the heights above are typical HDB values.
 
   In 3D they have dark aluminium frames with tinted glass, mullions about every 0.7 m, a top-hung transom and, on the W1 windows, a fixed lower panel, so a W1 reads as a 3 × 3 grid. The neighbouring blocks and sky show through them in every 3D view, not only in Walk. In the 3D overview they are drawn only through the glass (a stencil mask), so the flat still sits on a clean stage. Bathrooms get no curtains.
-- **Doors.** Bedroom doors swing. Both bathrooms have bi-fold doors, as in the brochure ("Bathroom/ WC: laminated UPVC folding door"), drawn as a folded V on the plan. Every doorway has jambs and a header the full depth of the wall, so there are no slits beside the frames.
+- **Doors.** Bedroom doors swing. Both bathrooms have bi-fold doors, as in the brochure ("Bathroom/ WC: laminated UPVC folding door"), drawn as a folded V on the plan. The service yard door is aluminium-framed glass and the household shelter door is metal, as the brochure specifies. Every doorway has jambs and a header the full depth of the wall, so there are no slits beside the frames.
 - **Share by link.** **File → Share a link** creates a short link to the exact design, using the system share sheet on phones. Opening it adds the design as a new option.
 - **Character.** Walk as a man (177 cm) or a woman (170 cm). Both heights can be edited, and first person uses that person's eye level. The figure is modelled with a shaped torso, tapered legs, arms that swing as you walk, shoes and hair, and is scaled to the chosen height.
 - **Bare house.** The flat as handed over, with no furniture and nothing changed, is always available. Use File → Reset to bare house, the pinned row in Versions & history, or a new "Bare house" design option. All of these can be undone.
@@ -97,8 +97,9 @@ The 3D model fills the screen, and the controls float on top of it so they don't
   - The common corridor and lift lobby outside the front door can be walked, and you can't step off the edge.
 - **Versions and history.** Your design saves continuously on each device. Under **File → Versions & history** you can save named versions of each design option. A safety copy is kept automatically just before any reset or restore.
 - **Doors.** Tap any door in 2D or 3D to open or close it, or use the all-doors button.
-- **Layout checks.** The **Checks** tool flags three problems (walls count, so furniture in the next room is never reported as too close), and a badge shows the count:
+- **Layout checks.** The **Checks** tool flags four problems (walls count, so furniture in the next room is never reported as too close), and a badge shows the count:
   - furniture that stops a door from opening (the blocked swing shows red on the plan);
+  - furniture standing in a doorway, up to 300 mm either side of the wall, even where the door swings the other way;
   - overlapping items;
   - walkways under 600 mm.
 
