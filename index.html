@@ -907,7 +907,8 @@ input[type=range].hour::-moz-range-thumb { width: 18px; height: 18px; border-rad
 /* realistic plan: the render sits under a see-through SVG that still takes every click and drag */
 .app.pp-on .mini { display: none !important; }
 #plan.photo { background: transparent !important; }
-#plan.photo #g-floor, #plan.photo #g-paint, #plan.photo #g-grid, #plan.photo #g-ledge, #plan.photo .win-glass, #plan.photo .win-line, #plan.photo .door-leaf, #plan.photo .door-arc { opacity: 0; }
+#plan.photo #g-floor, #plan.photo #g-paint, #plan.photo #g-grid, #plan.photo #g-ledge, #plan.photo .win-glass, #plan.photo .win-line { opacity: 0; }
+#plan.photo .door-arc { stroke: #6f6a60; opacity: .8; } /* door swings stay readable over the render */
 #plan.photo .wall rect { fill: #f6f4ef; stroke: #b9b5ac; stroke-width: .8px; }
 #plan.photo .wall:hover rect { fill: #fff; stroke: var(--accent); }
 #plan.photo .wall.sel rect { stroke: var(--accent); stroke-width: 2px; }
@@ -3430,6 +3431,8 @@ function estNearList() { if (EST.near) { const l = EST.near.filter(n => n.kind !
 function renderEstCard(target) {
   const el = target || $('#est-card'); if (!el) return;
   const st = sunState(UI.month, UI.hour), s = st.sp, rooms = [...new Set(st.lit.map(f => f.room && f.room.name).filter(Boolean))], blocked = [...new Set(st.shaded.map(f => f.by.name.replace(/,.*/, '')))];
+  const byBlk = {}; st.shaded.forEach(f => { const b = f.by.name.replace(/, (.*)$/, ' ($1)'), r = f.room ? f.room.name : 'a window'; (byBlk[b] = byBlk[b] || new Set()).add(r); });
+  const shadeTxt = s.el > 2 ? Object.entries(byBlk).map(([b, set]) => { const r = [...set]; return ` ${r.map(esc).join(' and ')} ${r.length > 1 ? 'face' : 'faces'} the sun but ${r.length > 1 ? 'are' : 'is'} in the shadow of ${esc(b)}.`; }).join('') : ''; void blocked;
   const pm = []; for (let h = 14; h < 18.5; h += 0.5) if (sunOnWindows(UI.month, h).some(f => f.room && f.room.id === 'liv')) pm.push(h);
   el.innerHTML = `<div class="est-head"><div><h2>${esc(EST_INFO.name)}</h2><p>${EST_INFO.launch} · ${EST_INFO.town} · ${EST_INFO.units} units · 4 blocks</p></div><button class="iconbtn est-fold" data-est="fold" aria-label="Show or hide details"><svg class="ic sm"><use href="#i-chev"/></svg></button></div>
     <div class="est-body">
@@ -3441,7 +3444,7 @@ function renderEstCard(target) {
     <div class="est-tabs" role="tablist">${[['sun', 'Sun'], ['commute', 'Commute'], ['near', 'Nearby'], ['blocks', 'Blocks']].map(([k, t]) => `<button role="tab" data-esttab="${k}" aria-selected="${(EST.tab || 'sun') === k}">${t}</button>`).join('')}</div>
     ${(EST.tab || 'sun') === 'sun' ? `<p class="vtitle" id="est-when">${MONTHS[UI.month]} · ${fmtHour(UI.hour)}</p>
     <div class="sunrow"><select class="input" id="est-month" aria-label="Month">${MONTHS.map((m, i) => `<option value="${i}"${i === UI.month ? ' selected' : ''}>${m}</option>`).join('')}</select><div class="hourwrap"><input type="range" class="hour" id="est-hour" min="6.5" max="20" step="0.25" value="${UI.hour}" aria-label="Time of day" style="--p:${((UI.hour - 6.5) / 13.5 * 100).toFixed(1)}%"><div class="hourticks" aria-hidden="true">${[[7, "7 am"], [12, "Noon"], [17, "5 pm"], [20, "8 pm"]].map(([h, t]) => `<span style="left:calc(11px + (100% - 22px) * ${((h - 6.5) / 13.5).toFixed(3)})">${t}</span>`).join("")}</div></div></div>
-    <p class="est-sun" id="est-suntxt">${s.el > 0 ? `Sun in the <b>${compass(s.az)}</b>, ${Math.round(s.el)}° up. ` : '<b>The sun has set.</b> '}${s.el > 2 ? (rooms.length ? `Direct sun in your <b>${rooms.map(esc).join(', ')}</b>.` : 'No direct sun on your windows.') : ''}${blocked.length ? ` Shaded by ${blocked.map(esc).join(', ')}.` : ''}</p>
+    <p class="est-sun" id="est-suntxt">${s.el > 0 ? `Sun in the <b>${compass(s.az)}</b>, ${Math.round(s.el)}° up. ` : '<b>The sun has set.</b> '}${s.el > 2 ? (rooms.length ? `Direct sun in your <b>${rooms.map(esc).join(', ')}</b>.` : 'No direct sun on your windows.') : ''}${shadeTxt}</p>
     <p class="est-note" id="est-pmtxt">${pm.length ? `Afternoon sun reaches your living room for about ${pm.length / 2} h (2–6:30 pm) this month.` : 'Your living room gets no direct afternoon sun this month.'}</p>` : ''}
     ${EST.tab === 'commute' ? commuteHTML() : ''}
     ${EST.tab === 'near' ? (() => { const all = estNearList(), shown = EST.nearAll ? all : all.slice(0, 5);
@@ -4861,7 +4864,7 @@ function renderAreaPop() {
       <div class="arow sub"><span>A/C ledge</span><span></span><span>${fmtArea(a.ledge)}</span></div>
       <div class="arow tot"><span>Total</span><span></span><span>${fmtArea(a.total)}</span></div></div>
     <div class="vrow2"><span>Units</span><div class="seg"><button data-units="ft" aria-pressed="${UI.units === 'ft'}"><span>sq ft</span></button><button data-units="m" aria-pressed="${UI.units === 'm'}"><span>m²</span></button></div></div>
-    <p class="hint">Rooms are measured to the inside face of the walls: the floor you can actually use. With walls and the A/C ledge they add up to HDB’s ${fmtArea(a.total)}.</p>`;
+    <p class="hint">Rooms are measured to the inside face of the walls: the floor you can actually use. With walls and the A/C ledge they add up to HDB’s ${fmtArea(a.total)}. The brochure gives 89 m² (958 sq ft): 86 m² internal floor area plus the A/C ledge.</p>`;
 }
 $('#keys-pop').addEventListener('click', e => { if (e.target.closest('[data-keysclose]')) $('#keys-pop').hidden = true; });
 $('#area-chip').onclick = () => { const el = $('#area-pop'); el.hidden = !el.hidden; $('#area-chip').setAttribute('aria-expanded', String(!el.hidden)); renderAreaPop(); };
