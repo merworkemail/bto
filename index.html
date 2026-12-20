@@ -1029,6 +1029,20 @@ input[type=range].hour::-moz-range-thumb { width: 18px; height: 18px; border-rad
 .fur-empty { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-radius: 8px; background: var(--accent-weak); margin-bottom: 10px; }
 .fur-empty p { margin: 0; font-size: 13px; }
 #fur-cat .more { margin-top: 12px; }
+
+.est-around { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.est-around button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 9px 10px; border: 0; border-left: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.est-around button:first-child { border-left: 0; }
+.est-around button:hover { background: var(--surface-2); }
+.est-around small { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.est-around b { font-family: var(--mono); font-weight: 500; font-size: 15px; letter-spacing: -.02em; }
+.est-around i, .est-near i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.est-around .k-mrt { background: #009645; } .est-around .k-food { background: #c0782d; } .est-around .k-shop { background: #4d76a8; }
+.est-near b { display: flex; flex-direction: column; align-items: flex-end; }
+.est-near b small { font-size: 10.5px; font-weight: 400; color: var(--muted); }
+.est-noise { display: flex; gap: 8px; align-items: flex-start; }
+.est-noise svg { flex: none; margin-top: 2px; }
+.est-near .k-school { background: #7a5c99; } .est-near .k-health { background: #b42318; } .est-near .k-civic { background: #7d8640; } .est-near .k-bus { background: #2f6c8d; } .est-near .k-park { background: #4f8a62; }
 </style>
 </head><!--shell-->
 <body><!--shell-->
@@ -2759,7 +2773,7 @@ function estOSM() {
     const S3 = EST.scene, dec = a => { const p = []; let x = 0, z = 0; for (let i = 0; i < a.length; i += 2) { x += a[i]; z += a[i + 1]; p.push([x / 2, z / 2]); } return p; };
     const M = (hex, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: new THREE.Color(hex).convertSRGBToLinear(), roughness: 0.95 }, o));
     // buildings: walls and roofs in one mesh, tinted by height
-    const pos = [], col = [], tint = (h, est) => { const c = new THREE.Color(est ? '#e6e3dc' : h > 30 ? '#f1eee8' : '#ebe7df').convertSRGBToLinear(); return c; };
+    const pos = [], col = [], uv = [], tint = (h, est) => { const c = new THREE.Color(est ? '#e6e3dc' : h > 30 ? '#f1eee8' : '#ebe7df').convertSRGBToLinear(); return c; };
     // landmark buildings take their category's colour, so the market, school or station reads at a glance
     const marks = (D.lm || []).filter(l => l[1] !== 'bus' && l[1] !== 'park').map(l => ({ x: l[2], z: l[3], k: l[1], lm: l })).concat((D.cm || []).map(c => ({ x: c.p[0], z: c.p[1], k: 'work' })));
     const inPoly = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
@@ -2770,14 +2784,20 @@ function estOSM() {
       if (mk) { c = new THREE.Color(LM_TINT[mk.k] || '#e3e5c9').convertSRGBToLinear(); if (mk.lm) EST.lmTop.set(mk.lm, Math.max(h, EST.lmTop.get(mk.lm) || 0)); }
       let area = 0; for (let i = 0; i < P.length; i++) { const [x1, z1] = P[i], [x2, z2] = P[(i + 1) % P.length]; area += x1 * z2 - x2 * z1; }
       if (Math.abs(area) < 8) return; const cw = area > 0; // order edges so walls face outward
-      for (let i = 0; i < P.length; i++) { let a = P[i], q = P[(i + 1) % P.length]; if (!cw) [a, q] = [q, a];
-        pos.push(a[0], 0, a[1], q[0], 0, q[1], q[0], h, q[1], a[0], 0, a[1], q[0], h, q[1], a[0], h, a[1]); for (let k = 0; k < 6; k++) col.push(c.r * 0.86, c.g * 0.86, c.b * 0.88); }
+      let u0 = 0;
+      for (let i = 0; i < P.length; i++) { let a = P[i], q = P[(i + 1) % P.length]; if (!cw) [a, q] = [q, a]; const u1 = u0 + Math.hypot(q[0] - a[0], q[1] - a[1]);
+        pos.push(a[0], 0, a[1], q[0], 0, q[1], q[0], h, q[1], a[0], 0, a[1], q[0], h, q[1], a[0], h, a[1]); for (let k = 0; k < 6; k++) col.push(c.r * 0.86, c.g * 0.86, c.b * 0.88);
+        uv.push(u0, 0, u1, 0, u1, h, u0, 0, u1, h, u0, h); u0 = u1; }
       const tri = THREE.ShapeUtils.triangulateShape(P.map(([x, z]) => new THREE.Vector2(x, z)), []);
       tri.forEach(([i, j, k]) => { const A = P[i], B2 = P[j], C = P[k], up = ((B2[0] - A[0]) * (C[1] - A[1]) - (B2[1] - A[1]) * (C[0] - A[0])) < 0;
-        (up ? [A, B2, C] : [A, C, B2]).forEach(v => { pos.push(v[0], h, v[1]); col.push(c.r, c.g, c.b); }); });
+        (up ? [A, B2, C] : [A, C, B2]).forEach(v => { pos.push(v[0], h, v[1]); col.push(c.r, c.g, c.b); uv.push(0.3, 0.2); }); }); // roofs sample the plain slab
     });
-    const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); bg.computeVertexNormals();
-    const bm = new THREE.Mesh(bg, M('#ffffff', { vertexColors: true })); bm.receiveShadow = true; S3.add(bm);
+    const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); bg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); bg.computeVertexNormals();
+    // one window bay per 3.2 m and one storey per 3 m, so every block reads as a building, not a box
+    const fc = document.createElement('canvas'); fc.width = 64; fc.height = 60; const fg = fc.getContext('2d');
+    fg.fillStyle = '#ffffff'; fg.fillRect(0, 0, 64, 60); fg.fillStyle = '#c3cbd0'; fg.fillRect(9, 13, 46, 24); fg.fillStyle = '#d3d9dc'; fg.fillRect(9, 13, 46, 5); fg.fillStyle = '#e9e9e6'; fg.fillRect(31, 12, 2, 26); fg.fillStyle = '#ecebe7'; fg.fillRect(0, 48, 64, 12);
+    const ftex = new THREE.CanvasTexture(fc); ftex.wrapS = ftex.wrapT = THREE.RepeatWrapping; ftex.repeat.set(1 / 3.2, 1 / 3); ftex.encoding = THREE.sRGBEncoding; ftex.anisotropy = EST.r.capabilities.getMaxAnisotropy();
+    const bm = new THREE.Mesh(bg, M('#ffffff', { vertexColors: true, map: ftex })); bm.receiveShadow = true; S3.add(bm);
     // flat layers: parks, water, roads (elevated ones on columns of light)
     const flat = (list, y, hex, o) => { const P2 = [], I = []; list.forEach(pts => { if (pts.length < 3) return; const base = P2.length / 3;
       THREE.ShapeUtils.triangulateShape(pts.map(([x, z]) => new THREE.Vector2(x, z)), []).forEach(t => { const [a, b, c] = t, A = pts[a], B2 = pts[b], C = pts[c], up = ((B2[0] - A[0]) * (C[1] - A[1]) - (B2[1] - A[1]) * (C[0] - A[0])) < 0; I.push(...(up ? [base + a, base + b, base + c] : [base + a, base + c, base + b])); });
@@ -2833,7 +2853,7 @@ function estTransit(D, strips, M) {
   // landmarks where they really are (replacing the brochure's approximate pins)
   EST.labels = EST.labels.filter(L => { if (L.poi) { L.el.remove(); return false; } return true; });
   const pin = new THREE.CylinderGeometry(0.5, 0.5, 1, 6);
-  EST.near = (D.lm || []).map(([name, kind, x, z, ref]) => ({ name, kind, x, z, ref, d: Math.round(Math.hypot(x, z) / 10) * 10 })).sort((a, b) => a.d - b.d);
+  EST.near = (D.lm || []).map(([name, kind, x, z, ref, wm, via, wp]) => ({ name, kind, x, z, ref, d: Math.round(Math.hypot(x, z) / 10) * 10, wm, via, wp, min: wm ? Math.max(1, Math.round(wm / 80)) : null })).sort((a, b) => (a.wm || a.d * 1.4) - (b.wm || b.d * 1.4)); EST.ex = D.ex;
   EST.near.forEach(n => { if (n.kind === 'mrt') return; const top = EST.lmTop.get((D.lm || []).find(l => l[0] === n.name || l[2] === n.x && l[3] === n.z)) || 0;
     if (n.kind !== 'park') { const h = 14, m = new THREE.Mesh(pin, new THREE.MeshBasicMaterial({ color: LM_COL[n.kind] || '#666' })); m.scale.set(1, h, 1); m.position.set(n.x, top + h / 2, n.z); S3.add(m); }
     estLabel(`<i class="k-${n.kind}"></i>${esc(n.name.replace(/^Bus stop · /, ''))}${n.ref && n.kind === 'bus' ? ` <span>${esc(n.ref)}</span>` : ''}`, n.x, top + (n.kind === 'park' ? 3 : 15), n.z, 'poi lm ' + n.kind, { lm: n }); });
@@ -2847,11 +2867,14 @@ const LEG_C = { walk: '#3a3a36', bus: '#1f6fb2', drive: '#e0531f' };
 function estRoute() {
   const S3 = EST.scene; if (EST.routeG) { S3.remove(EST.routeG); EST.routeG.traverse(o => { if (o.geometry) o.geometry.dispose(); }); EST.routeG = null; }
   (EST.routeL || []).forEach(L => { L.el.remove(); EST.labels.splice(EST.labels.indexOf(L), 1); }); EST.routeL = [];
-  if (EST.tab !== 'commute' || !EST.cm || !EST.cm.length) { estRender(); return; }
-  const dest = EST.cm[EST.cmI || 0], opt = dest.opts[Math.min(EST.cmO || 0, dest.opts.length - 1)], g = EST.routeG = new THREE.Group();
+  let dest, opt; const walkOnly = EST.tab === 'near' && EST.walkTo && EST.walkTo.wp;
+  if (EST.tab === 'commute' && EST.cm && EST.cm.length) { dest = EST.cm[EST.cmI || 0]; opt = dest.opts[Math.min(EST.cmO || 0, dest.opts.length - 1)]; }
+  else if (walkOnly) { const n = EST.walkTo; dest = { short: n.name }; opt = { min: n.min, legs: [{ t: 'walk', pts: n.wp }] }; }
+  else { estRender(); return; }
+  const g = EST.routeG = new THREE.Group();
   const dec = a => { const p = []; let x = 0, z = 0; for (let i = 0; i < a.length; i += 2) { x += a[i]; z += a[i + 1]; p.push([x / 2, z / 2]); } return p; };
   let x0 = 0, x1 = 0, z0 = 0, z1 = 0; const legs = opt.legs.map(l => { const p = dec(l.pts); p.forEach(([x, z]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }); return [l, p]; });
-  const span = Math.max(x1 - x0, z1 - z0, 300), w = Math.max(5, span / 260);
+  const span = Math.max(x1 - x0, z1 - z0, 300), w = Math.max(4, span / 260);
   const dashes = (p, on, off) => { const out = []; let cur = [p[0]], left = on, draw = true; for (let i = 1; i < p.length; i++) { let [ax, az] = p[i - 1]; const [bx, bz] = p[i]; let seg = Math.hypot(bx - ax, bz - az);
       while (seg > left) { const t = left / seg; ax += (bx - ax) * t; az += (bz - az) * t; seg -= left; if (draw) { cur.push([ax, az]); out.push(cur); } cur = [[ax, az]]; draw = !draw; left = draw ? on : off; }
       left -= seg; if (draw) cur.push([bx, bz]); } if (draw && cur.length > 1) out.push(cur); return out; };
@@ -2867,8 +2890,8 @@ function estRoute() {
   legs.forEach(([l, p], i) => { if (i) { const [x, z] = p[0]; dot(x, z, '#ffffff', w * 1.7); dot(x, z, l.t === 'mrt' ? LINE_C[l.line] : LEG_C[l.t], w * 1.1);
       if (l.t !== 'walk') EST.routeL.push(estLabel(`${l.t === 'mrt' ? `<i class="mrt" style="--c:${LINE_C[l.line]}"></i>` : l.t === 'bus' ? `<b class="bus">${esc(l.line)}</b>` : ''}Board at ${esc(l.frm.replace(/ \(\d+\)$/, ''))}`, x, 14, z, 'step')); } });
   const last = legs[legs.length - 1][1], [dx, dz] = last[last.length - 1];
-  const tower = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.5, w * 0.5, 1, 8), new THREE.MeshBasicMaterial({ color: '#e0531f', fog: false })); tower.scale.y = 70; tower.position.set(dx, 35, dz); g.add(tower);
-  EST.routeL.push(estLabel(`<b>${esc(dest.short || dest.name)}</b> <span>${opt.min} min</span>`, dx, 74, dz, 'work'));
+  const tower = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.5, w * 0.5, 1, 8), new THREE.MeshBasicMaterial({ color: '#e0531f', fog: false })); tower.scale.y = walkOnly ? 36 : 70; tower.position.set(dx, walkOnly ? 18 : 35, dz); g.add(tower);
+  EST.routeL.push(estLabel(`<b>${esc(dest.short || dest.name)}</b> <span>${opt.min} min${walkOnly ? ' walk' : ''}</span>`, dx, walkOnly ? 40 : 74, dz, 'work'));
   EST.scene.add(g);
   // frame the whole journey from the south-west
   // the card covers the left of the screen on a computer and the bottom on a phone: centre the journey in what is left
@@ -2887,6 +2910,14 @@ function estRoute() {
   const t0 = EST.ctl.target.clone(), p0 = EST.cam.position.clone(), p1 = t1.clone().addScaledVector(dir, d), st = performance.now();
   if (EST.view) estView(false);
   const step = () => { const k = Math.min(1, (performance.now() - st) / 900), e = 1 - Math.pow(1 - k, 3); EST.ctl.target.lerpVectors(t0, t1, e); EST.cam.position.lerpVectors(p0, p1, e); EST.ctl.update(); estRender(); if (k < 1) requestAnimationFrame(step); }; step();
+}
+function estLivingHTML() { // the things a buyer asks first: how far to the train, food and shops, and what's noisy nearby
+  const ex = EST.ex; if (!ex) return '';
+  const road = ex.roads && ex.roads[0];
+  return `<p class="est-note est-noise"><svg class="ic sm"><use href="#i-info"/></svg><span>Nearest noise: the MRT viaduct <b>${fmtDist(Math.round(ex.rail / 10) * 10)}</b> away${road ? `, ${esc(road[0])} <b>${fmtDist(Math.round(road[2] / 10) * 10)}</b>` : ''}${ex.roads && ex.roads[1] ? `, ${esc(ex.roads[1][0])} ${fmtDist(Math.round(ex.roads[1][2] / 10) * 10)}` : ''}. Distances are from your flat.</span></p>`;
+}
+function estWalk(n) { // draw the walk from Blk 74A to a place, then frame it
+  EST.walkTo = n; estRoute();
 }
 const fmtMin = m => m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
 function commuteHTML() {
@@ -3036,7 +3067,7 @@ let estReq = false;
 function estRender() { if (!EST.ready || !EST.open || estReq) return; estReq = true; requestAnimationFrame(() => { estReq = false; if (EST.ctl.update()) estRender(); if (EST.osm === 'ready' && !EST.view) { const d = EST.cam.position.distanceTo(EST.ctl.target), f = EST.scene.fog; f.near = Math.max(2600, d * 1.5); f.far = f.near * 2.6; } EST.r.render(EST.scene, EST.cam); estLabels(); }); }
 function estLabels() {
   const c = EST.r.domElement, W = c.clientWidth, H = c.clientHeight, v = new THREE.Vector3(), placed = [];
-  EST.labels.forEach(L => { v.copy(L.p).project(EST.cam); const off = v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05 || (EST.tab === 'commute' && EST.routeG && (L.lm || L.el.classList.contains('future') || L.el.classList.contains('blk'))); L.el.style.display = off ? 'none' : ''; if (off) return; L.sx = (v.x + 1) / 2 * W; L.sy = (1 - v.y) / 2 * H; if (!L.w) { L.w = L.el.offsetWidth; L.h = L.el.offsetHeight; } placed.push(L); });
+  EST.labels.forEach(L => { v.copy(L.p).project(EST.cam); const off = v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05 || (EST.routeG && (L.lm || L.el.classList.contains('future') || L.el.classList.contains('blk'))); L.el.style.display = off ? 'none' : ''; if (off) return; L.sx = (v.x + 1) / 2 * W; L.sy = (1 - v.y) / 2 * H; if (!L.w) { L.w = L.el.offsetWidth; L.h = L.el.offsetHeight; } placed.push(L); });
   const pri = L => L.pri !== undefined ? L.pri : (L.pri = ['you', 'work', 'step', 'main', 'stn', 'blk'].findIndex(c => L.el.classList.contains(c)) + 1 || 9);
   placed.sort((a, b) => pri(a) - pri(b) || a.sy - b.sy);
   const kept = []; placed.forEach(L => { const hit = kept.some(M => Math.abs(L.sx - M.sx) < (L.w + M.w) / 2 + 4 && Math.abs(L.sy - M.sy) < (L.h + M.h) / 2 + 2); L.el.style.visibility = hit ? 'hidden' : ''; if (!hit) kept.push(L); L.el.style.transform = `translate3d(${L.sx.toFixed(1)}px, ${L.sy.toFixed(1)}px, 0) translate(-50%, -100%)`; });
@@ -3053,6 +3084,8 @@ function renderEstCard(target) {
   el.innerHTML = `<div class="est-head"><div><h2>${esc(EST_INFO.name)}</h2><p>${EST_INFO.launch} · ${EST_INFO.town} · ${EST_INFO.units} units · 4 blocks</p></div><button class="iconbtn est-fold" data-est="fold" aria-label="Show or hide details"><svg class="ic sm"><use href="#i-chev"/></svg></button></div>
     <div class="est-body">
     <div class="est-you"><span class="dot"></span><div><b>${esc(SITE.unit)} · Blk 74A</b><small>4-room · ${SITE.level}th of 47 floors · living room faces ${compass(WINDOW_FACE.find(f => f.room && f.room.id === 'liv').bearing)}</small></div><button class="btn sm primary" data-est="flat">Open my flat</button></div>
+      ${EST.near ? (() => { const pick = k => EST.near.find(n => n.kind === k && n.min), m = pick('mrt'), f = pick('food'), sh = pick('shop'); const cell = (n, k, t) => n && `<button data-nearname="${esc(n.name)}" title="${esc(n.name)}: ${n.min} min walk, ${fmtDist(Math.round(n.wm / 10) * 10)}"><small><i class="k-${k}"></i>${t}</small><b>${n.min} min</b></button>`;
+        return `<div class="est-around" aria-label="Walking times from Blk 74A">${[cell(m, 'mrt', 'MRT'), cell(f, 'food', 'Market'), cell(sh, 'shop', 'Supermarket')].filter(Boolean).join('')}</div>`; })() : ''}
       <button class="btn sm est-viewbtn" data-est="view"><svg class="ic sm"><use href="#i-eye"/></svg><span>${EST.view ? 'Back to the estate' : 'See the view from my living room'}</span></button>
       ${EST.view && EST.viewInfo ? `<p class="est-viewnote">Looking ${esc(EST.viewInfo.face)} from the 25th floor. ${EST.viewInfo.blk ? `Straight ahead: <b>${esc(EST.viewInfo.blk)}</b>, about <b>${Math.round(EST.viewInfo.d / 5) * 5} m</b> away.` : 'Nothing blocks the view straight ahead.'} Drag to look around.</p>` : ''}
     <div class="est-tabs" role="tablist">${[['sun', 'Sun'], ['commute', 'Commute'], ['near', 'Nearby'], ['blocks', 'Blocks']].map(([k, t]) => `<button role="tab" data-esttab="${k}" aria-selected="${(EST.tab || 'sun') === k}">${t}</button>`).join('')}</div>
@@ -3062,7 +3095,7 @@ function renderEstCard(target) {
     <p class="est-note" id="est-pmtxt">${pm.length ? `Afternoon sun reaches your living room for about ${pm.length / 2} h (2–6:30 pm) this month.` : 'Your living room gets no direct afternoon sun this month.'}</p>` : ''}
     ${EST.tab === 'commute' ? commuteHTML() : ''}
     ${EST.tab === 'near' ? (() => { const all = estNearList(), shown = EST.nearAll ? all : all.slice(0, 5);
-      return `<p class="vtitle">Straight-line distance${EST.near ? ' · tap to fly there' : ''}</p><div class="est-near">${shown.map((n) => `<button data-near="${all.indexOf(n)}"><i class="k-${n.kind}"></i><span>${esc(n.name)}<small>${n.kind === 'bus' && n.ref ? `Stop ${esc(n.ref)}` : n.kind === 'mrt' && n.ref ? `${esc(n.ref.split(';').join(' · '))} · ${{ EW: 'East West', CC: 'Circle', NS: 'North South', NE: 'North East', DT: 'Downtown', TE: 'Thomson–East Coast' }[n.ref.slice(0, 2)] || ''} Line` : esc(LM_KIND[n.kind] || '')}</small></span><b>${fmtDist(n.d)}</b></button>`).join('')}</div>${all.length > 5 ? `<button class="est-more" data-est="more">${EST.nearAll ? 'Show fewer' : `Show all ${all.length}`}</button>` : ''}`; })() : ''}
+      return `${EST.near ? estLivingHTML() : ''}<p class="vtitle">${EST.near ? 'Walking from Blk 74A · tap to see the way' : 'Straight-line distance'}</p><div class="est-near">${shown.map((n) => `<button data-near="${all.indexOf(n)}"><i class="k-${n.kind}"></i><span>${esc(n.name)}<small>${n.kind === 'bus' && n.ref ? `Stop ${esc(n.ref)}` : n.kind === 'mrt' && n.ref ? `${esc(n.ref.split(';').join(' · '))} · ${{ EW: 'East West', CC: 'Circle', NS: 'North South', NE: 'North East', DT: 'Downtown', TE: 'Thomson–East Coast' }[n.ref.slice(0, 2)] || ''} Line` : esc(LM_KIND[n.kind] || '')}</small></span><b>${n.min ? `${n.min} min` : fmtDist(n.d)}${n.min ? `<small>${fmtDist(Math.round(n.wm / 10) * 10)}</small>` : ''}</b></button>`).join('')}</div>${all.length > 5 ? `<button class="est-more" data-est="more">${EST.nearAll ? 'Show fewer' : `Show all ${all.length}`}</button>` : ''}`; })() : ''}
     ${EST.tab === 'blocks' ? `<div class="est-blocks">${EST_INFO.blocks.map(([b, f, u]) => `<div${b === '74A' ? ' class="me"' : ''}><b>${b}</b><span>${f} floors · ${u} units</span></div>`).join('')}</div>
     ` : ''}<p class="est-src">Measured from HDB's site plan and location map in the sales brochure. ${EST.osm === 'ready' ? 'Surroundings to about 2 km, landmarks, MRT and routes: © OpenStreetMap contributors. Heights are from OpenStreetMap where known, otherwise estimated.' : 'Surrounding buildings and trees are indicative.'}</p></div>`;
 }
@@ -3076,11 +3109,12 @@ function closeEstate() { EST.open = false; $('#estate').hidden = true; $('#app')
 document.addEventListener('input', e => { const r = e.target; if (r.classList && r.classList.contains('hour')) r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100).toFixed(1) + '%'); }, true);
 $('#estate').addEventListener('click', e => {
   const b = e.target.closest('[data-est]'), n = e.target.closest('[data-near]');
-  const tb = e.target.closest('[data-esttab]'); if (tb) { const was = EST.tab; EST.tab = tb.dataset.esttab; renderEstCard(); if (was === 'commute' || EST.tab === 'commute') { estRoute(); if (EST.tab !== 'commute') estHome(); } return; }
-  if (n) { const p = estNearList()[+n.dataset.near]; estFocus(p.x, p.z, !!EST.near); return; }
+  const tb = e.target.closest('[data-esttab]'); if (tb) { const was = EST.tab, hadRoute = !!EST.routeG; EST.tab = tb.dataset.esttab; EST.walkTo = null; renderEstCard(); if (was === 'commute' || EST.tab === 'commute' || hadRoute) { estRoute(); if (EST.tab !== 'commute') estHome(true); } return; }
+  if (n) { const p = estNearList()[+n.dataset.near]; if (p.wp) estWalk(p); else estFocus(p.x, p.z, !!EST.near); return; }
   const cm = e.target.closest('[data-cm]'), co = e.target.closest('[data-cmo]');
   if (cm) { EST.cmI = +cm.dataset.cm; EST.cmO = 0; renderEstCard(); estRoute(); return; }
   if (co) { EST.cmO = +co.dataset.cmo; renderEstCard(); estRoute(); return; }
+  const nn = e.target.closest('[data-nearname]'); if (nn) { const p = EST.near.find(q => q.name === nn.dataset.nearname); if (p) { EST.tab = 'near'; renderEstCard(); estRoute(); estWalk(p); } return; }
   if (!b) return;
   if (b.dataset.est === 'flat') { closeEstate(); if (UI.main !== '3d') setMain('3d'); if (UI.cam === 'walk') camOrbit(); renderTC(); }
   if (b.dataset.est === 'fold') $('#est-card').classList.toggle('folded');
