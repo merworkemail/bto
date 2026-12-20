@@ -1357,6 +1357,9 @@ const DOORS = [
 /* ---------------- Finishes, paint, rates ---------------- */
 const FLOORS = {
   asis: { name: 'As handed over', rate: 'f_asis', tones: { std: { label: 'Existing', c: null } } },
+  // HDB's optional floor finishes for this project (brochure, Finishes): only offered in the rooms they cover
+  hdb_porc: { name: 'HDB option: polished porcelain tiles', rate: 'f_hdb', pat: 'grid600', tones: { hdb: { label: 'HDB standard (tile size not given; 600 × 600 shown)', c: ['#e6e2da', '#c5bfb4'] } } },
+  hdb_vinyl: { name: 'HDB option: vinyl strip flooring', rate: 'f_hdb', pat: 'plank', tones: { hdb: { label: 'HDB standard', c: ['#cfb18b', '#ad8f6a'] } } },
   spc: { name: 'SPC vinyl planks', rate: 'f_spc', pat: 'plank', tones: { oak: { label: 'Natural oak', c: ['#d6b78a', '#b3916a'] }, ash: { label: 'Ash grey', c: ['#cbc4b8', '#a39b8d'] }, walnut: { label: 'Walnut', c: ['#8e6849', '#6c4c34'] } } },
   tile6: { name: 'Homogeneous tile 600×600', rate: 'f_tile6', pat: 'grid600', tones: { light: { label: 'Light grey', c: ['#e3e1dc', '#bcb8b0'] }, beige: { label: 'Beige', c: ['#dacdb7', '#b4a58b'] }, graphite: { label: 'Graphite', c: ['#6d6f70', '#4f5152'] } } },
   tile12: { name: 'Porcelain 1200×600', rate: 'f_tile12', pat: 'grid1200', tones: { marble: { label: 'Marble white', c: ['#ecebe6', '#c6c2ba'] }, cement: { label: 'Cement', c: ['#bab8b2', '#94928b'] }, travertine: { label: 'Travertine', c: ['#ddd0ba', '#bfae92'] } } },
@@ -1379,7 +1382,7 @@ const PAINTS = [
 ];
 const DEFAULT_RATES = {
   ceiling: 2600,
-  f_asis: 0, f_spc: 45, f_tile6: 85, f_tile12: 115, f_timber: 150, f_micro: 180, f_carpet: 60,
+  f_asis: 0, f_hdb: 0, f_spc: 45, f_tile6: 85, f_tile12: 115, f_timber: 150, f_micro: 180, f_carpet: 60,
   paint: 7,
   hack: 40, makegood: 250, wet: 1500,
   c_wardrobe: 1100, c_kbase: 900, c_ktop: 550, c_shoe: 700, c_tv: 650, c_desk: 600, c_shelf: 700, c_vanity: 900, c_window: 650, c_tall: 1800,
@@ -1937,7 +1940,7 @@ function floorCost(room, st) { return room.area * (S.rates[FLOORS[st.floor].rate
 const svg = $('#plan');
 const G = id => document.getElementById(id);
 function patSpec(room, st) {
-  if (st.floor === 'asis') return room.tiled || room.wet ? { pat: 'grid300', c: ['#dcdfdb', '#b5bab5'] } : (room.shelter ? { pat: 'screed', c: ['#cfcdc7', '#b7b3ab'] } : { pat: 'screed', c: ['#d6d3cc', '#bdb9b1'] });
+  if (st.floor === 'asis') return room.tiled || room.wet ? { pat: 'grid300', c: ['#dcdfdb', '#b5bab5'] } : (room.shelter ? { pat: 'grid300', c: ['#d9dad6', '#b4b6b1'] } /* brochure: shelter floor is glazed porcelain tile */ : { pat: 'screed', c: ['#d6d3cc', '#bdb9b1'] });
   const f = FLOORS[st.floor]; const t = f.tones[st.tone] || Object.values(f.tones)[0];
   return { pat: f.pat, c: t.c };
 }
@@ -2014,7 +2017,10 @@ function renderOpenings() {
     if (d.fold) { const L = foldPts(d, closed ? 0 : 1); s += `<path d="M${L.map(p => p.map(v => v.toFixed(0)).join(' ')).join('L')}" class="door-leaf"/>`; }
     else { s += `<line x1="${d.hx}" y1="${d.hy}" x2="${leaf[0].toFixed(0)}" y2="${leaf[1].toFixed(0)}" class="door-leaf"/>`;
       if (!closed) s += `<path d="${arc}" class="door-arc"/>`; }
-    s += `<g data-door="${d.id}"><title>${closed ? 'Open' : 'Close'} the ${DOOR_NAMES[d.id]}</title><path d="M${d.hx} ${d.hy}L${p1[0].toFixed(0)} ${p1[1].toFixed(0)}${arc.replace(/^M[^A]+/, '')}Z" class="door-hit"/></g>`;
+    const hitD = d.fold ? (() => { const r = Math.PI / 180, u0 = [Math.cos(d.a0 * r), Math.sin(d.a0 * r)], u1 = [Math.cos(d.a1 * r), Math.sin(d.a1 * r)], k = d.len / 2; // a folding door only needs half its width to open
+      return [[d.hx, d.hy], [d.hx + u0[0] * d.len, d.hy + u0[1] * d.len], [d.hx + u0[0] * d.len + u1[0] * k, d.hy + u0[1] * d.len + u1[1] * k], [d.hx + u1[0] * k, d.hy + u1[1] * k]].map((p, i) => (i ? 'L' : 'M') + p.map(v => v.toFixed(0)).join(' ')).join('') + 'Z'; })()
+      : `M${d.hx} ${d.hy}L${p1[0].toFixed(0)} ${p1[1].toFixed(0)}${arc.replace(/^M[^A]+/, '')}Z`;
+    s += `<g data-door="${d.id}"><title>${closed ? 'Open' : 'Close'} the ${DOOR_NAMES[d.id]}</title><path d="${hitD}" class="door-hit"/></g>`;
   });
   s += `<text x="9700" y="8250" class="room-sub" style="font-size:150px">ENTRANCE</text>`;
   G('g-open').innerHTML = s;
@@ -4741,7 +4747,7 @@ function furnishRoom(id) {
 /* Finishes */
 function finishesHTML() {
   const r = ROOM_BY[UI.finRoom] || ROOM_BY.liv, st = S.rooms[r.id], f = FLOORS[st.floor];
-  const allowed = Object.entries(FLOORS).filter(([k]) => !(r.wet && (k === 'carpet' || k === 'timber' || k === 'spc')));
+  const allowed = Object.entries(FLOORS).filter(([k]) => !(r.wet && (k === 'carpet' || k === 'timber' || k === 'spc')) && (k !== 'hdb_porc' || r.id === 'liv') && (k !== 'hdb_vinyl' || /^(mb|br)/.test(r.id)));
   let note = '';
   if (r.wet) note = `<p class="note bad"><svg class="ic sm"><use href="#i-alert"/></svg><span>Bathroom tiles can’t be hacked in the first 3 years after key collection. Overlaying new tiles is allowed.</span></p>`;
   else if (r.shelter) note = `<p class="note bad"><svg class="ic sm"><use href="#i-alert"/></svg><span>Don’t hack or drill into the household shelter’s walls, floor or ceiling.</span></p>`;
