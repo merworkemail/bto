@@ -2270,7 +2270,7 @@ function cssVar(n) { return getComputedStyle(document.documentElement).getProper
 async function init3D() {
   if (!window.THREE) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
   if (!THREE.OrbitControls) await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js');
-  renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+  renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, stencil: true, powerPreference: 'high-performance' });
   PERF.max = PERF.pr = Math.min(1.5, window.devicePixelRatio || 1); renderer.setPixelRatio(PERF.pr);
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
@@ -3479,6 +3479,19 @@ $('#estate').addEventListener('change', e => {
   if (e.target.id === 'est-month') { UI.month = +e.target.value; saveUI(); applyTOD(); estSun(); }
 });
 
+/* Window glass marks its pixels in the stencil buffer. In the 3D overview the sky and the neighbouring blocks are drawn
+   only there, so you see the view through the windows while the flat itself sits on a clean stage. */
+let WGLASS = null;
+function winGlass() {
+  if (!WGLASS) { WGLASS = GLASS().clone(); Object.assign(WGLASS, { stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }); }
+  return WGLASS;
+}
+function viewThroughGlass(on) {
+  if (WGLASS) { WGLASS.stencilWrite = on; WGLASS.needsUpdate = true; }
+  const outside = [dome, ...(nbGroup ? nbGroup.children : [])].filter(Boolean);
+  if (groundMesh) { const m = groundMesh.material; Object.assign(m, { stencilWrite: on, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, stencilZPass: THREE.KeepStencilOp, transparent: on }); m.needsUpdate = true; groundMesh.renderOrder = on ? 11 : 0; } // the ground stays out of the window view
+  outside.forEach(o => { const m = o.material; Object.assign(m, { stencilWrite: on, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, stencilZPass: THREE.KeepStencilOp, transparent: on }); m.needsUpdate = true; o.renderOrder = on ? 10 : (o === dome ? -1 : 0); });
+}
 function setScenery() {
   if (!V3.ready) return; syncVignette();
   if (!dome) {
@@ -3487,8 +3500,8 @@ function setScenery() {
   }
   const walk = UI.cam === 'walk';
   const sky = true; // the view from level 25 shows through the windows in every 3D mode, as in a real flat
-  dome.visible = sky; if (groundMesh) groundMesh.visible = !sky;
-  if (!nbGroup) buildNeighbours(); nbGroup.visible = sky;
+  dome.visible = sky; if (groundMesh) groundMesh.visible = !walk;
+  if (!nbGroup) buildNeighbours(); nbGroup.visible = sky; viewThroughGlass(!walk); // overview: only through the glass
   if (gCeil) gCeil.visible = walk && !UI.low;
   gMarks.visible = true; // only the selected item is marked while walking
   if (avatar) { avatar.visible = walk && UI.pov === 'third'; avatarOpacity(0.9); }
@@ -3756,7 +3769,7 @@ function buildStatic() {
         seg(cur, s0, 0, H);
         seg(s0, s1, 0, Math.min(sill, H));
         if (H > head) seg(s0, s1, head, H);
-        if (H > sill) { const gm = GLASS(); horiz ? pbox(gStatic, s0, y + rh / 2 - 8, s1 - s0, 16, sill, Math.min(head, H), gm, { cut: true }) : pbox(gStatic, x + rw / 2 - 8, s0, 16, s1 - s0, sill, Math.min(head, H), gm, { cut: true });
+        if (H > sill) { const gm = winGlass(); horiz ? pbox(gStatic, s0, y + rh / 2 - 8, s1 - s0, 16, sill, Math.min(head, H), gm, { cut: true }) : pbox(gStatic, x + rw / 2 - 8, s0, 16, s1 - s0, sill, Math.min(head, H), gm, { cut: true });
           const fr = mat('#d9dcd8', { rough: 0.5 }); horiz ? pbox(gStatic, s0, y + rh / 2 - 30, s1 - s0, 60, sill - 25, sill, fr, { cut: true }) : pbox(gStatic, x + rw / 2 - 30, s0, 60, s1 - s0, sill - 25, sill, fr, { cut: true }); // sill
           winFrame(horiz, s0, s1, horiz ? y + rh / 2 : x + rw / 2, sill, Math.min(head, H)); }
         if (fxOn() && sill < 1400 && H > sill) addCurtains(horiz, s0, s1, horiz ? y : x, horiz ? rh : rw, H, w.id);

@@ -82,7 +82,7 @@ The 3D model fills the screen, and the controls float on top of it so they don't
 
   The main bedroom's west wall (450 mm) and the living room's east wall have no windows. The east wall is the party wall with unit 511. The brochure gives no sill or head heights, so the heights above are typical HDB values.
 
-  In 3D they have dark aluminium frames with tinted glass, mullions about every 0.7 m, a top-hung transom and, on the W1 windows, a fixed lower panel, so a W1 reads as a 3 × 3 grid. The neighbouring blocks and sky show through them in every 3D view, not only in Walk. Bathrooms get no curtains.
+  In 3D they have dark aluminium frames with tinted glass, mullions about every 0.7 m, a top-hung transom and, on the W1 windows, a fixed lower panel, so a W1 reads as a 3 × 3 grid. The neighbouring blocks and sky show through them in every 3D view, not only in Walk. In the 3D overview they are drawn only through the glass (a stencil mask), so the flat still sits on a clean stage. Bathrooms get no curtains.
 - **Doors.** Bedroom doors swing. Both bathrooms have bi-fold doors, as in the brochure ("Bathroom/ WC: laminated UPVC folding door"), drawn as a folded V on the plan. Every doorway has jambs and a header the full depth of the wall, so there are no slits beside the frames.
 - **Share by link.** **File → Share a link** creates a short link to the exact design, using the system share sheet on phones. Opening it adds the design as a new option.
 - **Character.** Walk as a man (177 cm) or a woman (170 cm). Both heights can be edited, and first person uses that person's eye level. The figure is modelled with a shaped torso, tapered legs, arms that swing as you walk, shoes and hair, and is scaled to the chosen height.
