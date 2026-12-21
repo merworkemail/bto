@@ -409,6 +409,7 @@ textarea { width: 100%; min-height: 72px; border: 1px solid var(--line-strong); 
 .win-glass { fill: var(--paper); stroke: var(--ink); stroke-width: .9px; vector-effect: non-scaling-stroke; }
 .win-line { stroke: var(--ink); stroke-width: .7px; vector-effect: non-scaling-stroke; }
 .door-leaf { stroke: var(--ink); stroke-width: 1.4px; fill: none; vector-effect: non-scaling-stroke; }
+.door-leaf.gate { stroke-dasharray: 2 2; }
 .door-arc { stroke: var(--muted); stroke-width: .9px; stroke-dasharray: 4 3; fill: none; vector-effect: non-scaling-stroke; }
 .room-label { font: 600 220px var(--font); font-size: calc(var(--fz, 220) * 1px); fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--paper); stroke-width: calc(var(--fz, 220) * .23px); stroke-linejoin: round; pointer-events: none; letter-spacing: 6px; }
 .room-label .room-sub-t { font-family: var(--mono); font-weight: 400; font-size: .68em; fill: var(--muted); letter-spacing: 0; }
@@ -1296,6 +1297,7 @@ const LEDGE = { x: 1420, y: 6500, w: 2650, h: 930 };
 // Outside the front door: entrance alcove, then the block's common corridor leading west to the lift lobby
 const ALCOVE = { x: 9180, y: 7834, w: 3470, h: 1216 };
 const CORRIDOR = { x: 4700, y: 9050, w: 9800, h: 1850 };
+const GATE = { y: ALCOVE.y + 22, h: 2050, swing: 90 }; // the entrance metal gate, just outside the door's wall
 
 // kind: struct (black on HDB plan) | ext (external/fixed) | part (removable partition) | wet (bathroom wall, removable with conditions)
 // Positions measured from the vector linework of HDB's 16th-47th storey plan for unit 509 (sales brochure p. 21).
@@ -1333,7 +1335,7 @@ const WALLS = [
 ];
 
 // Window types from the HDB block plan for unit 509: W1 = three-quarter-height window; others standard height.
-const WIN_TYPES = { w1: { label: 'W1', name: 'Three-quarter-height window', sill: 650, head: 2250 }, std: { label: '', name: 'Standard window', sill: 1000, head: 2100 }, high: { label: '', name: 'High window (bathroom)', sill: 1500, head: 2100 } };
+const WIN_TYPES = { w1: { label: 'W1', name: 'Three-quarter-height window', sill: 550, head: 2250 }, std: { label: '', name: 'Standard window', sill: 1000, head: 2100 }, high: { label: '', name: 'High window (bathroom)', sill: 1500, head: 2100 } };
 const WINDOWS = [
   { x1: 669, y1: 0, x2: 2793, y2: 0, t: 'w1' },
   { x1: 3380, y1: 0, x2: 4682, y2: 0, t: 'w1' },
@@ -1838,7 +1840,10 @@ function activeWallRects() {
 const ovl = (a, b, t = 6) => a.x + t < b.x + b.w && b.x + t < a.x + a.w && a.y + t < b.y + b.h && b.y + t < a.y + a.h;
 const DOOR_NAMES = { d_main: 'main door', d_mb: 'Main Bedroom door', d_b1: 'Bath 1 door', d_b2: 'Bath 2 door', d_br2: 'Bedroom 2 door', d_br3: 'Bedroom 3 door', d_yard: 'service yard door', d_hs: 'shelter door' };
 let BLOCKED = new Map();
-function activeDoors() { const removed = new Set(WALLS.filter(w => w.door && S.walls[w.id] && S.walls[w.id].removed).map(w => w.door)); return DOORS.filter(d => !removed.has(d.id)); }
+/* brochure: bedroom doors and bathroom/WC folding doors are HDB optional components; a buyer who opts out gets the openings without leaves */
+const OCS_DOORS = ['d_mb', 'd_br2', 'd_br3', 'd_b1', 'd_b2'];
+const noLeaf = d => !!S.noOcsDoors && OCS_DOORS.includes(d.id);
+function activeDoors() { const removed = new Set(WALLS.filter(w => w.door && S.walls[w.id] && S.walls[w.id].removed).map(w => w.door)); return DOORS.filter(d => !removed.has(d.id) && !noLeaf(d)); }
 function doorBlocks(d, f) { // sample the door's swing (quarter circle) and test against the footprint
   const delta = ((d.a1 - d.a0) % 360 + 540) % 360 - 180, rad = Math.PI / 180;
   for (let i = 1; i <= 6; i++) { const r = (d.fold ? d.len / 2 : d.len) * i / 6; for (let j = 0; j <= 8; j++) { const a = (d.a0 + delta * j / 8) * rad, x = d.hx + r * Math.cos(a), y = d.hy + r * Math.sin(a); if (x > f.x + 15 && x < f.x + f.w - 15 && y > f.y + 15 && y < f.y + f.h - 15) return true; } }
@@ -1884,8 +1889,8 @@ function conflicts() {
     if (walls.some(w => ovl(f, w))) bad.set(it.id, 'Overlaps a wall');
   });
   BLOCKED = new Map();
-  const doors = activeDoors();
-  solid.forEach(it => { const f = fp(it); doors.forEach(d => { if (!bad.has(it.id) && inDoorway(d, f)) { BLOCKED.set(d.id, (BLOCKED.get(d.id) || []).concat(it.id)); bad.set(it.id, `Blocks the doorway of the ${DOOR_NAMES[d.id]}`); } else if (doorBlocks(d, f)) { BLOCKED.set(d.id, (BLOCKED.get(d.id) || []).concat(it.id)); if (!bad.has(it.id)) bad.set(it.id, `Blocks the ${DOOR_NAMES[d.id]}`); } }); });
+  const doors = activeDoors().concat(DOORS.filter(noLeaf).filter(d => !(WALLS.find(w => w.door === d.id && S.walls[w.id] && S.walls[w.id].removed)))); // an opening with no door still needs to be clear
+  solid.forEach(it => { const f = fp(it); doors.forEach(d => { if (!bad.has(it.id) && inDoorway(d, f)) { BLOCKED.set(d.id, (BLOCKED.get(d.id) || []).concat(it.id)); bad.set(it.id, `Blocks the doorway of the ${DOOR_NAMES[d.id]}`); } else if (!noLeaf(d) && doorBlocks(d, f)) { BLOCKED.set(d.id, (BLOCKED.get(d.id) || []).concat(it.id)); if (!bad.has(it.id)) bad.set(it.id, `Blocks the ${DOOR_NAMES[d.id]}`); } }); });
   for (let i = 0; i < solid.length; i++) for (let j = i + 1; j < solid.length; j++) {
     if (ovl(fp(solid[i]), fp(solid[j]))) {
       if (!bad.has(solid[i].id)) bad.set(solid[i].id, 'Overlaps ' + CAT[solid[j].type].name.toLowerCase());
@@ -2006,7 +2011,7 @@ function renderOpenings() {
   });
   const removedDoors = new Set(WALLS.filter(w => w.door && S.walls[w.id] && S.walls[w.id].removed).map(w => w.door));
   DOORS.forEach(d => {
-    if (removedDoors.has(d.id)) return;
+    if (removedDoors.has(d.id) || noLeaf(d)) return;
     const rad = a => a * Math.PI / 180, closed = S.doors && S.doors[d.id] === 'closed';
     const p0 = [d.hx + d.len * Math.cos(rad(d.a0)), d.hy + d.len * Math.sin(rad(d.a0))];
     const p1 = [d.hx + d.len * Math.cos(rad(d.a1)), d.hy + d.len * Math.sin(rad(d.a1))];
@@ -2017,6 +2022,8 @@ function renderOpenings() {
     if (d.fold) { const L = foldPts(d, closed ? 0 : 1); s += `<path d="M${L.map(p => p.map(v => v.toFixed(0)).join(' ')).join('L')}" class="door-leaf"/>`; }
     else { s += `<line x1="${d.hx}" y1="${d.hy}" x2="${leaf[0].toFixed(0)}" y2="${leaf[1].toFixed(0)}" class="door-leaf"/>`;
       if (!closed) s += `<path d="${arc}" class="door-arc"/>`; }
+    if (d.main) { const gy = GATE.y, ge = closed ? [d.hx + d.len, gy] : [d.hx, gy + d.len]; // the metal gate outside the door
+      s += `<line x1="${d.hx}" y1="${gy}" x2="${ge[0]}" y2="${ge[1]}" class="door-leaf gate"/>`; if (!closed) s += `<path d="M${d.hx + d.len} ${gy}A${d.len} ${d.len} 0 0 1 ${d.hx} ${gy + d.len}" class="door-arc"/>`; }
     const hitD = d.fold ? (() => { const r = Math.PI / 180, u0 = [Math.cos(d.a0 * r), Math.sin(d.a0 * r)], u1 = [Math.cos(d.a1 * r), Math.sin(d.a1 * r)], k = d.len / 2; // a folding door only needs half its width to open
       return [[d.hx, d.hy], [d.hx + u0[0] * d.len, d.hy + u0[1] * d.len], [d.hx + u0[0] * d.len + u1[0] * k, d.hy + u0[1] * d.len + u1[1] * k], [d.hx + u1[0] * k, d.hy + u1[1] * k]].map((p, i) => (i ? 'L' : 'M') + p.map(v => v.toFixed(0)).join(' ')).join('') + 'Z'; })()
       : `M${d.hx} ${d.hy}L${p1[0].toFixed(0)} ${p1[1].toFixed(0)}${arc.replace(/^M[^A]+/, '')}Z`;
@@ -3754,7 +3761,7 @@ function disposeOwn(g) { g.traverse(o => { if (o.userData && o.userData.ownGeo &
 let staticKey = '';
 function buildStatic() {
   const wallsMode = UI.tool === 'walls' || UI.layer === 'hack';
-  const key = JSON.stringify([S.rooms, S.walls, S.rates.ceiling, UI.low, wallsMode, cssVar('--stage'), cssVar('--accent'), UI.look]);
+  const key = JSON.stringify([S.rooms, S.walls, S.noOcsDoors, S.rates.ceiling, UI.low, wallsMode, cssVar('--stage'), cssVar('--accent'), UI.look]);
   if (key === staticKey) return false;
   staticKey = key;
   restoreFaded(); disposeOwn(gStatic); wallMeshes = []; CUTTABLE = [];
@@ -3809,6 +3816,7 @@ function buildStatic() {
     const strip = (a, b, z0, z1, m) => b - a > 1 && (horiz ? pbox(gStatic, a, c0 - t / 2, b - a, t, z0, z1, m || wallMats(a, c0 - t / 2, b - a, t, 'part'), { cut: true }) : pbox(gStatic, c0 - t / 2, a, t, b - a, z0, z1, m || wallMats(c0 - t / 2, a, t, b - a, 'part'), { cut: true }));
     if (H > 2100) strip(lo, hi, 2100, H);
     const jamb = mat('#ece9e2', { rough: 0.6 }); strip(lo, leafLo, 0, Math.min(2100, H), jamb); strip(leafHi, hi, 0, Math.min(2100, H), jamb);
+    if (noLeaf(d)) return;
     const lh = Math.min(2080, H), dc = d.main ? C3.mainDoor : d.id === 'd_hs' ? C3.hsDoor : C3.door, leaf = new THREE.Mesh(UNIT_BOX, fxOn() && d.id !== 'd_hs' ? tmat('lam', dc) : mat(dc));
     leaf.scale.set(d.fold ? d.len / 2 - 4 : d.len, lh, d.fold ? 28 : 40); const L = DOORLEAF[d.id] = { mesh: leaf, d, lh, ang: S.doors[d.id] === 'closed' ? d.a0 : d.a1 };
     if (d.fold) { L.p2 = leaf.clone(); L.p2.userData = { door: d.id }; L.p2.castShadow = true; gStatic.add(L.p2); wallMeshes.push(L.p2); CUTTABLE.push(L.p2); L.p2.userData.o = { sy: L.p2.scale.y, py: lh / 2 }; L.p2.userData.hideOnCut = true; }
@@ -3820,6 +3828,7 @@ function buildStatic() {
       [-1, 1].forEach(sd => { const h = new THREE.Mesh(UNIT_BOX, al); h.position.set(0.5 - 70 / d.len, 0.0, sd * 1.6); h.scale.set(22 / d.len, 140 / lh, 0.6); h.userData = { door: d.id }; leaf.add(h); }); // handle
     }
     leaf.castShadow = true; leaf.receiveShadow = true; leaf.userData = { door: d.id, hideOnCut: true, o: { sy: leaf.scale.y, py: leaf.position.y } }; gStatic.add(leaf); wallMeshes.push(leaf); CUTTABLE.push(leaf);
+    if (d.main) { L.gate = buildGate(d); setLeaf(L, L.ang); }
   });
   return true;
 }
@@ -3875,7 +3884,20 @@ const DOORLEAF = {}, doorAnims = [];
 // a bi-fold door: the first panel turns on the hinge, the second folds back against it; f = 0 closed, 1 open
 function foldPts(d, f) { const rad = Math.PI / 180, delta = ((d.a1 - d.a0) % 360 + 540) % 360 - 180, th = f * Math.sign(delta) * 82, h = d.len / 2;
   const a1 = (d.a0 + th) * rad, a2 = (d.a0 - th) * rad, m = [d.hx + Math.cos(a1) * h, d.hy + Math.sin(a1) * h]; return [[d.hx, d.hy], m, [m[0] + Math.cos(a2) * h, m[1] + Math.sin(a2) * h]]; }
+/* brochure: "Entrance: laminated timber door and metal gate". The gate hangs on the outer face of the entrance wall,
+   on the same side as the door's hinge, and swings out into the alcove; it opens and closes with the main door */
+function buildGate(d) {
+  const g = new THREE.Group(), st = mat('#3a3f42', { metal: 0.55, rough: 0.4 }), W = d.len - 10, T = 28;
+  const bar = (x0, x1, y0, y1, t, m) => { const b = new THREE.Mesh(UNIT_BOX, m || st); b.scale.set(x1 - x0, y1 - y0, t || T); b.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0); b.castShadow = true; b.userData = { door: d.id }; g.add(b); };
+  bar(0, 40, 0, GATE.h); bar(W - 40, W, 0, GATE.h); bar(0, W, GATE.h - 40, GATE.h); bar(0, W, 30, 70); bar(0, W, 1000, 1030); // frame and rails
+  bar(40, W - 40, 70, 330, 6); // solid kick plate
+  for (let x = 40 + 105; x < W - 60; x += 105) bar(x - 8, x + 8, 330, GATE.h - 40, 16); // vertical bars about 100 mm apart
+  bar(W - 120, W - 80, 1000, 1150, T + 40); // lock box
+  g.position.set(d.hx, 0, GATE.y); g.userData = { door: d.id, hideOnCut: true, o: { sy: 1, py: 0 } };
+  gStatic.add(g); CUTTABLE.push(g); return g;
+}
 function setLeaf(L, angDeg) { const r = angDeg * Math.PI / 180, d = L.d; L.ang = angDeg;
+  if (L.gate) { const f = Math.min(1, Math.max(0, Math.abs(((angDeg - d.a0 + 540) % 360) - 180) / 90)); L.gate.rotation.y = -f * GATE.swing * Math.PI / 180; delete L.gate.userData.box; }
   if (d.fold) { const tot = Math.abs(((d.a1 - d.a0) % 360 + 540) % 360 - 180) || 90, f = Math.min(1, Math.abs(((angDeg - d.a0) % 360 + 540) % 360 - 180) / tot), [A, Bm, C] = foldPts(d, f);
     [[L.mesh, A, Bm], [L.p2, Bm, C]].forEach(([m, P, Q]) => { if (!m) return; m.position.set((P[0] + Q[0]) / 2, L.lh / 2, (P[1] + Q[1]) / 2); m.rotation.y = -Math.atan2(Q[1] - P[1], Q[0] - P[0]); }); return; } L.mesh.position.set(d.hx + Math.cos(r) * d.len / 2, L.lh / 2, d.hy + Math.sin(r) * d.len / 2); L.mesh.rotation.y = -r; }
 function syncDoors() {
@@ -4776,6 +4798,9 @@ function wallsHTML() {
     <div class="sec"><p class="eyebrow">Removable walls${removed.length ? ` · ${removed.length} marked` : ''}</p><div class="rows">${rem.map(w => { const on = !!(S.walls[w.id] && S.walls[w.id].removed); return `<div class="rowbtn" aria-current="${UI.sel && UI.sel.id === w.id}" data-wsel="${w.id}" style="cursor:pointer">
       <span class="t"><b>${esc(w.name)}</b><small>${w.kind === 'wet' ? 'Bathroom wall · ' : ''}${mmf(w.len)} mm long</small></span>
       <button class="switch" role="switch" aria-checked="${on}" aria-label="Remove ${esc(w.name)}" data-wt="${w.id}"></button></div>`; }).join('')}</div></div>
+    <div class="sec"><p class="eyebrow">HDB optional doors</p><div class="rows"><div class="rowbtn"><span class="t"><b>Bedroom and bathroom doors</b><small>${S.noOcsDoors ? 'Opted out: openings only' : 'Included: laminated UPVC, folding in the bathrooms'}</small></span>
+      <button class="switch" role="switch" aria-checked="${!S.noOcsDoors}" aria-label="Bedroom and bathroom doors from HDB" data-ocsdoors="1"></button></div></div>
+      <p class="hint">These doors are an optional component in the HDB brochure. Turn them off if you opted out and your contractor will fit your own.</p></div>
     <p class="note"><svg class="ic sm"><use href="#i-info"/></svg><span>Hacking non-structural walls needs an HDB renovation permit, which your contractor applies for. Bathroom walls also need fresh waterproofing, and can’t be hacked in the first 3 years.</span></p>`;
 }
 
@@ -4851,6 +4876,7 @@ body.addEventListener('click', e => {
   if (b.dataset.ceil) return mutate(() => { S.rooms[r].ceil = b.dataset.ceil; });
   if (b.dataset.apply) { const src = S.rooms[r]; const ids = $('#dry-ids').value.split(','); mutate(() => ids.forEach(id => { S.rooms[id].floor = src.floor; S.rooms[id].tone = src.tone; })); return toast(`${FLOORS[src.floor].name} applied to ${ids.length} rooms`); }
   if (b.dataset.wt) { e.stopPropagation(); return toggleWall(b.dataset.wt); }
+  if (b.dataset.ocsdoors) { e.stopPropagation(); mutate(() => { S.noOcsDoors = !S.noOcsDoors; }); return toast(S.noOcsDoors ? 'Bedroom and bathroom doors removed' : 'Bedroom and bathroom doors back'); }
   if (b.dataset.wsel) return select({ kind: 'wall', id: b.dataset.wsel });
   if (b.dataset.goitem) { const id = b.dataset.goitem; if (S.items.find(i => i.id === id)) select({ kind: 'item', id }); return; }
   if (b.dataset.ex) return mutate(() => { S.extras[b.dataset.ex] = Math.max(0, (S.extras[b.dataset.ex] || 0) + +b.dataset.dx); });
