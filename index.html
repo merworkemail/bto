@@ -1294,6 +1294,8 @@ const ROOMS = [
   { id: 'hs', name: 'Household Shelter', poly: [[10862,5113],[12650,5113],[12650,7834],[10862,7834]], lx: 11760, ly: 6470, shelter: true },
 ];
 const LEDGE = { x: 1420, y: 6500, w: 2650, h: 930 };
+// clothes drying rack on the outside of the yard wall (brochure plan: brackets 481 mm deep, four poles 1,772 mm long); mounting height assumed
+const RACK = { x0: 4266, x1: 4747, arms: [6639, 8453], arm: 42, poles: [4352, 4453, 4555, 4656], pole: 26, z: 2000 };
 // Outside the front door: entrance alcove, then the block's common corridor leading west to the lift lobby
 const ALCOVE = { x: 9180, y: 7834, w: 3470, h: 1216 };
 const CORRIDOR = { x: 4700, y: 9050, w: 9800, h: 1850 };
@@ -1977,9 +1979,9 @@ function renderFloors() {
   G('g-paint').innerHTML = ROOMS.map(r => { const p = PAINTS.find(x => x.id === S.rooms[r.id].paint); if (!p || !p.c) return ''; return `<path d="${polyD(r.poly)}" fill="none" stroke="${p.c}" stroke-width="200" clip-path="url(#clip_${r.id})" pointer-events="none"/>`; }).join('');
   let lg = `<rect x="${LEDGE.x}" y="${LEDGE.y}" width="${LEDGE.w}" height="${LEDGE.h}" class="ledge"/>`;
   lg += `<text x="${LEDGE.x + LEDGE.w / 2}" y="${LEDGE.y + LEDGE.h / 2 + 60}" class="room-sub" style="font-size:170px">A/C LEDGE</text>`;
-  // drying-rack slats beside the yard
-  lg += `<rect x="4250" y="6600" width="420" height="2300" fill="none" class="dim"/>`;
-  for (let y = 6700; y < 8900; y += 160) lg += `<line x1="4290" y1="${y}" x2="4630" y2="${y}" class="dim"/>`;
+  // the clothes drying rack outside the yard wall, traced from the brochure plan: two brackets and four poles along the wall
+  RACK.arms.forEach(y => { lg += `<rect x="${RACK.x0}" y="${y}" width="${RACK.x1 - RACK.x0}" height="${RACK.arm}" fill="none" class="dim"/>`; });
+  RACK.poles.forEach(x => { lg += `<rect x="${x - RACK.pole / 2}" y="${RACK.arms[0] + RACK.arm}" width="${RACK.pole}" height="${RACK.arms[1] - RACK.arms[0] - RACK.arm}" fill="none" class="dim"/>`; });
   G('g-ledge').innerHTML = lg;
 }
 function renderGrid() {
@@ -2504,7 +2506,8 @@ function obstacleRects() {
   activeDoors().forEach(d => { if (S.doors[d.id] !== 'closed') return; const r = Math.PI / 180, ex = d.hx + d.len * Math.cos(d.a0 * r), ey = d.hy + d.len * Math.sin(d.a0 * r); out.push({ x: Math.min(d.hx, ex) - 30, y: Math.min(d.hy, ey) - 30, w: Math.abs(ex - d.hx) + 60, h: Math.abs(ey - d.hy) + 60 }); });
   out.forEach(r => { r.top = 99; });
   const C = CORRIDOR, A = ALCOVE; [{ x: C.x - 150, y: C.y, w: 150, h: C.h }, { x: C.x + C.w, y: C.y, w: 150, h: C.h }, { x: A.x + A.w, y: A.y, w: 150, h: A.h }].forEach(r => out.push({ ...r, top: 99 }));
-  activeDoors().forEach(() => {}); // doors already added with walls' height below
+  { const d = DOORS.find(q => q.main), open = S.doors[d.id] !== 'closed'; // the entrance gate: across the doorway when shut, along the alcove wall when open
+    out.push(open ? { x: d.hx - 20, y: GATE.y - 20, w: 40, h: d.len + 20, top: 99 } : { x: d.hx, y: GATE.y - 20, w: d.len, h: 40, top: 99 }); }
   S.items.forEach(it => { const t = CAT[it.type]; if (t.elec || t.under || t.over || it.type === 'bi_ktop') return; const f = fp(it), e = ITEMS3D.get(it.id); out.push({ x: f.x, y: f.y, w: f.w, h: f.h, top: e ? e.g.userData.h / 1000 : 0.8, item: true }); });
   return out;
 }
@@ -3800,7 +3803,7 @@ function buildStatic() {
       seg(cur, b, 0, H);
     });
   });
-  buildCeilings(); buildCorridor(H);
+  buildCeilings(); buildCorridor(H); buildRack();
   const removedDoors = new Set(WALLS.filter(w => w.door && S.walls[w.id] && S.walls[w.id].removed).map(w => w.door));
   DOORS.forEach(d => {
     if (removedDoors.has(d.id)) return;
@@ -3877,6 +3880,12 @@ function buildCorridor(H) {
   // the corridor ceiling (level 26's floor) only shows while walking
   const cl = pbox(gCeil, A.x, A.y, A.w, A.h + C.h + 300, H, H + 150, mat('#e9e6df')); if (cl) cl.castShadow = false;
   const cl2 = pbox(gCeil, C.x, C.y, C.w, C.h, H, H + 150, mat('#e9e6df')); if (cl2) cl2.castShadow = false;
+}
+
+function buildRack() {
+  const st = mat('#c9ced1', { metal: 0.6, rough: 0.3 }), R = RACK;
+  R.arms.forEach(y => { const m = pbox(gStatic, R.x0, y, R.x1 - R.x0, R.arm, R.z - 40, R.z, st); if (m) m.castShadow = true; pbox(gStatic, R.x1 - 12, y - 20, 12, R.arm + 40, R.z - 140, R.z + 20, st); });
+  R.poles.forEach(x => { const m = pbox(gStatic, x - R.pole / 2, R.arms[0], R.pole, R.arms[1] + R.arm - R.arms[0], R.z, R.z + R.pole, st); if (m) m.castShadow = true; });
 }
 
 /* doors swing smoothly instead of snapping */
@@ -5323,7 +5332,16 @@ function openExport() {
   $('#x-plan').appendChild(planClone());
   x.hidden = false; x.scrollTop = 0; x._shots = { over, walk };
 }
-function download(name, url) { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+/* saving files: a plain download link on the web; inside the claude.ai viewer, which blocks those, the viewer's own save prompt */
+let DLNS = null;
+const dlns = () => DLNS || (DLNS = window.claude && typeof window.claude.use === 'function' ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null));
+dlns();
+function dataUrlBlob(u) { const i = u.indexOf(','), bin = atob(u.slice(i + 1)), a = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k); return new Blob([a]); }
+async function download(name, url) {
+  const d = await dlns();
+  if (d) { try { await d.save({ filename: name, data: dataUrlBlob(url) }); } catch (e) { const c = e && e.code; if (c === 'rate_limited') toast('Another save is still open. Try again in a moment'); else if (c !== 'declined') toast('Saving files isn’t available here. Open the planner in a browser to save'); } return; }
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
 function planPNG() {
   const src = $('#x-plan svg'); if (!src) return;
   const c = src.cloneNode(true), sEls = src.querySelectorAll('*'), cEls = c.querySelectorAll('*');
@@ -5341,7 +5359,7 @@ $('#export').addEventListener('click', e => {
   if (a === 'close') { x.hidden = true; x.innerHTML = ''; return; }
   if (a === 'print') { try { window.print(); } catch (err) { toast('Printing is blocked here. Open the GitHub Pages site to print.'); } return; }
   if (a === 'plan') return planPNG();
-  if (a === 'shots' && x._shots) { const n = DS.list[DS.active].name.replace(/\W+/g, '-').toLowerCase(); download(`blk74a-overview-${n}.jpg`, x._shots.over); setTimeout(() => download(`blk74a-living-${n}.jpg`, x._shots.walk), 400); }
+  if (a === 'shots' && x._shots) { const n = DS.list[DS.active].name.replace(/\W+/g, '-').toLowerCase(); download(`blk74a-overview-${n}.jpg`, x._shots.over).then(() => setTimeout(() => download(`blk74a-living-${n}.jpg`, x._shots.walk), 400)); }
 });
 
 /* ---------------- Toast ---------------- */
