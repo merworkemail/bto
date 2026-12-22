@@ -170,9 +170,15 @@ svg.ic.sm { width: 16px; height: 16px; }
 .sunrow { display: flex; gap: 12px; align-items: flex-end; }
 .sunrow input[type=range] { width: 100%; accent-color: var(--accent); height: 36px; }
 .sunnow { margin: 0; font-size: 13px; padding: 9px 11px; border-radius: 10px; background: var(--surface-2); }
-.hotrow { display: grid; grid-template-columns: 1fr 90px 36px; gap: 8px; align-items: center; font-size: 12.5px; }
+.hotrow { display: grid; grid-template-columns: 1fr 90px 74px; font-variant-numeric: tabular-nums; gap: 8px; align-items: center; font-size: 12.5px; }
 .hotrow .bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
 .hotrow .bar i { display: block; height: 100%; background: var(--warn); }
+.yrbars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 64px; margin-top: 6px; }
+.yrbars button { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; font-size: 10.5px; color: var(--muted); }
+.yrbars button i { display: block; width: 100%; max-width: 16px; min-height: 2px; border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--warn) 45%, transparent); }
+.yrbars button[aria-current="true"] { color: var(--ink); font-weight: 600; }
+.yrbars button[aria-current="true"] i { background: var(--warn); }
+.yrbars button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
 .hotrow small { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
 .northarrow { position: absolute; right: calc(var(--gr) + var(--mini-w) + 12px); bottom: calc(var(--gb) + 6px); width: 44px; height: 44px; pointer-events: none; z-index: 1; }
 .pop.charpop { left: 50%; transform: translateX(-50%); top: calc(var(--gt) + 60px); width: min(300px, calc(100vw - 32px)); }
@@ -1643,7 +1649,7 @@ function starterItems() {
     // Bedroom 2
     ['bed_ss', 3200, 80, 0], ['desk', 5315, 800, 90], ['ochair', 4615, 1075, 270], ['bi_wardrobe', 3200, 2730, 180, 1500],
     // Bedroom 3 (study / guest)
-    ['bi_desk', 7000, 80, 0], ['ochair', 7050, 700, 0], ['bi_shelf', 6030, 800, 270], ['bed_single', 7745, 1330, 0],
+    ['bi_desk', 7000, 80, 0, 1600, 550], ['ochair', 7050, 660, 0], ['bi_shelf', 6030, 800, 270], ['bed_single', 7835, 1380, 0, 910, 1900],
     // Living & dining
     ['bi_tv', 9048, 1720, 270, 1800], ['rug', 9850, 1700, 90], ['sofa3', 11500, 1650, 90], ['coffee', 10250, 2150, 90], ['plant', 9450, 1545, 0],
     ['dining6', 6880, 4150, 90],
@@ -1654,9 +1660,11 @@ function starterItems() {
     ['washer', 4880, 8045, 180], ['dryer', 5490, 8045, 180],
     // Foyer
     ['bi_shoe', 9180, 5300, 270],
-    // Baths
-    ['toilet', 3150, 5665, 180], ['bi_vanity', 3230, 4980, 90, 650], ['shower', 1500, 5465, 0],
-    ['toilet', 4100, 4940, 0], ['bi_vanity', 4950, 5865, 180, 600], ['shower', 3890, 5665, 0, 800, 700],
+    // Baths: where HDB's "Layout Ideas" page draws them (brochure p.13, measured from the image to about ±50 mm, mirrored for this unit).
+    // Bath 1: basin and WC on the partition with Bath 2, shower at the far (west) end
+    ['toilet', 3033, 5672, 90], ['bi_vanity', 3233, 4750, 90, 650], ['shower', 1470, 5470, 0, 806, 900],
+    // Bath 2: WC on the same partition, basin under the window wall, shower in the corner beside the WC
+    ['toilet', 3829, 4922, 270], ['bi_vanity', 5008, 5872, 180, 550], ['shower', 3829, 5536, 0, 860, 836],
     // Electrical: ceiling points
     ['e_fan', 950, 1550, 0], ['e_light', 1450, 3650, 0], ['e_light', 4500, 1750, 0], ['e_light', 7550, 1750, 0], ['e_fan', 10250, 2050, 0],
     ['e_pendant', 7600, 4950, 0], ['e_light', 4550, 4250, 0], ['e_light', 7450, 7350, 0], ['e_light', 5350, 7550, 0],
@@ -1858,6 +1866,26 @@ function inDoorway(d, f) { // furniture standing in the opening itself, on eithe
 }
 const WALL_GAP_TYPES = new Set(['bed_king', 'bed_queen', 'bed_ss', 'bed_single', 'bed_storage', 'bed_bunk', 'sofa3', 'sofa2', 'sofaL', 'armchair', 'dining4', 'dining6', 'diningR', 'island', 'custom']);
 const NO_WALK_CHECK = new Set(['floorlamp', 'ac_cond', 'washstack', 'rug', 'plant', 'coffee', 'bedside', 'stool', 'ochair', 'toilet', 'shower', 'bi_vanity', 'sink', 'hob', 'bi_ktop']);
+/* room behind the chair: from a desk's front edge to the nearest wall or furniture, which needs about 750 mm
+   to pull the chair out and stand up (the chair itself, rugs and stools don't count) */
+const DESKS = new Set(['desk', 'bi_desk', 'desk_stand']), CHAIRISH = new Set(['ochair', 'stool', 'rug', 'armchair']), CHAIR_ROOM = 750;
+function chairRoom() {
+  const solid = S.items.filter(o => { const t = CAT[o.type]; return !t.elec && !t.under && !t.over && !CHAIRISH.has(o.type); });
+  const walls = activeWallRects().map(r => ({ r, id: null })), out = [];
+  S.items.filter(it => DESKS.has(it.type)).forEach(it => {
+    const f = fp(it), dir = ({ 0: 'b', 90: 'l', 180: 't', 270: 'r' })[((it.rot % 360) + 360) % 360]; if (!dir) return;
+    let best = null;
+    walls.concat(solid.filter(o => o !== it).map(o => ({ r: fp(o), id: o.id }))).forEach(o => {
+      const r = o.r, hz = dir === 'l' || dir === 'r';
+      const ov = hz ? Math.min(f.y + f.h, r.y + r.h) - Math.max(f.y, r.y) : Math.min(f.x + f.w, r.x + r.w) - Math.max(f.x, r.x);
+      if (ov < 250) return;
+      const gap = dir === 'l' ? f.x - (r.x + r.w) : dir === 'r' ? r.x - (f.x + f.w) : dir === 't' ? f.y - (r.y + r.h) : r.y - (f.y + f.h);
+      if (gap < -5) return; if (!best || gap < best.gap) best = { gap, id: o.id };
+    });
+    if (best && best.gap < CHAIR_ROOM) out.push({ a: it.id, b: best.id, gap: Math.max(0, Math.round(best.gap)) });
+  });
+  return out;
+}
 function walkways() { // gaps between 150 and 600 mm next to furniture are too tight to walk through
   const list = S.items.filter(it => { const t = CAT[it.type]; return !t.elec && !t.under && !t.over && !NO_WALK_CHECK.has(it.type); });
   const walls = activeWallRects().map(r => ({ r, id: null })), out = [], seen = new Set();
@@ -2327,7 +2355,7 @@ async function init3D() {
   sync3D(); setScenery(); applyTOD();
 }
 let lastShape = '';
-function size3D() { if (!renderer) return; const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return; renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
+function size3D() { if (!renderer) return; const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return; renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; if (typeof UI !== 'undefined' && UI.cam === 'walk' && UI.pov === 'third') camera.fov = thirdFov(); camera.updateProjectionMatrix();
   const shape = (r.width / r.height < 0.9 ? 'P' : 'L') + (cv.parentElement && cv.parentElement.id); if (lastShape && shape !== lastShape && UI.cam === 'orbit' && !tw.on && cv.parentElement.id === 'view-main') camOrbit(false); lastShape = shape; requestRender(); }
 
 /* render loop on demand, with automatic resolution scaling when frames get slow */
@@ -2518,9 +2546,11 @@ function groundAt(x, z) { // standing height: the floor, or the top of low furni
   return g;
 }
 function jump() { if (UI.cam !== 'walk' || AV.vy !== 0 || AV.y > groundAt(AV.x, AV.z) + 0.01) return; AV.vy = 3.2; requestRender(); }
+// behind the figure: 58° tall on a landscape screen; on a portrait phone, widen so at least about 50° shows side to side and the figure doesn't fill the screen
+function thirdFov() { const a = camera.aspect || 1.6; return a >= 1 ? 58 : Math.min(82, Math.max(58, 2 * Math.atan(Math.tan(25 * Math.PI / 180) / a) * 180 / Math.PI)); }
 function walkPose(dir) {
   if (UI.pov === 'first') { const pos = V3v(AV.x, eyeH(), AV.z); return { pos, tgt: pos.clone().addScaledVector(dir, 0.05), fov: lensFov() }; }
-  const P = 0.43 * Math.PI, tgt = V3v(AV.x, pivotH(), AV.z); return { pos: tgt.clone().addScaledVector(dir, -AV.dist * Math.sin(P)).add(V3v(0, AV.dist * Math.cos(P), 0)), tgt, fov: 58 };
+  const P = 0.43 * Math.PI, tgt = V3v(AV.x, pivotH(), AV.z); return { pos: tgt.clone().addScaledVector(dir, -AV.dist * Math.sin(P)).add(V3v(0, AV.dist * Math.cos(P), 0)), tgt, fov: thirdFov() };
 }
 function walkControls() {
   return UI.pov === 'first'
@@ -2706,6 +2736,15 @@ const WINDOW_FACE = WINDOWS.map(w => { const hz = w.y1 === w.y2, mx = (w.x1 + w.
   const bearing = hz ? (a ? SITE.planUp : SITE.planUp + 180) : (a ? SITE.planUp + 270 : SITE.planUp + 90); // window faces away from its room
   return { w, room: r, bearing: ((bearing % 360) + 360) % 360 }; });
 function sunOnWindows(month, hour) { return sunState(month, hour).lit; }
+/* hours of direct sun on the glass through a whole day (sampled every 15 min, shadows from the neighbouring blocks included):
+   per room, and for the flat as a whole (any window in the sun) */
+const SUN_DAY = {};
+function sunDay(month) {
+  if (SUN_DAY[month]) return SUN_DAY[month];
+  const per = {}, step = 0.25; let any = 0;
+  for (let h = 6.75; h <= 19.5; h += step) { const L = sunOnWindows(month, h); if (L.length) any += step; new Set(L.map(f => f.room && f.room.name).filter(Boolean)).forEach(n => { per[n] = (per[n] || 0) + step; }); }
+  return (SUN_DAY[month] = { per, any });
+}
 const TOD_HOURS = { day: 11, golden: 17.75, sunset: 18.75, night: 21 }; // golden: low warm sun, about 15° up
 /* Neighbouring towers, measured from the HDB site plan (scale bar: 150 m). Each wing: two centreline ends in site-plan pixels
    (zoomed sheet, 6.615 px per metre, north up), approx. depth 11 m, height from storeys. Origin = centre of unit 509. */
@@ -2832,18 +2871,31 @@ function panoTex(tod) {
 let nbGroup = null;
 function buildNeighbours() {
   nbGroup = new THREE.Group(); nbGroup.visible = false; scene.add(nbGroup);
-  const mkTex = (night) => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d'); g.fillStyle = night ? '#000' : '#ece5d8'; g.fillRect(0, 0, 64, 64);
-    if (!night) { g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, 50, 64, 6); g.fillStyle = '#8796a2'; g.fillRect(8, 16, 18, 22); g.fillRect(38, 16, 18, 22); }
-    else { const r = rng(9); [[8, 16], [38, 16]].forEach(([x, y]) => { g.fillStyle = r() < 0.5 ? '#ffd58a' : '#000'; g.fillRect(x, y, 18, 22); }); }
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; return t; };
-  const base = mkTex(false), glow = mkTex(true), y0 = -unitBase();
-  NEIGHBOURS.forEach(b => {
-    const m = new THREE.MeshStandardMaterial({ map: base.clone(), emissiveMap: glow.clone(), emissive: new THREE.Color('#ffd58a'), emissiveIntensity: 0, roughness: 0.9 });
-    [m.map, m.emissiveMap].forEach(t => { t.needsUpdate = true; t.repeat.set(Math.round(b.len / 3.2), Math.round(b.h / SITE.floorH)); });
+  // same facade as the Estate view (one 6 m bay by one storey): cream frame, a terracotta fin, glazing and the floor slab; at night some windows glow
+  // drawn as a sheet of 8 × 8 bays: three.js r128 tiles the glow map with the colour map's repeat, so both must share one layout
+  const mkTex = () => { const c = document.createElement('canvas'); c.width = 96 * 8; c.height = 48 * 8; const g = c.getContext('2d'), r = rng(3);
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const X = i * 96, Y = j * 48, sh = r() < 0.3; // some blinds drawn
+      g.fillStyle = '#f2ece2'; g.fillRect(X, Y, 96, 48); g.fillStyle = '#c4714f'; g.fillRect(X + 4, Y, 12, 48);
+      g.fillStyle = '#8f9ba5'; g.fillRect(X + 30, Y + 15, 54, 20); g.fillStyle = '#b8c2c9'; g.fillRect(X + 30, Y + 15, 54, 5);
+      if (sh) { g.fillStyle = '#d9d2c4'; g.fillRect(X + 30, Y + 15, 54, 8 + r() * 10); }
+      g.fillStyle = '#6f7b85'; g.fillRect(X + 56, Y + 15, 2, 20); g.fillStyle = '#e4dccf'; g.fillRect(X, Y + 44, 96, 4); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; };
+  const nightTex = (seed) => { const c = document.createElement('canvas'); c.width = 96 * 8; c.height = 48 * 8; const g = c.getContext('2d'), r = rng(seed); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) if (r() < 0.45) { g.fillStyle = r() < 0.7 ? '#ffd58a' : '#dfe8ff'; g.fillRect(i * 96 + 30, j * 48 + 15, 54, 20); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; return t; }; // 8 × 8 bays, so lit windows don't repeat in an obvious grid
+  const base = mkTex(), y0 = -unitBase(), relief = [], cream = new THREE.Color('#f2ece2').convertSRGBToLinear();
+  NEIGHBOURS.forEach((b, k) => {
+    const glow = nightTex(9 + k), m = new THREE.MeshStandardMaterial({ map: base.clone(), emissiveMap: glow, emissive: new THREE.Color('#ffd58a'), emissiveIntensity: 0, roughness: 0.9 });
+    m.map.needsUpdate = true; m.map.repeat.set(Math.max(1, Math.round(b.len / 6)), Math.round(b.h / SITE.floorH)); m.map.repeat.set(m.map.repeat.x / 8, m.map.repeat.y / 8); glow.repeat.copy(m.map.repeat);
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(b.len, b.h, b.dep), m);
     const P = planEN(b.cE, b.cN), v = bearingVec(b.brg);
     mesh.position.set(P.x, y0 + b.h / 2, P.z); mesh.rotation.y = -Math.atan2(v.z, v.x); nbGroup.add(mesh);
+    // real depth on the two long faces: slab ledges each storey, fins, air-con ledges and condensers
+    const L = Math.hypot(v.x, v.z) || 1, ax = v.x / L, az = v.z / L, nx = -az, nz = ax;
+    [1, -1].forEach(sd => { const ox = P.x + nx * sd * b.dep / 2, oz = P.z + nz * sd * b.dep / 2;
+      faceRelief(relief, [ox - ax * b.len / 2, oz - az * b.len / 2], [ox + ax * b.len / 2, oz + az * b.len / 2], P.x, P.z, y0, y0 + b.h, 0, SITE.floorH, 3, cream, true); });
   });
+  buildRelief(nbGroup, relief);
 }
 function planEN(E, N) { // metres east/north of unit centre -> scene position (metres)
   const U = SITE.planUp * Math.PI / 180, R = (SITE.planUp + 90) * Math.PI / 180;
@@ -4873,11 +4925,12 @@ function allIssues() {
   const doors = [], overlaps = [];
   bad.forEach((msg, id) => { const it = byId(id); (msg.startsWith('Blocks') ? doors : overlaps).push({ id, title: `${name(it)} ${msg.charAt(0).toLowerCase() + msg.slice(1)}`, sub: msg.startsWith('Blocks the doorway') ? 'It stands in the opening, so the way through is narrower' : msg.startsWith('Blocks') ? 'The door can’t swing open fully' : 'Two things are in the same spot' }); });
   const walks = walkways().map(w => ({ id: w.a, title: `${w.gap} mm between ${name(byId(w.a))} and ${w.b ? name(byId(w.b)) : 'the wall'}`, sub: w.gap < 450 ? 'Too narrow to walk through. Aim for 600 mm or more' : 'Tight for walking. Aim for 600 mm, or 900 mm in front of wardrobes and counters' }));
+  chairRoom().forEach(c => walks.push({ id: c.a, title: `${c.gap} mm behind the chair at the ${name(byId(c.a)).toLowerCase()}`, sub: `Pulling the chair out and standing up needs about ${CHAIR_ROOM} mm from the desk edge to ${c.b ? 'the ' + name(byId(c.b)).toLowerCase() : 'the wall'}` }));
   return { doors, overlaps, walks, red: doors.length + overlaps.length, amber: walks.length };
 }
 function checksHTML() {
   const c = allIssues(), row = (it, amber) => `<button class="issue${amber ? ' amber' : ''}" data-goitem="${it.id}"><span class="dot3"><svg class="ic sm"><use href="#i-alert"/></svg></span><span><b>${esc(it.title)}</b><small>${esc(it.sub)}</small></span></button>`;
-  if (!c.red && !c.amber) return `<div class="allclear"><svg class="ic"><use href="#i-check"/></svg><span><b>All clear.</b> Every door opens fully, every doorway is clear, nothing overlaps, and walkways are at least 600 mm.</span></div>${checksNote()}`;
+  if (!c.red && !c.amber) return `<div class="allclear"><svg class="ic"><use href="#i-check"/></svg><span><b>All clear.</b> Every door opens fully, every doorway is clear, nothing overlaps, walkways are at least 600 mm and every desk has room for its chair.</span></div>${checksNote()}`;
   return `${c.doors.length ? `<div class="sec"><p class="eyebrow">Doors that can’t open · ${c.doors.length}</p>${c.doors.map(x => row(x)).join('')}</div>` : ''}
     ${c.overlaps.length ? `<div class="sec"><p class="eyebrow">Overlapping · ${c.overlaps.length}</p>${c.overlaps.map(x => row(x)).join('')}</div>` : ''}
     ${c.walks.length ? `<div class="sec"><p class="eyebrow">Tight walkways · ${c.walks.length}</p>${c.walks.map(x => row(x, true)).join('')}</div>` : ''}
@@ -5178,6 +5231,7 @@ async function checkSharedLink() {
 function lightPhaseName() { const el = solarPos(UI.month, UI.hour).el; return el > 12 ? 'day' : el > -6 ? 'sunset' : 'night'; }
 function fmtHour(h) { const H = Math.floor(h), M = Math.round((h - H) * 60); const ap = H >= 12 ? 'pm' : 'am', h12 = ((H + 11) % 12) + 1; return `${h12}${M ? ':' + String(M).padStart(2, '0') : ''}${ap}`; }
 function setHour(h) { UI.hour = Math.round(h * 4) / 4; saveUI(); applyTOD(); renderTC(); renderSunPop(); }
+const fmtHrs = h => { const m = Math.round(h * 60 / 15) * 15, H = Math.floor(m / 60), M = m % 60; return H ? `${H} h${M ? ' ' + M + ' min' : ''}` : `${M} min`; };
 function renderSunPop() {
   const el = $('#sun-pop'), was = el.hidden ? '' : el.className; el.hidden = !(UI.sunOpen && !EST.open && (UI.main === '3d' || UI.show.sun));
   if (UI.main === '2d' && (el.hidden ? '' : 'x') !== (was ? 'x' : '')) requestAnimationFrame(fitView); // make room for the bar, or give it back
@@ -5194,13 +5248,17 @@ function renderSunPop() {
       <div class="field" style="flex:2"><span>Time · <b style="color:var(--ink)" id="sun-hlabel">${fmtHour(UI.hour)}</b></span><input type="range" class="hour" id="sun-hour" min="7" max="22" step="0.25" value="${UI.hour}" aria-label="Time of day" style="--p:${((UI.hour - 7) / 15 * 100).toFixed(1)}%"></div></div>
     <div class="btnrow"><button class="btn sm" data-sunh="9">Morning</button><button class="btn sm" data-sunh="13">Noon</button><button class="btn sm" data-sunh="16">Afternoon</button><button class="btn sm" data-sunh="17.75">Golden hour</button><button class="btn sm" data-sunh="18.75">Sunset</button><button class="btn sm" data-sunh="21">Night</button></div>
     <p class="sunnow">${sp.el > 0 ? `Sun in the <b>${compass(sp.az)}</b>, ${Math.round(sp.el)}° above the horizon.` : '<b>The sun has set.</b>'} ${sp.el > 2 ? (rooms.length ? `Direct sun now: <b>${rooms.map(esc).join(', ')}</b>.` : 'No direct sun through your windows right now.') : ''}${shadeNote}</p>
-    <div class="sec"><p class="eyebrow">Afternoon sun, 2–6:30pm in ${MONTHS[UI.month]}</p>${hotList.length ? hotList.map(([n, h]) => `<div class="hotrow"><span>${esc(n)}</span><span class="bar"><i style="width:${Math.min(100, h / 4.5 * 100)}%"></i></span><small>${h} h</small></div>`).join('') : '<p class="hint">No direct afternoon sun this month.</p>'}</div>
+    <div class="sec"><p class="eyebrow">Afternoon sun, 2–6:30pm in ${MONTHS[UI.month]}</p>${hotList.length ? hotList.map(([n, h]) => `<div class="hotrow"><span>${esc(n)}</span><span class="bar"><i style="width:${Math.min(100, h / 4.5 * 100)}%"></i></span><small>${fmtHrs(h)}</small></div>`).join('') : '<p class="hint">No direct afternoon sun this month.</p>'}</div>
+    ${(() => { const d = sunDay(UI.month), rows = Object.entries(d.per).sort((x, y) => y[1] - x[1]), yr = MONTHS.map((m, i) => sunDay(i).any), mx = Math.max(...yr, 0.25);
+      return `<div class="sec"><p class="eyebrow">Direct sun through the day in ${MONTHS[UI.month]} · ${fmtHrs(d.any)} on the flat</p>${rows.length ? rows.map(([n, h]) => `<div class="hotrow"><span>${esc(n)}</span><span class="bar"><i style="width:${Math.min(100, h / 8 * 100)}%"></i></span><small>${fmtHrs(h)}</small></div>`).join('') : '<p class="hint">No direct sun on any window this month.</p>'}
+        <p class="eyebrow" style="margin-top:10px">Through the year</p><div class="yrbars" role="group" aria-label="Hours of direct sun on the flat, by month">${yr.map((h, i) => `<button data-sunm="${i}" aria-current="${i === UI.month}" title="${MONTHS[i]}: ${fmtHrs(h)}" aria-label="${MONTHS[i]}: ${fmtHrs(h)}"><i style="height:${Math.round(h / mx * 44)}px"></i>${MONTHS[i][0]}</button>`).join('')}</div></div>`; })()}
     <details class="more"><summary>Which way each window faces</summary><p class="hint" style="margin-top:6px">${faces.map(esc).join(' · ')}</p></details>
     <p class="hint">From Blk 74A’s orientation on the HDB site plan (bedrooms face about ${SITE.planUp}°, ${compass(SITE.planUp)}), the sun’s path over Singapore, and shadows from Blocks 74A, 74B, 75A and 75B at their planned heights. Blocks positions are read off the brochure, so treat it as a close guide. Future developments on the reserved sites aren’t included.</p>`;
 }
 $('#sun-pop').addEventListener('click', e => {
   if (e.target.closest('[data-sunclose]')) { UI.sunOpen = false; renderSunPop(); renderTC(); return; }
   const b = e.target.closest('[data-sunh]'); if (b) setHour(+b.dataset.sunh);
+  const m = e.target.closest('[data-sunm]'); if (m) { UI.month = +m.dataset.sunm; saveUI(); applyTOD(); renderSunPop(); }
 });
 $('#sun-pop').addEventListener('input', e => { if (e.target.id === 'sun-hour') { UI.hour = +e.target.value; applyTOD(); $('#sun-hlabel').textContent = fmtHour(UI.hour); clearTimeout(window.__sunT); window.__sunT = setTimeout(() => { saveUI(); renderTC(); renderSunPop(); }, 300); } });
 $('#sun-pop').addEventListener('change', e => { if (e.target.id === 'sun-month') { UI.month = +e.target.value; saveUI(); applyTOD(); renderSunPop(); } });

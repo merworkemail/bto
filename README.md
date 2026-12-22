@@ -53,7 +53,7 @@ The 3D model fills the screen, and the controls float on top of it so they don't
   - **Building info.** Hover over any building (tap on a touch screen) to highlight it and see its name or block number, number of floors, the year it was finished, and how far it is from your flat. The estate's own blocks show their floors and number of units.
   - **See the view from my living room.** This puts you at your living-room window on the 25th floor. Drag to look around. The card says what's straight ahead and how far away it is: for #25-509, looking NNW, the corner of Blk 75A is about 20 m away, which matches the site plan.
 - **Theme.** The app is light by default. **View › Theme** switches to Dark, or to Device to follow your phone or computer.
-- **Furnish it for me.** An empty flat shows a **Furnish it for me** button that adds the example layout in one go. Undo takes it back, and **File › Reset** always returns the bare flat. The example layout passes every layout check: no blocked doors or doorways, no overlaps, and walkways of at least 600 mm.
+- **Furnish it for me.** An empty flat shows a **Furnish it for me** button that adds the example layout in one go. Undo takes it back, and **File › Reset** always returns the bare flat. The example layout passes every layout check: no blocked doors or doorways, no overlaps, and walkways of at least 600 mm, and room behind every desk chair. In both bathrooms the toilet, basin and shower sit where HDB's own **Layout Ideas** page in the brochure draws them (the 4-room plan "with suggested furniture layout", mirrored for #25-509, measured to about ±50 mm).
 - **Furnish.** The **Catalogue** tab is a compact list grouped by room, with search and sizes as width × depth × height in cm. **In this flat** lists what's placed in each room: tap a row to select that piece, or **Furnish this room** to fill an empty room with the example furniture.
 - **Inspector.** On a computer, selecting a piece of furniture opens a panel on the right. It has exact width, depth and height, rotation, a diagram of the space around the piece (red under 600 mm, amber under 800 mm), colours, and **Swap for** a similar item in the same spot.
 - **Realistic plan.** The 2D plan is rendered top-down from the 3D model, with real materials, furniture and soft shadows. Door leaves and swing arcs are drawn over the render. Wall cabinets and the cooker hood sit above the cut, as on an architect's plan: the hob, sink and worktop show beneath them, and wall cabinets are outlined dashed. **View › Plan › Drawing** brings back the line drawing.
@@ -66,6 +66,7 @@ The 3D model fills the screen, and the controls float on top of it so they don't
 - **Export pack.** **File → Open export pack** builds printable A4 pages: the floor plan with dimensions and electrical symbols, 3D views, a room schedule, and electrical and carpentry schedules. Print or save it as PDF, or download the plan and 3D views as images.
 - **Walk mode built for comfort.**
   - A third-person, over-the-shoulder camera follows a see-through figure. First person is one tap away.
+  - On a phone held upright, both cameras widen their view so the room shows around the figure, and they adjust when you turn the phone.
   - The follow camera stays inside the room, as in a game: it stops short of walls instead of passing through them, rises to look down over the figure when backed into a corner, and stays below the ceiling, so you never see the outside or other rooms' ceilings through a cut wall. Walk starts in the living room facing the window, with the entrance passage behind you.
   - Movement eases in and out, and you stop at walls, closed doors and furniture.
   - Click or tap the floor to walk there.
@@ -73,10 +74,10 @@ The 3D model fills the screen, and the controls float on top of it so they don't
   - You can open doors, and select, move and add furniture, while walking.
 - **Real sunlight (Sun study).** Uses the block's orientation from the HDB site plan: the bedrooms face about 333°, north-north-west.
   - Pick a month and time to see where the sun is and which windows get direct sun.
-  - See how many afternoon hours of sun each room gets.
+  - See how many afternoon hours of sun each room gets, how many hours of direct sun each room gets over the whole day, and a bar for each month showing how much sun the flat gets through the year (tap a month to switch to it). Shadows from the neighbouring blocks are counted.
   - Day, Golden hour (5:45 pm, low warm sun), Sunset and Night are real times. The plan inset shows north.
   - **View › Sunlight** on the floor plan draws the patch of sun each window throws on the floor at that moment: the window opening projected from its sill and head height along the real sun direction, clipped to the room. Windows in a neighbouring block's shadow are dashed grey, and a sun marker shows its bearing and height. On phones the sun controls shrink to a bar under the plan, so the sunlit floor stays in view.
-  - The view outside the windows is drawn from level 25. It shows through the windows in the 3D overview and in Walk mode, in first or third person.
+  - The view outside the windows is drawn from level 25. It shows through the windows in the 3D overview and in Walk mode, in first or third person. The neighbouring blocks have the same facade as the Estate view, with real depth (slab ledges, fins, air-con ledges and condensers); some blinds are drawn, and at night a random mix of windows is lit.
 - **Neighbouring blocks.** Blocks 74A (its other wings), 74B, 75A and 75B are modelled from the site plan at their planned heights. The sun study says which windows they put in shadow, and the blocks are visible through your windows when walking.
 - **Windows.** Every window is measured from the brochure's vector plan, with the type from its legend ("W1 – three quarter height window"; unlabelled windows are standard height):
   - one W1 each in the main bedroom (2.12 m, starting 0.67 m from the corner column), bedrooms 2 and 3 (1.30 m and 1.31 m) and the living room front (2.42 m), sill 550 mm, head 2,250 mm;
@@ -103,11 +104,12 @@ The 3D model fills the screen, and the controls float on top of it so they don't
   - The common corridor and lift lobby outside the front door can be walked, and you can't step off the edge.
 - **Versions and history.** Your design saves continuously on each device. Under **File → Versions & history** you can save named versions of each design option. A safety copy is kept automatically just before any reset or restore.
 - **Doors.** Tap any door in 2D or 3D to open or close it, or use the all-doors button.
-- **Layout checks.** The **Checks** tool flags four problems (walls count, so furniture in the next room is never reported as too close), and a badge shows the count:
+- **Layout checks.** The **Checks** tool flags five problems (walls count, so furniture in the next room is never reported as too close), and a badge shows the count:
   - furniture that stops a door from opening (the blocked swing shows red on the plan);
   - furniture standing in a doorway, up to 300 mm either side of the wall, even where the door swings the other way;
   - overlapping items;
-  - walkways under 600 mm.
+  - walkways under 600 mm;
+  - a desk with less than 750 mm behind its chair, which you need to pull the chair out and stand up.
 
   While you drag an item, its clearances to walls are colour-coded: green from 800 mm, amber from 600 mm, and red under 600 mm.
 - **Layers.** **Hacking** highlights the walls you can remove and fades the furniture. **Electrical** shows only the lighting and power points.
