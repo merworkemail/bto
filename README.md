@@ -61,11 +61,12 @@ The 3D model fills the screen, and the controls float on top of it so they don't
 - **Before / After.** One switch (or the **B** key) flips between the flat as handed over and your design. The Before view is read-only and is highlighted while it's on.
 - **Electrical layout.** Electrical symbols stay off the plan until you choose the **Electrical** layer, switch them on in View, or add an electrical item. Place ceiling lights, downlights, pendants, fans, power points, data points, switches and aircon units. They show as standard symbols on the plan and appear in 3D.
 - **Floors as HDB hands them over.** "As handed over" follows the brochure: glazed porcelain tiles in the kitchen, service yard, bathrooms and household shelter, and a bare screed in the living room and bedrooms. If you took HDB's optional floor finishes, pick **HDB option: polished porcelain tiles** (living / dining only) or **HDB option: vinyl strip flooring** (bedrooms only). The brochure doesn't give the tile size, so 600 × 600 is shown.
-- **Ceilings.** Choose no false ceiling, a flat false ceiling, or cove lighting (an L-box with an LED strip) per room. Ceilings, lights and fans show in Walk mode, and cove lighting glows at sunset and at night.
+- **Ceilings.** Choose no false ceiling, a flat false ceiling, or cove lighting (an L-box: a closed box against the wall with a narrow lit trough and upstand lip at its inner edge) per room. Ceilings, lights and fans show in Walk mode, and cove lighting glows at sunset and at night.
 - **Saving images.** Plan and 3D images download directly on the web. Inside the claude.ai viewer, which blocks direct downloads, the viewer asks you to confirm each file instead.
 - **Export pack.** **File → Open export pack** builds printable A4 pages: the floor plan with dimensions and electrical symbols, 3D views, a room schedule, and electrical and carpentry schedules. Print or save it as PDF, or download the plan and 3D views as images.
 - **Walk mode built for comfort.**
   - A third-person, over-the-shoulder camera follows a see-through figure. First person is one tap away.
+  - The follow camera stays inside the room, as in a game: it stops short of walls instead of passing through them, rises to look down over the figure when backed into a corner, and stays below the ceiling, so you never see the outside or other rooms' ceilings through a cut wall. Walk starts in the living room facing the window, with the entrance passage behind you.
   - Movement eases in and out, and you stop at walls, closed doors and furniture.
   - Click or tap the floor to walk there.
   - Use the "You're in" chip to jump to any room with a quick fade.

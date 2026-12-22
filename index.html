@@ -2520,7 +2520,7 @@ function groundAt(x, z) { // standing height: the floor, or the top of low furni
 function jump() { if (UI.cam !== 'walk' || AV.vy !== 0 || AV.y > groundAt(AV.x, AV.z) + 0.01) return; AV.vy = 3.2; requestRender(); }
 function walkPose(dir) {
   if (UI.pov === 'first') { const pos = V3v(AV.x, eyeH(), AV.z); return { pos, tgt: pos.clone().addScaledVector(dir, 0.05), fov: lensFov() }; }
-  const P = 0.28 * Math.PI, tgt = V3v(AV.x, pivotH(), AV.z); return { pos: tgt.clone().addScaledVector(dir, -AV.dist * Math.sin(P)).add(V3v(0, AV.dist * Math.cos(P), 0)), tgt, fov: 58 };
+  const P = 0.43 * Math.PI, tgt = V3v(AV.x, pivotH(), AV.z); return { pos: tgt.clone().addScaledVector(dir, -AV.dist * Math.sin(P)).add(V3v(0, AV.dist * Math.cos(P), 0)), tgt, fov: 58 };
 }
 function walkControls() {
   return UI.pov === 'first'
@@ -2610,7 +2610,7 @@ function applyCutaway() {
     const T = controls.target, hx = C.x - T.x, hz = C.z - T.z, hl = Math.hypot(hx, hz) || 1, el = Math.atan2(C.y - T.y, hl) * 180 / Math.PI, nx = hx / hl, nz = hz / hl, on = el < 66;
     CUTTABLE.forEach(m => { const b = cutBox(m), cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2; if (setCut(m, on && (cx - T.x) * nx + (cz - T.z) * nz > 0.45)) changed = true; });
   } else if (mode === 'walk') {
-    CUTTABLE.forEach(m => { const b = cutBox(m); if (setCut(m, b.distanceToPoint(C) < 0.6 || segHitsBox(C.x, C.z, AV.x, AV.z, b, 0.1))) changed = true; });
+    CUTTABLE.forEach(m => { const b = cutBox(m); if (setCut(m, b.distanceToPoint(C) < 0.12 || segHitsBox(C.x, C.z, AV.x, AV.z, b, 0.02))) changed = true; });
   } else CUTTABLE.forEach(m => { if (setCut(m, false)) changed = true; });
   if (changed) renderer.shadowMap.needsUpdate = true;
 }
@@ -2638,6 +2638,20 @@ function fadeOccluders() { // any furniture near the camera, or near the line fr
   restoreFaded(now);
   now.forEach(m => { if (FADED.has(m)) return; m.userData.om = m.material; m.material = ghostMat(); FADED.add(m); });
 }
+/* keep the follow camera in the room, as game cameras do: walk back from the figure and stop short of the first wall,
+   instead of passing through it and cutting the wall away (which showed the outside and other rooms' ceilings) */
+function camRoom(tgt, dir, dist, under) { // under: the ceiling is a hard limit too
+  const ceil = S.rates.ceiling / 1000, R = under ? 0.3 : 0.16, top = ceil - (under ? 0.45 : 0.12), walls = activeWallRects(); // clear of cove boxes, aircon units and fans
+  if (!under && tgt.y + dir.y * dist > ceil + 0.05 && dir.y > 0) { // a view from above the ceiling: only the stretch below the ceiling must be clear
+    const tc = (ceil - 0.15 - tgt.y) / dir.y; if (tc >= dist) return dist; }
+  for (let t = 0.3; t <= dist; t += 0.05) {
+    const x = (tgt.x + dir.x * t) * 1000, z = (tgt.z + dir.z * t) * 1000, y = tgt.y + dir.y * t;
+    if (y > top) return under ? Math.max(0.55, t - 0.12) : dist; // past the ceiling plane: the overhead view takes over
+    const inWall = walls.some(r => x > r.x - R * 1000 && x < r.x + r.w + R * 1000 && z > r.y - R * 1000 && z < r.y + r.h + R * 1000);
+    if (inWall || !walkable(x / 1000, z / 1000)) return Math.max(0.55, t - 0.12);
+  }
+  return dist;
+}
 function fitThirdCam() { // follow camera: pivot on the figure, steady distance, no sway
   const want = V3v(AV.x, pivotH() + AV.y, AV.z), shift = want.sub(controls.target); controls.target.add(shift); camera.position.add(shift);
   const tgt = controls.target, dir = camera.position.clone().sub(tgt); if (dir.lengthSq() < 1e-8) return; dir.normalize();
@@ -2646,12 +2660,19 @@ function fitThirdCam() { // follow camera: pivot on the figure, steady distance,
   controls.maxPolarAngle = maxPhi;
   const phi = Math.acos(Math.max(-1, Math.min(1, dir.y)));
   if (phi > maxPhi + 0.004) { const np = phi + (maxPhi - phi) * 0.14, h = Math.sqrt(Math.max(1e-6, 1 - dir.y * dir.y)), k = Math.sin(np) / h; dir.set(dir.x * k, Math.cos(np), dir.z * k); requestRender(); }
-  camera.position.copy(tgt).addScaledVector(dir, rm && rm.minDim < 2000 ? Math.max(AV.dist, 3.6) : AV.dist);
+  let dist = rm && rm.minDim < 2000 ? Math.max(AV.dist, 3.6) : AV.dist;
+  { const want = Math.min(dist, 2.2); let d = camRoom(tgt, dir, dist);
+    if (d < want) { // boxed in: rise and look down over the figure until there is room
+      const h0 = Math.hypot(dir.x, dir.z) || 1, ux = dir.x / h0, uz = dir.z / h0; let phi = Math.acos(Math.max(-1, Math.min(1, dir.y)));
+      while (d < want && phi > 0.16 * Math.PI) { phi -= 0.03 * Math.PI; const t = V3v(ux * Math.sin(phi), Math.cos(phi), uz * Math.sin(phi)), dd = camRoom(tgt, t, dist, true); if (dd > d) { d = dd; dir.copy(t); } }
+    }
+    dist = d; }
+  camera.position.copy(tgt).addScaledVector(dir, dist); camera.lookAt(tgt);
   // looking down from above, the high-floor panorama reads as stripes: show the plain ground instead until the view tips toward the horizon
   if (dome) { const ph = Math.acos(Math.max(-1, Math.min(1, dir.y))), sky = ph > (dome.visible ? 0.33 : 0.37) * Math.PI; if (dome.visible !== sky) { dome.visible = sky; if (nbGroup) nbGroup.visible = sky; if (groundMesh) groundMesh.visible = !sky; } }
   const above = camera.position.y > S.rates.ceiling / 1000 - 0.15;
   if (gCeil && gCeil.visible === above && !UI.low) { gCeil.visible = !above; ITEMS3D.forEach((e, id) => { const it = S.items.find(i => i.id === id); if (it && CAT[it.type].elec === 'ceil') e.g.visible = !above; }); }
-  avatarOpacity(0.95);
+  avatarOpacity(dist < 1.1 ? 0.4 : 0.95); // pressed close against a wall: let the figure go see-through
   fadeOccluders();
 }
 function dolly3D(k) {
@@ -3946,11 +3967,14 @@ function buildCeilings() {
       const horiz = y1 === y2, mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
       const sgn = horiz ? (inPoly(P, mx, my + 20) ? 1 : -1) : (inPoly(P, mx + 20, my) ? 1 : -1);
       const a = horiz ? Math.min(x1, x2) : Math.min(y1, y2), len = Math.abs(horiz ? x2 - x1 : y2 - y1);
-      const rx = horiz ? a : (sgn > 0 ? x1 : x1 - B), ry = horiz ? (sgn > 0 ? y1 : y1 - B) : a, rw = horiz ? len : B, rh = horiz ? B : len;
-      const band = pbox(gCeil, rx, ry, rw, rh, H - drop, H - drop + 60, cm); if (band) { band.castShadow = false; band.receiveShadow = false; }
-      // LED strip along the inner lip, glowing up into the recess
-      const lx = horiz ? a : (sgn > 0 ? x1 + B - 30 : x1 - B), ly = horiz ? (sgn > 0 ? y1 + B - 30 : y1 - B) : a;
-      const led = pbox(gCeil, lx, ly, horiz ? len : 30, horiz ? 30 : len, H - drop + 60, H - drop + 75, glowMat); if (led) led.castShadow = false;
+      // an L-box as built: a closed plasterboard box against the wall, then a narrow open trough at its inner edge
+      // with a low upstand lip, so the LED strip inside washes the ceiling without being seen
+      const T = 110, box = (o0, o1, z0, z1, m) => { const lo = sgn > 0 ? o0 : -o1, hi = sgn > 0 ? o1 : -o0;
+        const b = horiz ? pbox(gCeil, a, y1 + lo, len, hi - lo, z0, z1, m) : pbox(gCeil, x1 + lo, a, hi - lo, len, z0, z1, m); if (b) { b.castShadow = false; b.receiveShadow = false; } return b; };
+      box(0, B - T, H - drop, H, cm); // the box, up to the slab
+      box(B - T, B, H - drop, H - drop + 50, cm); // trough floor
+      box(B - 18, B, H - drop + 50, H - drop + 150, cm); // upstand lip
+      box(B - T + 10, B - T + 40, H - drop + 50, H - drop + 62, glowMat); // LED strip, against the box face
     }
   });
   gCeil.traverse(o => { if (o.isMesh) o.castShadow = false; });
@@ -4434,7 +4458,7 @@ $('#tc').addEventListener('click', e => {
     if (m === 'estate') { openEstate(); return; } if (EST.open) closeEstate();
     if (m === 'plan') { if (UI.main !== '2d') setMain('2d'); }
     else if (!V3.ready) toast('3D is still loading.');
-    else { if (UI.main !== '3d') setMain('3d'); if (m === '3d' && UI.cam === 'walk') camOrbit(); if (m === 'walk' && UI.cam !== 'walk') camWalk(11.4, 4.7, V3v(-1, 0, -0.15), 'fade'); }
+    else { if (UI.main !== '3d') setMain('3d'); if (m === '3d' && UI.cam === 'walk') camOrbit(); if (m === 'walk' && UI.cam !== 'walk') camWalk(10.3, 4.3, V3v(0.35, 0, -1), 'fade'); }
     renderTC(); return; }
   if (e.target.closest('[data-tc="view"]')) { UI.viewOpen = !UI.viewOpen; renderTC(); return; }
   const ly = e.target.closest('[data-layer]'); if (ly) { UI.layer = ly.dataset.layer; setTimeout(ppSync); svg.classList.toggle('layer-hack', UI.layer === 'hack'); svg.classList.toggle('layer-elec', UI.layer === 'elec'); if (UI.layer === 'elec') UI.show.elec = true; renderPlan(); sync3D(); renderTC(); renderHint(); return; }
@@ -4452,7 +4476,7 @@ $('#tc').addEventListener('click', e => {
   const b = e.target.closest('[data-tc]'); if (!b) return;
   const k = b.dataset.tc;
   if (k === 'orbit') camOrbit();
-  else if (k === 'walk') { if (UI.cam !== 'walk') camWalk(11.4, 4.7, V3v(-1, 0, -0.15), 'tween'); } // living room, looking toward dining
+  else if (k === 'walk') { if (UI.cam !== 'walk') camWalk(10.3, 4.3, V3v(0.35, 0, -1), 'tween'); } // living room, looking toward the window and sofa, with the entrance passage behind (room for the follow camera)
   else if (k === 'pov') setPov(UI.pov === 'first' ? 'third' : 'first');
   else if (k === 'char') { UI.charOpen = !UI.charOpen; renderCharPop(); renderTC(); }
   else if (k === 'doors') { const close = !activeDoors().every(d => S.doors[d.id] === 'closed'); mutate(() => { activeDoors().forEach(d => { S.doors[d.id] = close ? 'closed' : 'open'; }); }); renderTC(); }
