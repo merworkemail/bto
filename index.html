@@ -448,6 +448,7 @@ textarea { width: 100%; min-height: 72px; border: 1px solid var(--line-strong); 
 .item-label { font-family: var(--font); font-weight: 500; fill: var(--ink); text-anchor: middle; pointer-events: none; }
 .sel-box { fill: none; stroke: var(--accent); stroke-width: 1.5px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: none; }
 .sel-box.warn { stroke: var(--danger); }
+.win-open { stroke: var(--paper); stroke-width: 3px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
 .handle { fill: var(--accent); stroke: var(--paper); stroke-width: 2px; vector-effect: non-scaling-stroke; cursor: nwse-resize; }
 .handle.rot { cursor: pointer; }
 .clr { stroke: var(--accent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
@@ -1338,13 +1339,16 @@ const WALLS = [
   { id: 'p_br3_liv', kind: 'part', name: 'Bedroom 3 / Living', rects: [V(9000,1686,3405,96)], len: 1750 },
   { id: 'p_kit_yard', kind: 'part', name: 'Kitchen / Service Yard', rects: [V(6225,6479,7087,96), V(6225,7994,8699,96)], len: 2220, door: 'd_yard' },
   { id: 'w_b1', kind: 'wet', name: 'Bath 1 / Main Bedroom', rects: [H(1470,2420,4563,96), H(3231,3733,4563,96)], len: 2263, door: 'd_b1' },
+  { id: 'p_cup', kind: 'part', name: 'Foyer cupboard (enclosed, with a door; the brochure does not say what it holds)', rects: [Rc(10606,6681,256,96), Rc(10606,6777,256,705)] },
   { id: 'w_b2l', kind: 'wet', name: 'Bath 2 lining (75 mm, along the structural wall)', rects: [Rc(5696,4611,75,1761)] },
   { id: 'w_b2', kind: 'wet', name: 'Bath 2 / corridor', rects: [H(3829,4587,4563,96), H(5547,5771,4563,96)], len: 1990, door: 'd_b2' },
   { id: 'w_bdiv', kind: 'wet', name: 'Bath 1 / Bath 2', rects: [V(3781,4515,6372,96)], len: 1760 },
 ];
 
 // Window types from the HDB block plan for unit 509: W1 = three-quarter-height window; others standard height.
-const WIN_TYPES = { w1: { label: 'W1', name: 'Three-quarter-height window', sill: 550, head: 2250 }, std: { label: '', name: 'Standard window', sill: 1000, head: 2100 }, high: { label: '', name: 'High window (bathroom)', sill: 1500, head: 2100 } };
+const WIN_TYPES = { w1: { label: 'W1', name: 'Three-quarter-height window', sill: 550, head: 2250 }, std: { label: '', name: 'Standard window', sill: 1000, head: 2100 }, high: { label: '', name: 'High window (bathroom)', sill: 1500, head: 2100 },
+  panel: { label: '', name: 'Fixed glass panel', sill: 0, head: 2100 }, // kitchen / yard screen: the brochure draws these wall pieces with a glazing line
+  open: { label: '', name: 'Open above a 1 m parapet (assumed)', sill: 1000, head: 2600, open: true } }; // service yard: no glazing on the brochure; parapet height assumed
 const WINDOWS = [
   { x1: 669, y1: 0, x2: 2793, y2: 0, t: 'w1' },
   { x1: 3380, y1: 0, x2: 4682, y2: 0, t: 'w1' },
@@ -1352,6 +1356,9 @@ const WINDOWS = [
   { x1: 9699, y1: 1462, x2: 12122, y2: 1462, t: 'w1' },
   { x1: 2334, y1: 6426, x2: 3146, y2: 6426, t: 'std' }, // Bath 1: solid glazing line, standard height (legend)
   { x1: 3935, y1: 6426, x2: 4490, y2: 6426, t: 'high' }, // Bath 2: dashed, i.e. above the plan's cutting height
+  { x1: 4805, y1: 6479, x2: 4805, y2: 8699, t: 'open' }, // service yard outer wall: thin wall with no glazing line; open above a parapet so the drying rack can be reached
+  { x1: 6225, y1: 6479, x2: 6225, y2: 7034, t: 'panel', internal: true }, // kitchen / yard glass screen either side of the door
+  { x1: 6225, y1: 8037, x2: 6225, y2: 8699, t: 'panel', internal: true },
 ];
 // hinge, leaf length, closed angle a0, open angle a1 (deg, SVG coords)
 const DOORS = [
@@ -1361,7 +1368,7 @@ const DOORS = [
   { id: 'd_b2', hx: 5547, hy: 4563, len: 900, a0: 180, a1: 90, fold: true },
   { id: 'd_br2', hx: 5793, hy: 3351, len: 908, a0: 180, a1: -90 },
   { id: 'd_br3', hx: 6198, hy: 3351, len: 907, a0: 0, a1: -90 },
-  { id: 'd_yard', hx: 6225, hy: 7994, len: 907, a0: -90, a1: 180 },
+  { id: 'd_yard', hx: 6225, hy: 7994, len: 907, a0: -90, a1: 180, fold: true }, // brochure: folded-V mark like the bathrooms; "aluminium framed door with glass"
   { id: 'd_hs', hx: 11012, hy: 5715, len: 763, a0: 90, a1: 180 },
 ];
 
@@ -2049,6 +2056,7 @@ function renderOpenings() {
   let s = '';
   WINDOWS.forEach(w => {
     const hz = w.y1 === w.y2, t = w.d || 150;
+    if (WIN_TYPES[w.t].open) { s += `<line x1="${w.x1}" y1="${w.y1}" x2="${w.x2}" y2="${w.y2}" class="win-open"><title>${WIN_TYPES[w.t].name}</title></line>`; return; }
     if (hz) s += `<rect x="${w.x1}" y="${w.y1 - t / 2}" width="${w.x2 - w.x1}" height="${t}" class="win-glass"/><line x1="${w.x1}" y1="${w.y1}" x2="${w.x2}" y2="${w.y2}" class="win-line"/>`;
     else s += `<rect x="${w.x1 - t / 2}" y="${w.y1}" width="${t}" height="${w.y2 - w.y1}" class="win-glass"/><line x1="${w.x1}" y1="${w.y1}" x2="${w.x2}" y2="${w.y2}" class="win-line"/>`;
     const T = WIN_TYPES[w.t || 'std']; if (T.label) { const f = WINDOW_FACE_PLAN(w); s += `<text x="${f.x}" y="${f.y}" class="win-t">${T.label}</text>`; }
@@ -2747,7 +2755,7 @@ function solarPos(month, hour) { // NOAA approximation, mid-month, Singapore tim
   if (ha > 0) az = 360 - az;
   return { el: 90 - zen * 180 / Math.PI, az };
 }
-const WINDOW_FACE = WINDOWS.map(w => { const hz = w.y1 === w.y2, mx = (w.x1 + w.x2) / 2, my = (w.y1 + w.y2) / 2;
+const WINDOW_FACE = WINDOWS.filter(w => !w.internal).map(w => { const hz = w.y1 === w.y2, mx = (w.x1 + w.x2) / 2, my = (w.y1 + w.y2) / 2;
   const a = hz ? roomAt(mx, my + 300) : roomAt(mx + 300, my), b = hz ? roomAt(mx, my - 300) : roomAt(mx - 300, my), r = a || b;
   const bearing = hz ? (a ? SITE.planUp : SITE.planUp + 180) : (a ? SITE.planUp + 270 : SITE.planUp + 90); // window faces away from its room
   return { w, room: r, bearing: ((bearing % 360) + 360) % 360 }; });
@@ -3869,15 +3877,16 @@ function buildStatic() {
     w.rects.forEach(rc => {
       const [x, y, rw, rh] = rc, horiz = rw >= rh, a = horiz ? x : y, b = horiz ? x + rw : y + rh;
       const wins = WINDOWS.filter(wi => horiz ? (wi.y1 === wi.y2 && wi.y1 >= y && wi.y1 <= y + rh && wi.x2 > x && wi.x1 < x + rw) : (wi.x1 === wi.x2 && wi.x1 >= x && wi.x1 <= x + rw && wi.y2 > y && wi.y1 < y + rh))
-        .map(wi => (horiz ? [Math.max(a, wi.x1), Math.min(b, wi.x2)] : [Math.max(a, wi.y1), Math.min(b, wi.y2)]).concat([WIN_TYPES[wi.t || 'std'].sill, WIN_TYPES[wi.t || 'std'].head])).sort((p, q) => p[0] - q[0]);
+        .map(wi => (horiz ? [Math.max(a, wi.x1), Math.min(b, wi.x2)] : [Math.max(a, wi.y1), Math.min(b, wi.y2)]).concat([WIN_TYPES[wi.t || 'std'].sill, WIN_TYPES[wi.t || 'std'].head, WIN_TYPES[wi.t || 'std'].open])).sort((p, q) => p[0] - q[0]);
       const seg = (s0, s1, z0, z1, m) => horiz ? pbox(gStatic, s0, y, s1 - s0, rh, z0, z1, m || wallMats(s0, y, s1 - s0, rh, w.kind, wallsMode), { wall: w.id }) : pbox(gStatic, x, s0, rw, s1 - s0, z0, z1, m || wallMats(x, s0, rw, s1 - s0, w.kind, wallsMode), { wall: w.id });
       let cur = a;
-      wins.forEach(([s0, s1, sill, head]) => {
+      wins.forEach(([s0, s1, sill, head, open]) => {
         seg(cur, s0, 0, H);
         seg(s0, s1, 0, Math.min(sill, H));
         if (H > head) seg(s0, s1, head, H);
-        if (H > sill) { const gm = winGlass(); horiz ? pbox(gStatic, s0, y + rh / 2 - 8, s1 - s0, 16, sill, Math.min(head, H), gm, { cut: true }) : pbox(gStatic, x + rw / 2 - 8, s0, 16, s1 - s0, sill, Math.min(head, H), gm, { cut: true });
-          const fr = mat('#d9dcd8', { rough: 0.5 }); horiz ? pbox(gStatic, s0, y + rh / 2 - 30, s1 - s0, 60, sill - 25, sill, fr, { cut: true }) : pbox(gStatic, x + rw / 2 - 30, s0, 60, s1 - s0, sill - 25, sill, fr, { cut: true }); // sill
+        if (open) { const cap = mat('#d7d4cc', { rough: 0.7 }); horiz ? pbox(gStatic, s0, y - 15, s1 - s0, rh + 30, sill, sill + 25, cap) : pbox(gStatic, x - 15, s0, rw + 30, s1 - s0, sill, sill + 25, cap); } // coping on the parapet
+        else if (H > sill) { const gm = winGlass(); horiz ? pbox(gStatic, s0, y + rh / 2 - 8, s1 - s0, 16, sill, Math.min(head, H), gm, { cut: true }) : pbox(gStatic, x + rw / 2 - 8, s0, 16, s1 - s0, sill, Math.min(head, H), gm, { cut: true });
+          const fr = mat('#d9dcd8', { rough: 0.5 }); if (sill > 0) horiz ? pbox(gStatic, s0, y + rh / 2 - 30, s1 - s0, 60, sill - 25, sill, fr, { cut: true }) : pbox(gStatic, x + rw / 2 - 30, s0, 60, s1 - s0, sill - 25, sill, fr, { cut: true }); // sill
           winFrame(horiz, s0, s1, horiz ? y + rh / 2 : x + rw / 2, sill, Math.min(head, H)); }
         cur = s1;
       });
@@ -3905,13 +3914,13 @@ function buildStatic() {
     leaf.scale.set(d.fold ? d.len / 2 - 4 : d.len, lh, d.fold ? 28 : 40); const L = DOORLEAF[d.id] = { mesh: leaf, d, lh, ang: S.doors[d.id] === 'closed' ? d.a0 : d.a1 };
     if (d.fold) { L.p2 = leaf.clone(); L.p2.userData = { door: d.id }; L.p2.castShadow = true; gStatic.add(L.p2); wallMeshes.push(L.p2); CUTTABLE.push(L.p2); L.p2.userData.o = { sy: L.p2.scale.y, py: lh / 2 }; L.p2.userData.hideOnCut = true; }
     setLeaf(L, L.ang);
-    if (d.id === 'd_yard') { // brochure: "Service Yard: aluminium framed door with glass"
-      leaf.material = mat('#a9bec4', { opacity: 0.32, rough: 0.08 }); const al = mat('#8e9396', { rough: 0.4, metal: 0.5 }), fw = 55;
-      const bar = (cx, cy, sx, sy) => { const m = new THREE.Mesh(UNIT_BOX, al); m.position.set(cx, cy, 0); m.scale.set(sx, sy, 1.15); m.castShadow = true; m.userData = { door: d.id }; leaf.add(m); };
-      const fx = fw / d.len, fy = fw / lh; bar(-0.5 + fx / 2, 0, fx, 1); bar(0.5 - fx / 2, 0, fx, 1); bar(0, 0.5 - fy / 2, 1, fy); bar(0, -0.5 + fy * 1.5, 1, fy * 3); bar(0, -0.02, 1, fy * 0.8);
-      [-1, 1].forEach(sd => { const h = new THREE.Mesh(UNIT_BOX, al); h.position.set(0.5 - 70 / d.len, 0.0, sd * 1.6); h.scale.set(22 / d.len, 140 / lh, 0.6); h.userData = { door: d.id }; leaf.add(h); }); // handle
+    if (d.id === 'd_yard') { // brochure: "Service Yard: aluminium framed door with glass", folding
+      const glass = mat('#a9bec4', { opacity: 0.32, rough: 0.08 }), al = mat('#8e9396', { rough: 0.4, metal: 0.5 }), fw = 45;
+      [leaf, L.p2].filter(Boolean).forEach(P => { P.material = glass; const w = P.scale.x, fx = fw / w, fy = fw / lh;
+        const bar = (cx, cy, sx, sy) => { const m = new THREE.Mesh(UNIT_BOX, al); m.position.set(cx, cy, 0); m.scale.set(sx, sy, 1.15); m.castShadow = true; m.userData = { door: d.id }; P.add(m); };
+        bar(-0.5 + fx / 2, 0, fx, 1); bar(0.5 - fx / 2, 0, fx, 1); bar(0, 0.5 - fy / 2, 1, fy); bar(0, -0.5 + fy * 1.5, 1, fy * 3); bar(0, -0.02, 1, fy * 0.8); });
     }
-    if (d.id !== 'd_yard') addDoorHardware(d, L);
+    addDoorHardware(d, L);
     leaf.castShadow = true; leaf.receiveShadow = true; leaf.userData = { door: d.id, hideOnCut: true, o: { sy: leaf.scale.y, py: leaf.position.y } }; gStatic.add(leaf); wallMeshes.push(leaf); CUTTABLE.push(leaf);
     if (d.main) { L.gate = buildGate(d); setLeaf(L, L.ang);
       if (d.side) { // the fixed side leaf and its fixed gate panel (bolted shut; opened only to move large furniture)

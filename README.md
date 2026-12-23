@@ -22,7 +22,14 @@ It's a single `index.html` file with no build step. Open it in a browser to use 
 | Service Yard | 2.915 m² (1,313 × 2,220 mm) | 2.92 m² |
 | Living / Dining + Kitchen (open to each other) | 32.41 m² | 32.66 m² |
 
-Differences of about 0.02 m² are the thickness of the drawn lines. The living and kitchen figure differs more because the brochure draws a small closed outline in the foyer, about 256 × 672 mm against the shelter wall, with no label (probably the electrical board recess); the model does not treat it as a wall. Other sites may list smaller figures for the Main Bedroom and Living / Dining because they leave out the bedroom's lobby and the corridor to the bedrooms; here those count as part of the room they open into.
+Differences of about 0.02 m² are the thickness of the drawn lines. The model's living and kitchen figure is 32.46 m², 0.05 m² over the brochure's, once the foyer cupboard is counted (see Service yard and foyer). 
+**Service yard and foyer.** The brochure draws:
+- the yard door with the same folded-V mark as the bathroom doors, so it is a glazed aluminium bi-fold ("Service Yard: aluminium framed door with glass");
+- the pieces of the kitchen/yard wall either side of it with glazing lines, so they are fixed glass panels;
+- the yard's outer wall as a thin line with no glazing, with the drying rack just outside it. The model shows it as a parapet with the space above open, so the rack can be reached. The brochure gives no height; the 1,000 mm parapet is an assumption, marked as one in the app;
+- a small enclosure in the foyer against the shelter wall, 256 × 801 mm overall, with door jambs at both ends. The model shows it as a closed cupboard. The brochure doesn't say what it holds; it is probably the electrical distribution board.
+
+Other sites may list smaller figures for the Main Bedroom and Living / Dining because they leave out the bedroom's lobby and the corridor to the bedrooms; here those count as part of the room they open into.
 
 ## How it works
 
