@@ -4,7 +4,25 @@ An in-browser renovation planner for the HDB **4-Room Type 2** unit **#25-509** 
 
 It's a single `index.html` file with no build step. Open it in a browser to use it.
 
-**Accuracy.** The walls were checked by overlaying them on HDB's Blk 74A floor plan for storeys 16 to 47 (the plan that covers level 25), at the plan's own scale bar. Outer walls, columns, bedrooms, bathrooms, kitchen, yard, shelter and entrance line up to within about 0.1 m. The Main Bedroom is L-shaped, with a small lobby in front of its en-suite (Bath / WC 1) and its door on the far side of that lobby, as on HDB's plan.
+**Accuracy.** The walls were checked by overlaying them on HDB's Blk 74A floor plan for storeys 16 to 47 (the plan that covers level 25), at the plan's own scale bar. Every wall face in the model is compared line by line with the brochure's vector drawing, and the other way round, so a wall the brochure has and the model lacks is also caught. The December 2026 audit (below) found and fixed three errors; all wall faces now match to within about 15 mm. The Main Bedroom is L-shaped, with a small lobby in front of its en-suite (Bath / WC 1) and its door on the far side of that lobby, as on HDB's plan.
+
+**Room size audit (December 2026).** Each room was measured straight from the brochure, independently of the model: the brochure's own wall lines were redrawn (no arcs, dashed lines or text), every doorway was closed at both wall faces, and each room was flood-filled from its label. The brochure's unit outline measures 89.29 m² against HDB's stated 89 m² (86 m² internal plus the A/C ledge), which confirms the drawing scale. The audit fixed:
+- the corridor wall of Bedrooms 2 and 3 and the Main Bedroom's nook, which was 31 mm too far into the corridor (faces at 3,298 and 3,405 mm on the brochure);
+- a 75 mm lining along the east side of Bath 2, drawn on the brochure but missing from the model, which made Bath 2 0.13 m² too big;
+- seven doors, now placed from their frames and swing arcs (the Main Bedroom door was 99 mm out, the yard door 93 mm too wide, and the entrance is a double door, not a 1,000 mm single leaf).
+
+| Room | Brochure (measured) | Model |
+|---|---|---|
+| Main Bedroom (with its lobby) | 13.44 m² | 13.46 m² |
+| Bedroom 2 | 8.61 m² | 8.62 m² |
+| Bedroom 3 | 8.95 m² | 8.97 m² |
+| Bath / WC 1 | 3.98 m² | 3.99 m² |
+| Bath / WC 2 | 3.28 m² | 3.29 m² |
+| Household Shelter | 2.88 m² | 2.90 m² |
+| Service Yard | 2.915 m² (1,313 × 2,220 mm) | 2.92 m² |
+| Living / Dining + Kitchen (open to each other) | 32.41 m² | 32.66 m² |
+
+Differences of about 0.02 m² are the thickness of the drawn lines. The living and kitchen figure differs more because the brochure draws a small closed outline in the foyer, about 256 × 672 mm against the shelter wall, with no label (probably the electrical board recess); the model does not treat it as a wall. Other sites may list smaller figures for the Main Bedroom and Living / Dining because they leave out the bedroom's lobby and the corridor to the bedrooms; here those count as part of the room they open into.
 
 ## How it works
 
@@ -26,7 +44,7 @@ The 3D model fills the screen, and the controls float on top of it so they don't
   - doors open or closed;
   - in Walk mode, the room to jump to, first or third person, and the character.
 - **Live floor area.** The top bar always shows the total area (958 sq ft) and how much floor is free of furniture, in square feet or m². Click it for the breakdown:
-  - every room, measured to the inside face of its walls, with a bar showing how much of it is furnished;
+  - every room, measured exactly to the inside face of its walls (door thresholds belong to no room), with a bar showing how much of it is furnished;
   - walls and columns, and the A/C ledge.
 
   These lines add up to HDB's total. Room areas everywhere in the app use the same units.
@@ -90,7 +108,7 @@ The 3D model fills the screen, and the controls float on top of it so they don't
 
   The ceiling is 2,600 mm, in line with the 2,575–2,600 mm that [MyNiceHome, HDB's renovation site](https://mynicehome.gov.sg/?p=30905), gives for BTO flats; your brochure does not state it, so check it on site.
 - **Clothes drying rack.** Traced from the brochure plan: two brackets 481 mm deep on the outside of the service yard wall, carrying four poles 1,772 mm long. It is on the plan and in 3D. The brochure gives no mounting height, so 2,000 mm is assumed.
-- **Doors.** Every door has its hardware in 3D: a brushed-steel lever on a round rose on both faces at 1,000 mm, a deadbolt above the entrance lever, and a slim pull bar on each bathroom bi-fold. Bedroom doors swing. Both bathrooms have bi-fold doors, as in the brochure ("Bathroom/ WC: laminated UPVC folding door"), drawn as a folded V on the plan. The service yard door is aluminium-framed glass and the household shelter door is metal, as the brochure specifies. Every doorway has jambs and a header the full depth of the wall, so there are no slits beside the frames. The entrance has the brochure's metal gate ("Entrance: laminated timber door and metal gate") on the corridor side of the wall: a steel frame with vertical bars, a kick plate and a lock box. It swings out into the alcove and opens and closes with the main door, and in Walk you can't pass through it; on the plan it is the dotted leaf outside the door. Bedroom doors and the bathroom folding doors are HDB optional components, so the Walls panel has a switch to leave them out: the openings stay, the leaves and swings go, and the layout check still keeps each opening clear.
+- **Doors.** Each door's position and width come from its frame lines or swing arc on the brochure plan: bedroom doors 907–908 mm, Bath 1 811 mm, Bath 2 907 mm, service yard 907 mm, household shelter 763 mm, and the entrance a double door (an 880 mm leaf that opens and a 290 mm fixed side leaf, 1,174 mm between frames), with a matching fixed panel on the gate. Every door has its hardware in 3D: a brushed-steel lever on a round rose on both faces at 1,000 mm, a deadbolt above the entrance lever, and a slim pull bar on each bathroom bi-fold. Bedroom doors swing. Both bathrooms have bi-fold doors, as in the brochure ("Bathroom/ WC: laminated UPVC folding door"), drawn as a folded V on the plan. The service yard door is aluminium-framed glass and the household shelter door is metal, as the brochure specifies. Every doorway has jambs and a header the full depth of the wall, so there are no slits beside the frames. The entrance has the brochure's metal gate ("Entrance: laminated timber door and metal gate") on the corridor side of the wall: a steel frame with vertical bars, a kick plate and a lock box. It swings out into the alcove and opens and closes with the main door, and in Walk you can't pass through it; on the plan it is the dotted leaf outside the door. Bedroom doors and the bathroom folding doors are HDB optional components, so the Walls panel has a switch to leave them out: the openings stay, the leaves and swings go, and the layout check still keeps each opening clear.
 - **Share by link.** **File → Share a link** creates a short link to the exact design, using the system share sheet on phones. Opening it adds the design as a new option.
 - **Character.** Walk as a man (177 cm) or a woman (170 cm). Both heights can be edited, and first person uses that person's eye level. The figure is modelled with a shaped torso, tapered legs, arms that swing as you walk, shoes and hair, and is scaled to the chosen height.
 - **Bare house.** The flat as handed over, with no furniture and nothing changed, is always available. Use File → Reset to bare house, the pinned row in Versions & history, or a new "Bare house" design option. All of these can be undone.
@@ -121,7 +139,7 @@ The 3D model fills the screen, and the controls float on top of it so they don't
   - Twist two fingers to rotate the selected item.
   - Pinch to zoom.
 
-- **Floor plan to scale.** Every wall, column, door and window is placed from the vector linework of HDB's 16th–47th storey plan for unit 509, measured against the plan's own scale. The outer size (12.68 m × 9.05 m) matches it to within 0.2%, and internal walls to within about 20 mm. An overlay of the model on the brochure is checked after every change to walls or windows. The dimension strings show HDB's own figures, measured to wall faces.
+- **Floor plan to scale.** Every wall, column, door and window is placed from the vector linework of HDB's 16th–47th storey plan for unit 509, measured against the plan's own scale. The outer size (12.68 m × 9.05 m) matches it to within 0.2%, and internal walls to within about 15 mm. An overlay of the model on the brochure is checked after every change to walls or windows. The dimension strings show HDB's own figures, measured to wall faces.
 - **Walls.** Selecting a wall tells you what you can do with it:
   - **Structural:** can't be hacked.
   - **Wet area:** needs waterproofing and HDB approval.

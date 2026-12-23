@@ -1289,10 +1289,10 @@ const V = (x, y1, y2, t) => [x - t / 2, y1, t, y2 - y1];
 const Rc = (x, y, w, h) => [x, y, w, h];
 
 const ROOMS = [
-  { id: 'mb', name: 'Main Bedroom', poly: [[0,0],[3162,0],[3162,3383],[4280,3383],[4280,4563],[0,4563]], lx: 1650, ly: 3300 },
-  { id: 'br2', name: 'Bedroom 2', poly: [[3162,0],[5974,0],[5974,3383],[3162,3383]], lx: 4570, ly: 2200 },
-  { id: 'br3', name: 'Bedroom 3', poly: [[5974,0],[9000,0],[9000,3383],[5974,3383]], lx: 7400, ly: 2200 },
-  { id: 'liv', name: 'Living / Dining', poly: [[4280,3383],[9000,3383],[9000,1450],[12650,1450],[12650,5113],[10862,5113],[10862,7658],[9048,7658],[9048,6169],[6273,6169],[6273,4563],[4280,4563]], lx: 10850, ly: 4300 },
+  { id: 'mb', name: 'Main Bedroom', poly: [[0,0],[3162,0],[3162,3351],[4280,3351],[4280,4563],[0,4563]], lx: 1650, ly: 3300 },
+  { id: 'br2', name: 'Bedroom 2', poly: [[3162,0],[5974,0],[5974,3351],[3162,3351]], lx: 4570, ly: 2200 },
+  { id: 'br3', name: 'Bedroom 3', poly: [[5974,0],[9000,0],[9000,3351],[5974,3351]], lx: 7400, ly: 2200 },
+  { id: 'liv', name: 'Living / Dining', poly: [[4280,3351],[9000,3351],[9000,1450],[12650,1450],[12650,5113],[10862,5113],[10862,7658],[9048,7658],[9048,6169],[6273,6169],[6273,4563],[4280,4563]], lx: 10850, ly: 4300 },
   { id: 'kit', name: 'Kitchen', poly: [[6225,6169],[9048,6169],[9048,9051],[6225,9051]], lx: 7450, ly: 7600, tiled: true },
   { id: 'yard', name: 'Service Yard', poly: [[4805,6426],[6225,6426],[6225,9051],[4805,9051]], lx: 5520, ly: 7900, tiled: true },
   { id: 'b1', name: 'Bath / WC 1', poly: [[1470,4563],[3781,4563],[3781,6426],[1470,6426]], lx: 2620, ly: 5500, tiled: true, wet: true },
@@ -1326,18 +1326,19 @@ const WALLS = [
   { id: 'e_br3r', kind: 'ext', name: 'External wall, Bedroom 3', rects: [V(9300,0,1450,96)] },
   { id: 'e_livt', kind: 'ext', name: 'External wall, Living', rects: [H(9300,12650,1462,150)] },
   { id: 'e_livr', kind: 'ext', name: 'Party wall, Living / unit 511', rects: [V(12676,1462,5113,107)] },
-  { id: 'e_entry', kind: 'ext', name: 'Entrance wall', rects: [H(9048,9230,7658,352), H(10230,10862,7658,352)] },
+  { id: 'e_entry', kind: 'ext', name: 'Entrance wall', rects: [H(9048,9229,7658,352), H(10403,10862,7658,352)] },
   { id: 'e_bath', kind: 'ext', name: 'Rear wall, bathrooms', rects: [H(1470,5771,6426,107)] },
   { id: 'e_yard', kind: 'ext', name: 'Yard wall, drying rack side', rects: [V(4805,6479,8699,117)] },
   // removable partitions
-  { id: 'p_mb_br2', kind: 'part', name: 'Main Bedroom / Bedroom 2', rects: [V(3162,75,3436,75)], len: 3330 },
-  { id: 'p_mb_cor', kind: 'part', name: 'Main Bedroom / corridor', rects: [V(4280,3436,3600,96)], len: 1080, door: 'd_mb' },
-  { id: 'p_br2_bot', kind: 'part', name: 'Bedroom 2 / corridor', rects: [H(3200,4832,3383,107)], len: 2760, door: 'd_br2' },
-  { id: 'p_br2_br3', kind: 'part', name: 'Bedroom 2 / Bedroom 3', rects: [V(5974,224,3436,106)], len: 3110 },
-  { id: 'p_br3_bot', kind: 'part', name: 'Bedroom 3 / corridor', rects: [H(6027,6127,3383,107), H(7127,8952,3383,107)], len: 2930, door: 'd_br3' },
-  { id: 'p_br3_liv', kind: 'part', name: 'Bedroom 3 / Living', rects: [V(9000,1686,3436,96)], len: 1750 },
-  { id: 'p_kit_yard', kind: 'part', name: 'Kitchen / Service Yard', rects: [V(6225,6479,7034,96), V(6225,8037,8699,96)], len: 2220, door: 'd_yard' },
-  { id: 'w_b1', kind: 'wet', name: 'Bath 1 / Main Bedroom', rects: [H(1470,2366,4563,96), H(3226,3733,4563,96)], len: 2310, door: 'd_b1' },
+  { id: 'p_mb_br2', kind: 'part', name: 'Main Bedroom / Bedroom 2', rects: [V(3162,75,3405,75)], len: 3330 },
+  { id: 'p_mb_cor', kind: 'part', name: 'Main Bedroom / corridor', rects: [V(4282,3405,3501,96), V(4282,4408,4515,96)], len: 1110, door: 'd_mb' },
+  { id: 'p_br2_bot', kind: 'part', name: 'Bedroom 2 / corridor', rects: [H(3200,4885,3351,107), H(5793,5921,3351,107)], len: 2721, door: 'd_br2' },
+  { id: 'p_br2_br3', kind: 'part', name: 'Bedroom 2 / Bedroom 3', rects: [V(5974,224,3405,106)], len: 3110 },
+  { id: 'p_br3_bot', kind: 'part', name: 'Bedroom 3 / corridor', rects: [H(6027,6198,3351,107), H(7105,8952,3351,107)], len: 2925, door: 'd_br3' },
+  { id: 'p_br3_liv', kind: 'part', name: 'Bedroom 3 / Living', rects: [V(9000,1686,3405,96)], len: 1750 },
+  { id: 'p_kit_yard', kind: 'part', name: 'Kitchen / Service Yard', rects: [V(6225,6479,7087,96), V(6225,7994,8699,96)], len: 2220, door: 'd_yard' },
+  { id: 'w_b1', kind: 'wet', name: 'Bath 1 / Main Bedroom', rects: [H(1470,2420,4563,96), H(3231,3733,4563,96)], len: 2263, door: 'd_b1' },
+  { id: 'w_b2l', kind: 'wet', name: 'Bath 2 lining (75 mm, along the structural wall)', rects: [Rc(5696,4611,75,1761)] },
   { id: 'w_b2', kind: 'wet', name: 'Bath 2 / corridor', rects: [H(3829,4587,4563,96), H(5547,5771,4563,96)], len: 1990, door: 'd_b2' },
   { id: 'w_bdiv', kind: 'wet', name: 'Bath 1 / Bath 2', rects: [V(3781,4515,6372,96)], len: 1760 },
 ];
@@ -1354,14 +1355,14 @@ const WINDOWS = [
 ];
 // hinge, leaf length, closed angle a0, open angle a1 (deg, SVG coords)
 const DOORS = [
-  { id: 'd_main', hx: 9230, hy: 7658, len: 1000, a0: 0, a1: -90, main: true },
-  { id: 'd_mb', hx: 4280, hy: 3600, len: 900, a0: 90, a1: 180 },
-  { id: 'd_b1', hx: 2366, hy: 4563, len: 860, a0: 0, a1: 90, fold: true }, // bathrooms: folding doors (brochure: "laminated UPVC folding door")
+  { id: 'd_main', hx: 9229, hy: 7658, len: 880, a0: 0, a1: -90, main: true, side: 290 }, // brochure: 880 mm leaf + a 290 mm fixed side leaf (frame opening 1,174 mm)
+  { id: 'd_mb', hx: 4280, hy: 3501, len: 907, a0: 90, a1: 180 },
+  { id: 'd_b1', hx: 2420, hy: 4563, len: 811, a0: 0, a1: 90, fold: true }, // bathrooms: folding doors (brochure: "laminated UPVC folding door")
   { id: 'd_b2', hx: 5547, hy: 4563, len: 900, a0: 180, a1: 90, fold: true },
-  { id: 'd_br2', hx: 5921, hy: 3383, len: 950, a0: 180, a1: -90 },
-  { id: 'd_br3', hx: 6127, hy: 3383, len: 950, a0: 0, a1: -90 },
-  { id: 'd_yard', hx: 6225, hy: 8037, len: 1000, a0: -90, a1: 180 },
-  { id: 'd_hs', hx: 11012, hy: 5700, len: 760, a0: 90, a1: 180 },
+  { id: 'd_br2', hx: 5793, hy: 3351, len: 908, a0: 180, a1: -90 },
+  { id: 'd_br3', hx: 6198, hy: 3351, len: 907, a0: 0, a1: -90 },
+  { id: 'd_yard', hx: 6225, hy: 7994, len: 907, a0: -90, a1: 180 },
+  { id: 'd_hs', hx: 11012, hy: 5715, len: 763, a0: 90, a1: 180 },
 ];
 
 /* ---------------- Finishes, paint, rates ---------------- */
@@ -1647,7 +1648,7 @@ function starterItems() {
     ['bed_queen', 994, 1300, 90], ['bedside', 2724, 830, 90], ['bedside', 2724, 2950, 90],
     ['bi_wardrobe', 400, 3915, 180, 2000],
     // Bedroom 2
-    ['bed_ss', 3200, 80, 0], ['desk', 5315, 800, 90], ['ochair', 4615, 1075, 270], ['bi_wardrobe', 3200, 2730, 180, 1500],
+    ['bed_ss', 3200, 80, 0], ['desk', 5315, 800, 90], ['ochair', 4615, 1075, 270], ['bi_wardrobe', 3200, 2697, 180, 1500],
     // Bedroom 3 (study / guest)
     ['bi_desk', 7000, 80, 0, 1600, 550], ['ochair', 7050, 660, 0], ['bi_shelf', 6030, 800, 270], ['bed_single', 7835, 1380, 0, 910, 1900],
     // Living & dining
@@ -1744,15 +1745,28 @@ function roomAt(x, y) {
 }
 // Room areas to the inside face of the walls (the sales-plan outlines run along wall centrelines)
 (function netAreas() {
-  const G = 50, rects = WALLS.flatMap(w => w.rects);
+  const rects = WALLS.flatMap(w => w.rects), inR = (q, x, y) => x > q[0] && x < q[0] + q[2] && y > q[1] && y < q[1] + q[3];
+  // each doorway's threshold: the door's span (side leaf included) across the full thickness of the wall it sits in
+  DOORS.forEach(d => {
+    const r = Math.PI / 180, ux = Math.round(Math.cos(d.a0 * r)), uy = Math.round(Math.sin(d.a0 * r)), L = d.len + (d.side || 0) + 4;
+    let w = null; for (let k = 20; k <= 160 && !w; k += 20) w = rects.find(q => inR(q, d.hx - ux * k, d.hy - uy * k)) || null; if (!w) return;
+    const a = [d.hx, d.hy], b = [d.hx + ux * L, d.hy + uy * L];
+    rects.push(ux ? [Math.min(a[0], b[0]), w[1], Math.abs(b[0] - a[0]), w[3]] : [w[0], Math.min(a[1], b[1]), w[2], Math.abs(b[1] - a[1])]);
+  });
+  // exact: split the room at every outline vertex and wall edge, then add up the cells that are inside the outline and not in a wall
   ROOMS.forEach(r => {
-    const xs = r.poly.map(q => q[0]), ys = r.poly.map(q => q[1]), p = r.poly; let n = 0;
-    r.minDim = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
-    for (let x = Math.min(...xs) + G / 2; x < Math.max(...xs); x += G) for (let y = Math.min(...ys) + G / 2; y < Math.max(...ys); y += G) {
-      let inside = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, yi] = p[i], [xj, yj] = p[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside; }
-      if (inside && !rects.some(q => x > q[0] && x < q[0] + q[2] && y > q[1] && y < q[1] + q[3])) n++;
+    const xs = r.poly.map(q => q[0]), ys = r.poly.map(q => q[1]), p = r.poly, x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    r.minDim = Math.min(x1 - x0, y1 - y0);
+    const near = rects.filter(q => q[0] < x1 && q[0] + q[2] > x0 && q[1] < y1 && q[1] + q[3] > y0);
+    const cut = (vals, lo, hi) => [...new Set(vals.filter(v => v >= lo && v <= hi).concat([lo, hi]))].sort((a, b) => a - b);
+    const X = cut(xs.concat(near.flatMap(q => [q[0], q[0] + q[2]])), x0, x1), Y = cut(ys.concat(near.flatMap(q => [q[1], q[1] + q[3]])), y0, y1);
+    let a = 0;
+    for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < Y.length - 1; j++) {
+      const x = (X[i] + X[i + 1]) / 2, y = (Y[j] + Y[j + 1]) / 2;
+      let inside = false; for (let m = 0, n = p.length - 1; m < p.length; n = m++) { const [xi, yi] = p[m], [xj, yj] = p[n]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside; }
+      if (inside && !near.some(q => inR(q, x, y))) a += (X[i + 1] - X[i]) * (Y[j + 1] - Y[j]);
     }
-    r.gross = r.area; r.area = n * G * G / 1e6;
+    r.gross = r.area; r.area = a / 1e6;
   });
 })();
 
@@ -2052,6 +2066,7 @@ function renderOpenings() {
     if (d.fold) { const L = foldPts(d, closed ? 0 : 1); s += `<path d="M${L.map(p => p.map(v => v.toFixed(0)).join(' ')).join('L')}" class="door-leaf"/>`; }
     else { s += `<line x1="${d.hx}" y1="${d.hy}" x2="${leaf[0].toFixed(0)}" y2="${leaf[1].toFixed(0)}" class="door-leaf"/>`;
       if (!closed) s += `<path d="${arc}" class="door-arc"/>`; }
+    if (d.side) { const x0 = d.hx + d.len + 4, x1 = x0 + d.side - 4; s += `<line x1="${x1}" y1="${d.hy}" x2="${x0}" y2="${d.hy}" class="door-leaf"/><line x1="${x1}" y1="${GATE.y}" x2="${x0}" y2="${GATE.y}" class="door-leaf gate"/>`; }
     if (d.main) { const gy = GATE.y, ge = closed ? [d.hx + d.len, gy] : [d.hx, gy + d.len]; // the metal gate outside the door
       s += `<line x1="${d.hx}" y1="${gy}" x2="${ge[0]}" y2="${ge[1]}" class="door-leaf gate"/>`; if (!closed) s += `<path d="M${d.hx + d.len} ${gy}A${d.len} ${d.len} 0 0 1 ${d.hx} ${gy + d.len}" class="door-arc"/>`; }
     const hitD = d.fold ? (() => { const r = Math.PI / 180, u0 = [Math.cos(d.a0 * r), Math.sin(d.a0 * r)], u1 = [Math.cos(d.a1 * r), Math.sin(d.a1 * r)], k = d.len / 2; // a folding door only needs half its width to open
@@ -2535,7 +2550,8 @@ function obstacleRects() {
   out.forEach(r => { r.top = 99; });
   const C = CORRIDOR, A = ALCOVE; [{ x: C.x - 150, y: C.y, w: 150, h: C.h }, { x: C.x + C.w, y: C.y, w: 150, h: C.h }, { x: A.x + A.w, y: A.y, w: 150, h: A.h }].forEach(r => out.push({ ...r, top: 99 }));
   { const d = DOORS.find(q => q.main), open = S.doors[d.id] !== 'closed'; // the entrance gate: across the doorway when shut, along the alcove wall when open
-    out.push(open ? { x: d.hx - 20, y: GATE.y - 20, w: 40, h: d.len + 20, top: 99 } : { x: d.hx, y: GATE.y - 20, w: d.len, h: 40, top: 99 }); }
+    out.push(open ? { x: d.hx - 20, y: GATE.y - 20, w: 40, h: d.len + 20, top: 99 } : { x: d.hx, y: GATE.y - 20, w: d.len, h: 40, top: 99 });
+    if (d.side) [d.hy, GATE.y].forEach(y => out.push({ x: d.hx + d.len, y: y - 30, w: d.side + 30, h: 60, top: 99 })); }
   S.items.forEach(it => { const t = CAT[it.type]; if (t.elec || t.under || t.over || it.type === 'bi_ktop') return; const f = fp(it), e = ITEMS3D.get(it.id); out.push({ x: f.x, y: f.y, w: f.w, h: f.h, top: e ? e.g.userData.h / 1000 : 0.8, item: true }); });
   return out;
 }
@@ -3897,7 +3913,11 @@ function buildStatic() {
     }
     if (d.id !== 'd_yard') addDoorHardware(d, L);
     leaf.castShadow = true; leaf.receiveShadow = true; leaf.userData = { door: d.id, hideOnCut: true, o: { sy: leaf.scale.y, py: leaf.position.y } }; gStatic.add(leaf); wallMeshes.push(leaf); CUTTABLE.push(leaf);
-    if (d.main) { L.gate = buildGate(d); setLeaf(L, L.ang); }
+    if (d.main) { L.gate = buildGate(d); setLeaf(L, L.ang);
+      if (d.side) { // the fixed side leaf and its fixed gate panel (bolted shut; opened only to move large furniture)
+        const sl = new THREE.Mesh(UNIT_BOX, leaf.material); sl.scale.set(d.side - 4, lh, 40); sl.position.set(d.hx + d.len + 4 + (d.side - 4) / 2, lh / 2, d.hy);
+        sl.castShadow = true; sl.receiveShadow = true; sl.userData = { hideOnCut: true, o: { sy: lh, py: lh / 2 } }; gStatic.add(sl); wallMeshes.push(sl); CUTTABLE.push(sl);
+        buildGate(d, d.side, d.hx + d.len + 4, true); } }
   });
   return true;
 }
@@ -3948,14 +3968,14 @@ function foldPts(d, f) { const rad = Math.PI / 180, delta = ((d.a1 - d.a0) % 360
   const a1 = (d.a0 + th) * rad, a2 = (d.a0 - th) * rad, m = [d.hx + Math.cos(a1) * h, d.hy + Math.sin(a1) * h]; return [[d.hx, d.hy], m, [m[0] + Math.cos(a2) * h, m[1] + Math.sin(a2) * h]]; }
 /* brochure: "Entrance: laminated timber door and metal gate". The gate hangs on the outer face of the entrance wall,
    on the same side as the door's hinge, and swings out into the alcove; it opens and closes with the main door */
-function buildGate(d) {
-  const g = new THREE.Group(), st = mat('#3a3f42', { metal: 0.55, rough: 0.4 }), W = d.len - 10, T = 28;
+function buildGate(d, Wf, x0, fixed) {
+  const g = new THREE.Group(), st = mat('#3a3f42', { metal: 0.55, rough: 0.4 }), W = (Wf || d.len) - 10, T = 28;
   const bar = (x0, x1, y0, y1, t, m) => { const b = new THREE.Mesh(UNIT_BOX, m || st); b.scale.set(x1 - x0, y1 - y0, t || T); b.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0); b.castShadow = true; b.userData = { door: d.id }; g.add(b); };
   bar(0, 40, 0, GATE.h); bar(W - 40, W, 0, GATE.h); bar(0, W, GATE.h - 40, GATE.h); bar(0, W, 30, 70); bar(0, W, 1000, 1030); // frame and rails
   bar(40, W - 40, 70, 330, 6); // solid kick plate
   for (let x = 40 + 105; x < W - 60; x += 105) bar(x - 8, x + 8, 330, GATE.h - 40, 16); // vertical bars about 100 mm apart
-  bar(W - 120, W - 80, 1000, 1150, T + 40); // lock box
-  g.position.set(d.hx, 0, GATE.y); g.userData = { door: d.id, hideOnCut: true, o: { sy: 1, py: 0 } };
+  if (!fixed) bar(W - 120, W - 80, 1000, 1150, T + 40); // lock box
+  g.position.set(x0 != null ? x0 : d.hx, 0, GATE.y); g.userData = { door: d.id, hideOnCut: true, o: { sy: 1, py: 0 } };
   gStatic.add(g); CUTTABLE.push(g); return g;
 }
 /* door hardware in real mm, on both faces of the leaf: a lever on a round rose at 1,000 mm on the latch edge (the leaf's
