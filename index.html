@@ -3802,32 +3802,6 @@ function fxEnv(phase) {
   const tex = pm.fromScene(es, 0.035).texture; pm.dispose(); geos.forEach(g => g.dispose()); es.traverse(o => { if (o.material) o.material.dispose(); });
   return (FX.env[phase] = tex);
 }
-/* curtain panel in mm, hanging from y=0 down to -h. Deep pinch pleats (about 120 mm apart) that are tight under a stiff
-   header and fan out towards the hem, slightly irregular like real cloth. Vertex colours darken the folds that turn back
-   towards the wall, so the drape reads even in flat light. room: +1 when the room is on the panel's +z side, else -1 */
-let _weave = null;
-function weaveTex() {
-  if (_weave) return _weave; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = rng(31);
-  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 128);
-  for (let x = 0; x < 128; x++) { g.fillStyle = `rgba(120,110,95,${0.03 + r() * 0.07})`; g.fillRect(x, 0, 1, 128); } // vertical threads
-  for (let y = 0; y < 128; y += 2) { g.fillStyle = `rgba(120,110,95,${r() * 0.035})`; g.fillRect(0, y, 128, 1); } // finer weft
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; return (_weave = t);
-}
-function curtainGeo(w, h, room = 1) {
-  const n = Math.max(3, Math.round(w / 120)), sx = n * 10, sy = 16, g = new THREE.PlaneGeometry(w, h, sx, sy), P = g.attributes.position, col = [], R = rng(Math.round(w + h));
-  const jit = Array.from({ length: n + 1 }, () => (R() - 0.5) * 0.5);
-  for (let i = 0; i < P.count; i++) {
-    const x = P.getX(i), y = P.getY(i), u = (x + w / 2) / w, v = (h / 2 - y) / h; // v: 0 at the top, 1 at the hem
-    const k = Math.min(n, Math.floor(u * n)), ph = (u * n + jit[k] * Math.sin(v * 3)) * Math.PI * 2;
-    const head = v < 0.05 ? 0.35 : 1, amp = 48 * head * (0.8 + 0.55 * v), z = Math.sin(ph) * amp;
-    P.setXYZ(i, x * (1 + 0.05 * v), y + (v > 0.97 ? Math.abs(Math.sin(ph)) * 12 : 0), z); // hem lifts a touch at each fold
-    const back = (-Math.sin(ph) * room + 1) / 2; // 1 where the cloth turns towards the wall
-    const sh = 1 - 0.32 * back * head - (v < 0.05 ? 0 : 0.04 * Math.cos(ph * 2)); col.push(sh, sh, sh);
-  }
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  const U = g.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) * w / 90, U.getY(i) * h / 90);
-  g.translate(0, -h / 2, 0); g.computeVertexNormals(); return g;
-}
 
 /* geometry helpers (all in mm inside `root`) */
 function pbox(parent, x, y, w, h, z0, z1, m, tag, r) {
@@ -3889,7 +3863,6 @@ function buildStatic() {
         if (H > sill) { const gm = winGlass(); horiz ? pbox(gStatic, s0, y + rh / 2 - 8, s1 - s0, 16, sill, Math.min(head, H), gm, { cut: true }) : pbox(gStatic, x + rw / 2 - 8, s0, 16, s1 - s0, sill, Math.min(head, H), gm, { cut: true });
           const fr = mat('#d9dcd8', { rough: 0.5 }); horiz ? pbox(gStatic, s0, y + rh / 2 - 30, s1 - s0, 60, sill - 25, sill, fr, { cut: true }) : pbox(gStatic, x + rw / 2 - 30, s0, 60, s1 - s0, sill - 25, sill, fr, { cut: true }); // sill
           winFrame(horiz, s0, s1, horiz ? y + rh / 2 : x + rw / 2, sill, Math.min(head, H)); }
-        if (fxOn() && sill < 1400 && H > sill) addCurtains(horiz, s0, s1, horiz ? y : x, horiz ? rh : rw, H, w.id);
         cur = s1;
       });
       seg(cur, b, 0, H);
@@ -3922,6 +3895,7 @@ function buildStatic() {
       const fx = fw / d.len, fy = fw / lh; bar(-0.5 + fx / 2, 0, fx, 1); bar(0.5 - fx / 2, 0, fx, 1); bar(0, 0.5 - fy / 2, 1, fy); bar(0, -0.5 + fy * 1.5, 1, fy * 3); bar(0, -0.02, 1, fy * 0.8);
       [-1, 1].forEach(sd => { const h = new THREE.Mesh(UNIT_BOX, al); h.position.set(0.5 - 70 / d.len, 0.0, sd * 1.6); h.scale.set(22 / d.len, 140 / lh, 0.6); h.userData = { door: d.id }; leaf.add(h); }); // handle
     }
+    if (d.id !== 'd_yard') addDoorHardware(d, L);
     leaf.castShadow = true; leaf.receiveShadow = true; leaf.userData = { door: d.id, hideOnCut: true, o: { sy: leaf.scale.y, py: leaf.position.y } }; gStatic.add(leaf); wallMeshes.push(leaf); CUTTABLE.push(leaf);
     if (d.main) { L.gate = buildGate(d); setLeaf(L, L.ang); }
   });
@@ -3940,28 +3914,6 @@ function winFrame(horiz, s0, s1, c, z0, z1) {
   if (n >= 2 && h > 900) { const m = s0 + len / n / 2, hz = z0 + h * 0.48; fb(m - 12, m + 12, hz - 70, hz + 70, D + 60); } // casement handle
 }
 
-/* sheer curtains drawn to each side of a window, with a slim ceiling track */
-function addCurtains(horiz, s0, s1, p0, th, H, wid) {
-  const mid = (s0 + s1) / 2, inA = horiz ? roomAt(mid, p0 + th + 300) : roomAt(p0 + th + 300, mid), sgn = inA ? 1 : -1;
-  const rm = inA || (horiz ? roomAt(mid, p0 - 300) : roomAt(p0 - 300, mid)); if (!rm || /^b\d/.test(rm.id || rm)) return; // no curtains in bathrooms
-  const face = sgn > 0 ? p0 + th : p0, off = face + sgn * 110, len = s1 - s0, pw = Math.max(380, Math.min(720, len * 0.2)), top = H - 40, h = top - 20;
-  const cm = new THREE.MeshStandardMaterial({ color: new THREE.Color('#f4efe6'), map: weaveTex(), vertexColors: true, roughness: 0.93, side: THREE.DoubleSide });
-  // open curtains stack on the wall beside the window, overlapping the frame by only 100 mm, and stop short of a side wall
-  const rects = WALLS.flatMap(w => w.rects), clear = sv => { const x = horiz ? sv : off, y = horiz ? off : sv; return roomAt(x, y) === rm && !rects.some(q => x > q[0] && x < q[0] + q[2] && y > q[1] && y < q[1] + q[3]); };
-  const room = dir => { let d = 0; while (d < pw && clear((dir < 0 ? s0 : s1) + dir * (d + 20))) d += 20; return d; };
-  const lap = 100, wl = Math.max(160, Math.min(pw - lap, room(-1) - 30)), wr = Math.max(160, Math.min(pw - lap, room(1) - 30));
-  const panelW = (c, w) => { const g = curtainGeo(w + lap, h, sgn), m = new THREE.Mesh(g, cm); m.userData = { ownGeo: true, hideOnCut: true, o: { sy: 1, py: top } };
-    if (horiz) m.position.set(c, top, off); else { m.position.set(off, top, c); m.rotation.y = Math.PI / 2; }
-    m.castShadow = false; m.receiveShadow = true; gStatic.add(m); CUTTABLE.push(m); };
-  panelW(s0 + lap - (wl + lap) / 2, wl); panelW(s1 - lap + (wr + lap) / 2, wr);
-  const r0 = s0 - wl - 20, rl = len + wl + wr + 40;
-  // 28 mm brushed-steel rod on wall brackets, with end caps
-  const steel = mat('#9fa3a6', { metal: 0.6, rough: 0.35 }), ry = top + 18, at = (a, d) => horiz ? [a, ry, off + d] : [off + d, ry, a];
-  const add = (geo, pos, rotY) => { const m = new THREE.Mesh(geo, steel); m.position.set(...pos); if (rotY) m.rotation.y = rotY; m.castShadow = false; m.userData = { ownGeo: true, hideOnCut: true, o: { sy: 1, py: pos[1] } }; gStatic.add(m); CUTTABLE.push(m); return m; };
-  const rod = new THREE.CylinderGeometry(14, 14, rl, 16); rod.rotateZ(Math.PI / 2); add(rod, at(r0 + rl / 2, 0), horiz ? 0 : Math.PI / 2);
-  [r0 - 18, r0 + rl + 18].forEach(a => add(new THREE.SphereGeometry(22, 16, 12), at(a, 0)));
-  [r0 + 60, r0 + rl - 60].forEach(a => { const b = new THREE.BoxGeometry(18, 18, 110); b.translate(0, 0, -sgn * 55); add(b, at(a, 0), horiz ? 0 : Math.PI / 2); });
-}
 
 /* common corridor and lift lobby outside the front door */
 function buildCorridor(H) {
@@ -4005,6 +3957,26 @@ function buildGate(d) {
   bar(W - 120, W - 80, 1000, 1150, T + 40); // lock box
   g.position.set(d.hx, 0, GATE.y); g.userData = { door: d.id, hideOnCut: true, o: { sy: 1, py: 0 } };
   gStatic.add(g); CUTTABLE.push(g); return g;
+}
+/* door hardware in real mm, on both faces of the leaf: a lever on a round rose at 1,000 mm on the latch edge (the leaf's
+   +x end; the hinge is at -x), a deadbolt above it on the entrance door, and a slim pull bar on the leading panel of a
+   bi-fold. Children of a scaled unit box, so each part is scaled back to millimetres. */
+let _hw = null;
+function addDoorHardware(d, L) {
+  if (!_hw) _hw = { steel: mat('#b4b8bb', { metal: 0.75, rough: 0.28 }), rose: new THREE.CylinderGeometry(26, 26, 9, 24).rotateX(Math.PI / 2), neck: new THREE.CylinderGeometry(8, 8, 46, 12).rotateX(Math.PI / 2),
+    lever: (() => { const g = new THREE.BoxGeometry(125, 17, 15, 1, 1, 1); g.translate(-62, 0, 0); return g; })(), bolt: new THREE.CylinderGeometry(20, 20, 14, 20).rotateX(Math.PI / 2), pull: new THREE.BoxGeometry(14, 220, 14), post: new THREE.BoxGeometry(10, 10, 32) };
+  const part = (leaf, geo, sx, sy, dz, x, y, z) => { const m = new THREE.Mesh(geo, _hw.steel); m.scale.set(1 / sx, 1 / sy, 1 / dz); m.position.set(x / sx, y / sy, z / dz); m.userData = { door: d.id, shared: true }; m.castShadow = false; leaf.add(m); return m; };
+  if (d.fold) { // bi-fold: pull bar near the free edge of the second panel
+    const P = L.p2; if (!P) return; const w = P.scale.x, D = P.scale.z, x = w / 2 - 70, y = 1000 - L.lh / 2;
+    [-1, 1].forEach(sd => { part(P, _hw.pull, w, L.lh, D, x, y, sd * (D / 2 + 30)); [-90, 90].forEach(o => part(P, _hw.post, w, L.lh, D, x, y + o, sd * (D / 2 + 14))); });
+    return;
+  }
+  const leaf = L.mesh, w = leaf.scale.x, D = leaf.scale.z, x = w / 2 - 65, y = 1000 - L.lh / 2;
+  [-1, 1].forEach(sd => {
+    part(leaf, _hw.rose, w, L.lh, D, x, y, sd * (D / 2 + 4.5)); part(leaf, _hw.neck, w, L.lh, D, x, y, sd * (D / 2 + 25));
+    part(leaf, _hw.lever, w, L.lh, D, x, y, sd * (D / 2 + 44)); // points back towards the hinge, as levers do
+    if (d.main) part(leaf, _hw.bolt, w, L.lh, D, x, y + 260, sd * (D / 2 + 7));
+  });
 }
 function setLeaf(L, angDeg) { const r = angDeg * Math.PI / 180, d = L.d; L.ang = angDeg;
   if (L.gate) { const f = Math.min(1, Math.max(0, Math.abs(((angDeg - d.a0 + 540) % 360) - 180) / 90)); L.gate.rotation.y = -f * GATE.swing * Math.PI / 180; delete L.gate.userData.box; }
@@ -4454,7 +4426,7 @@ function ppDraw() { // one orthographic frame lined up with the plan's view box
   if (!PP.cam) { PP.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200); PP.cam.up.set(0, 0, -1); }
   const k = Math.min(rc.width / VB.w, rc.height / VB.h), vw = rc.width / k, vh = rc.height / k, x0 = VB.x + (VB.w - vw) / 2, y0 = VB.y + (VB.h - vh) / 2;
   const c = PP.cam; c.position.set(0, 60, 0); c.lookAt(0, 0, 0); Object.assign(c, { left: x0 / 1000, right: (x0 + vw) / 1000, top: -y0 / 1000, bottom: -(y0 + vh) / 1000 }); c.updateProjectionMatrix();
-  // daylight from high up; no ceilings, ceiling fittings, curtains, figure, sky or ground: what a plan shows
+  // daylight from high up; no ceilings, ceiling fittings, figure, sky or ground: what a plan shows
   const keep = [], hide = o => { if (o && o.visible) { o.visible = false; keep.push(o); } };
   hide(gCeil); hide(avatar); hide(destRing); hide(dome); hide(nbGroup); hide(groundMesh); (NL || []).forEach(hide);
   ITEMS3D.forEach((e, id) => { const it = S.items.find(i => i.id === id); if (it && CAT[it.type].elec) hide(e.g); });
@@ -4511,7 +4483,7 @@ function renderTC() {
       if (mode === 'walk') v += `<div class="vrow2"><span>Go to</span><select class="input" data-goto="1" style="width:auto;height:32px">${ROOMS.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('')}<option value="entrance">Front door</option><option value="corridor">Common corridor</option></select></div>`;
       if (mode === 'walk') v += segRow('Camera', [['data-povset="third"', 'Behind', UI.pov === 'third'], ['data-povset="first"', 'Eye level', UI.pov === 'first']])
         + `<div class="vrow2"><span>Character</span><button class="btn sm" data-tc="char">${UI.char.kind === 'f' ? 'Woman' : 'Man'} · ${UI.char.kind === 'f' ? UI.char.f : UI.char.m} cm</button></div>`;
-      v += segRow('Look', [['data-look="real"', 'Realistic', UI.look !== 'fast', 'Textured materials, soft edges, curtains and room reflections'], ['data-look="fast"', 'Fast', UI.look === 'fast', 'Plain colours: lighter for older phones']]);
+      v += segRow('Look', [['data-look="real"', 'Realistic', UI.look !== 'fast', 'Textured materials, soft edges and room reflections'], ['data-look="fast"', 'Fast', UI.look === 'fast', 'Plain colours: lighter for older phones']]);
       v += `<p class="vtitle">Light</p>` + segRow(fmtHour(UI.hour), [['data-tod="day"', 'Day', UI.tod === 'day'], ['data-tod="golden"', 'Golden', UI.tod === 'golden', 'Golden hour: low, warm late-afternoon sun'], ['data-tod="sunset"', 'Sunset', UI.tod === 'sunset'], ['data-tod="night"', 'Night', UI.tod === 'night']])
         + `<div class="vrow2"><span>Real sun for ${SITE.unit}</span><button class="btn sm" data-tc="sun">Sun study…</button></div>`;
     }
