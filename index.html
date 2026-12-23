@@ -3802,11 +3802,30 @@ function fxEnv(phase) {
   const tex = pm.fromScene(es, 0.035).texture; pm.dispose(); geos.forEach(g => g.dispose()); es.traverse(o => { if (o.material) o.material.dispose(); });
   return (FX.env[phase] = tex);
 }
-/* pleated curtain panel in mm, hanging from y=0 down to -h */
-function curtainGeo(w, h) {
-  const n = Math.max(6, Math.round(w / 45)), g = new THREE.PlaneGeometry(w, h, n, 1), P = g.attributes.position;
-  for (let i = 0; i < P.count; i++) { const x = P.getX(i); P.setZ(i, Math.sin((x + w / 2) / w * n * Math.PI) * 45); }
-  const U = g.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) * w / 260, U.getY(i) * h / 260); // linen weave at its real size
+/* curtain panel in mm, hanging from y=0 down to -h. Deep pinch pleats (about 120 mm apart) that are tight under a stiff
+   header and fan out towards the hem, slightly irregular like real cloth. Vertex colours darken the folds that turn back
+   towards the wall, so the drape reads even in flat light. room: +1 when the room is on the panel's +z side, else -1 */
+let _weave = null;
+function weaveTex() {
+  if (_weave) return _weave; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = rng(31);
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 128);
+  for (let x = 0; x < 128; x++) { g.fillStyle = `rgba(120,110,95,${0.03 + r() * 0.07})`; g.fillRect(x, 0, 1, 128); } // vertical threads
+  for (let y = 0; y < 128; y += 2) { g.fillStyle = `rgba(120,110,95,${r() * 0.035})`; g.fillRect(0, y, 128, 1); } // finer weft
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; return (_weave = t);
+}
+function curtainGeo(w, h, room = 1) {
+  const n = Math.max(3, Math.round(w / 120)), sx = n * 10, sy = 16, g = new THREE.PlaneGeometry(w, h, sx, sy), P = g.attributes.position, col = [], R = rng(Math.round(w + h));
+  const jit = Array.from({ length: n + 1 }, () => (R() - 0.5) * 0.5);
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), y = P.getY(i), u = (x + w / 2) / w, v = (h / 2 - y) / h; // v: 0 at the top, 1 at the hem
+    const k = Math.min(n, Math.floor(u * n)), ph = (u * n + jit[k] * Math.sin(v * 3)) * Math.PI * 2;
+    const head = v < 0.05 ? 0.35 : 1, amp = 48 * head * (0.8 + 0.55 * v), z = Math.sin(ph) * amp;
+    P.setXYZ(i, x * (1 + 0.05 * v), y + (v > 0.97 ? Math.abs(Math.sin(ph)) * 12 : 0), z); // hem lifts a touch at each fold
+    const back = (-Math.sin(ph) * room + 1) / 2; // 1 where the cloth turns towards the wall
+    const sh = 1 - 0.32 * back * head - (v < 0.05 ? 0 : 0.04 * Math.cos(ph * 2)); col.push(sh, sh, sh);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const U = g.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) * w / 90, U.getY(i) * h / 90);
   g.translate(0, -h / 2, 0); g.computeVertexNormals(); return g;
 }
 
@@ -3926,13 +3945,22 @@ function addCurtains(horiz, s0, s1, p0, th, H, wid) {
   const mid = (s0 + s1) / 2, inA = horiz ? roomAt(mid, p0 + th + 300) : roomAt(p0 + th + 300, mid), sgn = inA ? 1 : -1;
   const rm = inA || (horiz ? roomAt(mid, p0 - 300) : roomAt(p0 - 300, mid)); if (!rm || /^b\d/.test(rm.id || rm)) return; // no curtains in bathrooms
   const face = sgn > 0 ? p0 + th : p0, off = face + sgn * 110, len = s1 - s0, pw = Math.max(380, Math.min(720, len * 0.2)), top = H - 40, h = top - 20;
-  const cm = fxOn() ? tmat('linen', '#f3efe7', { rough: 0.96 }) : mat('#f3efe7', { rough: 1 }); cm.side = THREE.DoubleSide;
-  const panel = c => { const g = curtainGeo(pw, h), m = new THREE.Mesh(g, cm); m.userData = { ownGeo: true, hideOnCut: true, o: { sy: 1, py: top } };
+  const cm = new THREE.MeshStandardMaterial({ color: new THREE.Color('#f4efe6'), map: weaveTex(), vertexColors: true, roughness: 0.93, side: THREE.DoubleSide });
+  // open curtains stack on the wall beside the window, overlapping the frame by only 100 mm, and stop short of a side wall
+  const rects = WALLS.flatMap(w => w.rects), clear = sv => { const x = horiz ? sv : off, y = horiz ? off : sv; return roomAt(x, y) === rm && !rects.some(q => x > q[0] && x < q[0] + q[2] && y > q[1] && y < q[1] + q[3]); };
+  const room = dir => { let d = 0; while (d < pw && clear((dir < 0 ? s0 : s1) + dir * (d + 20))) d += 20; return d; };
+  const lap = 100, wl = Math.max(160, Math.min(pw - lap, room(-1) - 30)), wr = Math.max(160, Math.min(pw - lap, room(1) - 30));
+  const panelW = (c, w) => { const g = curtainGeo(w + lap, h, sgn), m = new THREE.Mesh(g, cm); m.userData = { ownGeo: true, hideOnCut: true, o: { sy: 1, py: top } };
     if (horiz) m.position.set(c, top, off); else { m.position.set(off, top, c); m.rotation.y = Math.PI / 2; }
     m.castShadow = false; m.receiveShadow = true; gStatic.add(m); CUTTABLE.push(m); };
-  panel(s0 - 80 + pw / 2); panel(s1 + 80 - pw / 2);
-  const rail = horiz ? pbox(gStatic, s0 - 120, off - 15, len + 240, 30, top - 10, top + 25, mat('#e8e6e1')) : pbox(gStatic, off - 15, s0 - 120, 30, len + 240, top - 10, top + 25, mat('#e8e6e1'));
-  if (rail) { rail.castShadow = false; rail.userData = { hideOnCut: true, o: { sy: rail.scale.y, py: rail.position.y } }; CUTTABLE.push(rail); }
+  panelW(s0 + lap - (wl + lap) / 2, wl); panelW(s1 - lap + (wr + lap) / 2, wr);
+  const r0 = s0 - wl - 20, rl = len + wl + wr + 40;
+  // 28 mm brushed-steel rod on wall brackets, with end caps
+  const steel = mat('#9fa3a6', { metal: 0.6, rough: 0.35 }), ry = top + 18, at = (a, d) => horiz ? [a, ry, off + d] : [off + d, ry, a];
+  const add = (geo, pos, rotY) => { const m = new THREE.Mesh(geo, steel); m.position.set(...pos); if (rotY) m.rotation.y = rotY; m.castShadow = false; m.userData = { ownGeo: true, hideOnCut: true, o: { sy: 1, py: pos[1] } }; gStatic.add(m); CUTTABLE.push(m); return m; };
+  const rod = new THREE.CylinderGeometry(14, 14, rl, 16); rod.rotateZ(Math.PI / 2); add(rod, at(r0 + rl / 2, 0), horiz ? 0 : Math.PI / 2);
+  [r0 - 18, r0 + rl + 18].forEach(a => add(new THREE.SphereGeometry(22, 16, 12), at(a, 0)));
+  [r0 + 60, r0 + rl - 60].forEach(a => { const b = new THREE.BoxGeometry(18, 18, 110); b.translate(0, 0, -sgn * 55); add(b, at(a, 0), horiz ? 0 : Math.PI / 2); });
 }
 
 /* common corridor and lift lobby outside the front door */
