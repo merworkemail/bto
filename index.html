@@ -449,6 +449,21 @@ textarea { width: 100%; min-height: 72px; border: 1px solid var(--line-strong); 
 .sel-box { fill: none; stroke: var(--accent); stroke-width: 1.5px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: none; }
 .sel-box.warn { stroke: var(--danger); }
 .win-open { stroke: var(--paper); stroke-width: 3px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+#styles { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 4px; padding: 6px; background: var(--panel, var(--paper)); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 6px 24px rgba(0,0,0,.10); max-width: calc(100vw - 32px); overflow-x: auto; scrollbar-width: none; }
+#styles[hidden] { display: none; }
+#app:has(#hint:not([hidden])) #styles { bottom: 66px; } /* sit above the hint chip */
+#styles .st-l { font-size: 12px; color: var(--muted); padding: 0 6px 0 8px; }
+#styles button { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px 8px 5px; border: 1px solid transparent; border-radius: 11px; background: none; color: var(--ink); font: 500 12px var(--font); cursor: pointer; white-space: nowrap; }
+#styles button:hover { background: var(--hover, rgba(0,0,0,.04)); }
+#styles button[aria-pressed="true"] { border-color: var(--ink); }
+#styles i { display: flex; width: 64px; height: 22px; border-radius: 6px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+#styles i b { flex: 1; }
+.art-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.art-pick button { width: 52px; height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background-size: cover; background-position: center; cursor: pointer; }
+.art-pick button[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+.art-pick label { width: 52px; height: 40px; display: grid; place-items: center; border: 1px dashed var(--muted); border-radius: 6px; font-size: 11px; color: var(--muted); cursor: pointer; text-align: center; line-height: 1.1; }
+.art-pick input { display: none; }
+@media (max-width: 999px) { #styles { bottom: 76px; } #styles i { width: 48px; height: 16px; } }
 .handle { fill: var(--accent); stroke: var(--paper); stroke-width: 2px; vector-effect: non-scaling-stroke; cursor: nwse-resize; }
 .handle.rot { cursor: pointer; }
 .clr { stroke: var(--accent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
@@ -1437,7 +1452,7 @@ const GROUPS = [
 ];
 
 /* ---------------- Catalogue (W × D in mm, prices in SGD, indicative) ---------------- */
-const CATS = ['All', 'My items', 'Bedroom', 'Living & dining', 'Study', 'Kitchen & yard', 'Bath', 'Built-in', 'Electrical'];
+const CATS = ['All', 'My items', 'Bedroom', 'Living & dining', 'Art', 'Study', 'Kitchen & yard', 'Bath', 'Built-in', 'Electrical'];
 const CAT = {
   bed_king:     { name: 'King bed', cat: 'Bedroom', w: 1930, d: 2130, price: 1600, icon: 'bed' },
   bed_queen:    { name: 'Queen bed', cat: 'Bedroom', w: 1630, d: 2130, price: 1200, icon: 'bed' },
@@ -1486,6 +1501,10 @@ const CAT = {
   bed_bunk:     { name: 'Bunk bed', cat: 'Bedroom', w: 1050, d: 2050, price: 900, icon: 'bunk' },
   bench:        { name: 'Bench / ottoman', cat: 'Bedroom', w: 1200, d: 420, price: 250, icon: 'bench' },
   tv_wall:      { name: 'TV, wall-mounted 65"', cat: 'Living & dining', w: 1460, d: 80, price: 1600, icon: 'tvwall', over: true },
+  art_p:        { name: 'Framed print, portrait', cat: 'Art', w: 600, d: 30, h: 800, price: 120, icon: 'art', over: true, art: true },
+  art_l:        { name: 'Framed print, landscape', cat: 'Art', w: 1000, d: 30, h: 700, price: 160, icon: 'art', over: true, art: true },
+  art_xl:       { name: 'Large canvas', cat: 'Art', w: 1400, d: 40, h: 1000, price: 260, icon: 'art', over: true, art: true },
+  art_pair:     { name: 'Pair of small prints', cat: 'Art', w: 1000, d: 30, h: 500, price: 140, icon: 'art2', over: true, art: true },
   console:      { name: 'Console table', cat: 'Living & dining', w: 1200, d: 350, price: 300, icon: 'console' },
   floorlamp:    { name: 'Floor lamp', cat: 'Living & dining', w: 400, d: 400, price: 150, icon: 'floorlamp' },
   piano:        { name: 'Upright piano', cat: 'Living & dining', w: 1500, d: 600, price: 4500, icon: 'piano' },
@@ -1619,6 +1638,8 @@ Object.assign(DRAW, {
   bunk(w, d) { return DRAW.bed(w, d) + r_(20, 20, w - 40, d - 40, 'fdash', 30) + l_(w - 60, d * 0.25, w - 60, d * 0.7, 'fd') + l_(w - 120, d * 0.25, w - 120, d * 0.7, 'fd'); },
   bench(w, d) { return r_(0, 0, w, d, 'fl', Math.min(w, d) * 0.3) + r_(40, 40, w - 80, d - 80, 'fs', Math.min(w, d) * 0.22); },
   tvwall(w, d) { return r_(0, 0, w, d, 'fs', 10) + l_(w * 0.1, d, w * 0.9, d, 'fl'); },
+  art(w, d) { return r_(0, 0, w, Math.max(d, 30), 'fs', 4) + l_(w * 0.15, d + 40, w * 0.85, d + 40, 'fdash'); },
+  art2(w, d) { const g = w * 0.08, a = (w - g) / 2; return r_(0, 0, a, Math.max(d, 30), 'fs', 4) + r_(a + g, 0, a, Math.max(d, 30), 'fs', 4) + l_(w * 0.15, d + 40, w * 0.85, d + 40, 'fdash'); },
   console(w, d) { return r_(0, 0, w, d, 'fl', 10) + l_(30, d / 2, w - 30, d / 2, 'fdash'); },
   floorlamp(w, d) { const R = Math.min(w, d) / 2; return c_(w / 2, d / 2, R * 0.9, 'fs') + c_(w / 2, d / 2, R * 0.35, 'fl') + l_(w / 2 - R * 0.6, d / 2, w / 2 + R * 0.6, d / 2, 'fd') + l_(w / 2, d / 2 - R * 0.6, w / 2, d / 2 + R * 0.6, 'fd'); },
   piano(w, d) { let s = r_(0, 0, w, d, 'fl', 15) + r_(40, d * 0.55, w - 80, d * 0.35, 'fs'); for (let x = 60; x < w - 60; x += 70) s += l_(x, d * 0.55, x, d * 0.9); return s; },
@@ -1639,8 +1660,74 @@ const SWATCHES = {
   lam: [['Warm white', '#ece6da'], ['Light oak', '#d5bc96'], ['Walnut', '#806048'], ['Sage', '#a9b59d'], ['Greige', '#b9b1a4'], ['Navy', '#3a4a63'], ['Charcoal', '#4a4d50']],
   custom: [['Warm white', '#ece6da'], ['Light oak', '#d5bc96'], ['Walnut', '#806048'], ['Stone grey', '#8b979c'], ['Sand', '#c9b79c'], ['Olive', '#7a7f55'], ['Navy', '#3d4f6b'], ['Charcoal', '#45494d']],
 };
-function swatchSet(it) { const t = CAT[it.type]; if (t.custom) return 'custom'; if (t.elec) return null; if (t.rate) return 'lam'; if (t.icon === 'sofa' || t.icon === 'sofaL') return 'fabric'; if (['bed', 'bedstore', 'bunk', 'bench', 'console', 'deskstand', 'dining', 'round', 'coffee', 'drawer', 'desk', 'deskL', 'shelf', 'wardrobe', 'cot', 'island', 'stool'].includes(t.icon)) return 'wood'; return null; }
+function swatchSet(it) { const t = CAT[it.type]; if (t.art) return null; if (t.custom) return 'custom'; if (t.elec) return null; if (t.rate) return 'lam'; if (t.icon === 'sofa' || t.icon === 'sofaL') return 'fabric'; if (['bed', 'bedstore', 'bunk', 'bench', 'console', 'deskstand', 'dining', 'round', 'coffee', 'drawer', 'desk', 'deskL', 'shelf', 'wardrobe', 'cot', 'island', 'stool'].includes(t.icon)) return 'wood'; return null; }
 function shade(hex, k) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255; const t = k < 0 ? 0 : 255, a = Math.abs(k); r = Math.round(r + (t - r) * a); g = Math.round(g + (t - g) * a); b = Math.round(b + (t - b) * a); return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1); }
+
+/* ---------------- Styles: one click restyles the whole flat (colours, paint, floors, art), keeping the layout ---------------- */
+// fabric roles: sofa, accent chair, bed; wood: loose timber furniture; lam: carpentry; rooms: paint + floor; art: what hangs above the sofa and the main bed
+const STYLES = [
+  { id: 'example', name: 'Example', sw: ['#f1efe9', '#b9c7ae', '#8d998a', '#d6b78a'], note: 'The example layout’s own finishes' },
+  { id: 'minimal', name: 'Minimal', sw: ['#f1efe9', '#e3d6c0', '#ddd2bf', '#cbc4b8'], fab: { sofa: '#ddd2bf', accent: '#ebe5d9', bed: '#e6e0d4' }, wood: '#e3d6c0', lam: '#ece6da',
+    rooms: { all: ['chalk', 'spc', 'ash'], liv: ['chalk', 'tile12', 'marble'] }, art: { kind: 'lines', ac: ['#f4f1ea', '#2d2f31', '#b9b1a4', '#d9d2c5'], frame: '#f1efea' } },
+  { id: 'japandi', name: 'Japandi', sw: ['#e8dfcf', '#cfb28c', '#b9b2a6', '#7a7f55'], fab: { sofa: '#b9b2a6', accent: '#a9b59d', bed: '#ddd2bf' }, wood: '#cfb28c', lam: '#d5bc96',
+    rooms: { all: ['linen', 'spc', 'oak'], liv: ['linen', 'tile12', 'travertine'], mb: ['sand', 'spc', 'oak'] }, art: { kind: 'leaves', ac: ['#efe8da', '#7a7f55', '#a9b59d', '#5b4a3a'], frame: '#cfb28c' } },
+  { id: 'midcentury', name: 'Mid-century', sw: ['#dcc9a7', '#a9825a', '#b56b4f', '#c9962f'], fab: { sofa: '#b56b4f', accent: '#c9962f', bed: '#c7a27a' }, wood: '#a9825a', lam: '#806048',
+    rooms: { all: ['linen', 'timber', 'natural'], liv: ['linen', 'tile12', 'travertine'], mb: ['sand', 'timber', 'natural'], br2: ['sage', 'timber', 'natural'] }, art: { kind: 'sun', ac: ['#efe3cc', '#b56b4f', '#c9962f', '#3d4f6b'], frame: '#7a5a40' } },
+  { id: 'bold', name: 'Bold colour', sw: ['#1f6f6a', '#e0a83a', '#9c3b3f', '#36475f'], fab: { sofa: '#1f6f6a', accent: '#e0a83a', bed: '#9c3b3f' }, wood: '#7a5a40', lam: '#ece6da',
+    rooms: { all: ['chalk', 'spc', 'walnut'], liv: ['chalk', 'tile12', 'marble'], mb: ['mist', 'spc', 'walnut'], br2: ['blush', 'spc', 'walnut'], br3: ['sage', 'spc', 'walnut'] }, art: { kind: 'blocks', ac: ['#f3ece0', '#1f6f6a', '#e0a83a', '#9c3b3f'], frame: '#2d2f31' } },
+];
+const ART_KINDS = [['arches', 'Arches'], ['sun', 'Sun'], ['blocks', 'Blocks'], ['leaves', 'Leaves'], ['lines', 'Lines']];
+const ART_AC = ['#efe6d6', '#b56b4f', '#c9962f', '#3d4f6b'];
+const FRAMES = [['Black', '#2d2f31'], ['White', '#f1efea'], ['Oak', '#cfb28c'], ['Walnut', '#7a5a40']];
+// original abstract prints, drawn on a canvas so nothing is copied from anywhere
+function drawArt(g, kind, W, H, ac) {
+  const [bg, a, b, c] = ac && ac.length === 4 ? ac : ART_AC, m = Math.min(W, H), rnd = (n => () => (n = (n * 16807) % 2147483647) / 2147483647)(kind.length * 7919 + W);
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  if (kind === 'arches') { [[a, 0.22], [b, 0.5], [c, 0.78]].forEach(([col, x], i) => { const r = m * (0.2 - i * 0.02); g.fillStyle = col; g.beginPath(); g.moveTo(W * x - r, H * 0.82); g.lineTo(W * x - r, H * 0.82 - r * (1.4 - i * 0.2)); g.arc(W * x, H * 0.82 - r * (1.4 - i * 0.2), r, Math.PI, 0); g.lineTo(W * x + r, H * 0.82); g.fill(); }); g.fillStyle = c; g.fillRect(W * 0.1, H * 0.82, W * 0.8, m * 0.02); }
+  else if (kind === 'sun') { g.fillStyle = a; g.beginPath(); g.arc(W * 0.5, H * 0.55, m * 0.3, 0, Math.PI * 2); g.fill(); g.fillStyle = bg; g.fillRect(0, H * 0.6, W, H * 0.4); [b, c, a].forEach((col, i) => { g.fillStyle = col; g.fillRect(W * 0.12, H * (0.64 + i * 0.09), W * 0.76, H * 0.05); }); }
+  else if (kind === 'blocks') { const n = 3, cw = W / n, ch = H / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const col = [a, b, c, bg][Math.floor(rnd() * 4)], x = i * cw, y = j * ch, t = Math.floor(rnd() * 3); g.fillStyle = col; if (t === 0) g.fillRect(x + 6, y + 6, cw - 12, ch - 12); else if (t === 1) { g.beginPath(); g.moveTo(x + 6, y + ch - 6); g.arc(x + 6, y + ch - 6, Math.min(cw, ch) - 12, -Math.PI / 2, 0); g.fill(); } else { g.beginPath(); g.arc(x + cw / 2, y + ch / 2, Math.min(cw, ch) * 0.36, 0, Math.PI * 2); g.fill(); } } }
+  else if (kind === 'leaves') { for (let k = 0; k < 7; k++) { const x = W * (0.2 + 0.6 * rnd()), y = H * (0.25 + 0.55 * rnd()), L = m * (0.18 + 0.14 * rnd()), ang = -Math.PI / 2 + (rnd() - 0.5) * 1.6; g.save(); g.translate(x, y); g.rotate(ang); g.fillStyle = [a, b, c][k % 3]; g.beginPath(); g.ellipse(L / 2, 0, L / 2, L * 0.16, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = bg; g.lineWidth = Math.max(1, m * 0.006); g.beginPath(); g.moveTo(0, 0); g.lineTo(L, 0); g.stroke(); g.restore(); } }
+  else { g.strokeStyle = a; g.lineWidth = Math.max(2, m * 0.012); g.lineCap = 'round'; for (let k = 0; k < 3; k++) { g.strokeStyle = [a, c, b][k]; g.beginPath(); for (let x = W * 0.12; x <= W * 0.88; x += 4) { const y = H * (0.35 + k * 0.15) + Math.sin(x / W * Math.PI * (2 + k)) * H * 0.06; x === W * 0.12 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); } g.fillStyle = b; g.beginPath(); g.arc(W * 0.7, H * 0.22, m * 0.07, 0, Math.PI * 2); g.fill(); }
+}
+function artURL(kind, ac, w = 120, h = 90) { const c = document.createElement('canvas'); c.width = w; c.height = h; drawArt(c.getContext('2d'), kind, w, h, ac); return c.toDataURL(); }
+function styleArt(st) { // above the sofa (living party wall) and above the main bed (wall with Bedroom 2); both walls have no windows
+  if (!st.art) return [];
+  const sofa = S.items.find(i => /^sofa/.test(i.type)), bed = S.items.find(i => i.type === 'bed_queen' || i.type === 'bed_king');
+  const out = [], mk = (type, x, y, rot, elev, kind) => { const t = CAT[type], it = { id: uid(), type, w: t.w, d: t.d, rot, x: 0, y: 0, art: kind, ac: st.art.ac, fr: st.art.frame, elev, styleArt: 1 }; const f = fp(it); it.x = x - f.w / 2; it.y = y - f.h / 2; out.push(it); };
+  if (sofa) { const f = fp(sofa); if (f.x + f.w > 12300 && f.y < 4000) mk(st.id === 'bold' ? 'art_xl' : 'art_l', 12452 - 15, f.y + f.h / 2, 90, 1600, st.art.kind); }
+  if (bed) { const f = fp(bed); if (Math.abs(f.x + f.w - 3125) < 60) mk(st.id === 'minimal' ? 'art_l' : 'art_pair', 3125 - 15, f.y + f.h / 2, 90, 1650, st.id === 'bold' ? 'arches' : st.art.kind); }
+  return out;
+}
+function applyStyle(id) {
+  const st = STYLES.find(x => x.id === id); if (!st) return;
+  const empty = isEmptyFlat();
+  mutate(() => {
+    if (empty) { const kept = S.items.filter(i => { const t = CAT[i.type]; return t && (t.elec || t.rate); }), k = new Set(kept.map(i => i.type + '@' + Math.round(i.x / 100) + ',' + Math.round(i.y / 100))); S.items = kept.concat(starterItems().filter(i => !k.has(i.type + '@' + Math.round(i.x / 100) + ',' + Math.round(i.y / 100)))); }
+    S.items = S.items.filter(i => !i.styleArt);
+    S.items.forEach(it => { const set = swatchSet(it), t = CAT[it.type];
+      if (st.id === 'example') { if (set) delete it.col; return; }
+      if (set === 'fabric' || (t.icon && /bed|sofa|arm/.test(t.icon) && set)) it.col = /^bed/.test(it.type) ? st.fab.bed : /arm|bench/.test(it.type) ? st.fab.accent : st.fab.sofa;
+      else if (set === 'wood') it.col = st.wood; else if (set === 'lam') it.col = st.lam; });
+    const def = defaultRooms(true);
+    ROOMS.forEach(r => { const cur = S.rooms[r.id] || (S.rooms[r.id] = def[r.id]);
+      if (st.id === 'example') { Object.assign(cur, def[r.id]); return; }
+      if (r.tiled || r.id === 'hs') return;
+      const [paint, floor, tone] = st.rooms[r.id] || st.rooms.all; Object.assign(cur, { paint, floor, tone }); });
+    S.items.push(...styleArt(st));
+    S.style = id; UI.sel = null;
+  });
+  toast(`${st.name} style${empty ? ', on the example layout' : ''}. Undo takes it back.`, 3500);
+}
+function renderStyles() {
+  let el = $('#styles');
+  if (!el) { el = document.createElement('div'); el.id = 'styles'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Style'); $('#app').appendChild(el);
+    el.addEventListener('click', e => { const b = e.target.closest('[data-style]'); if (b) applyStyle(b.dataset.style); }); }
+  const on = UI.main === '3d' && UI.cam !== 'walk' && !UI.before && !UI.placing && !UI.moveId && !(UI.sel && UI.sel.kind === 'item');
+  el.hidden = !on; if (!on) return;
+  const cur = S.style || '';
+  const html = `<span class="st-l">Style</span>` + STYLES.map(st => `<button data-style="${st.id}" aria-pressed="${cur === st.id}" title="${esc(st.note || st.name + ': colours, paint, floors and art. Keeps your layout')}"><i>${st.sw.map(c => `<b style="background:${c}"></b>`).join('')}</i><span>${esc(st.name)}</span></button>`).join('');
+  if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
+}
 
 /* ---------------- Starter layout ---------------- */
 function isEmptyFlat() { return !S.items.some(i => { const t = CAT[i.type]; return t && !t.elec && !t.rate; }); }
@@ -2336,7 +2423,7 @@ let renderer, scene, camera, controls, gStatic, gItems, gMarks, gCeil, root, hem
 const lamps = [];
 let UNIT_BOX, UNIT_CYL, UNIT_SPH, EDGE_BOX;
 const cv = document.createElement('canvas'); cv.id = 'c3d'; cv.tabIndex = 0; cv.setAttribute('aria-label', '3D view of the flat');
-const C3 = { wood: '#a9774e', woodLight: '#d4b58e', woodDark: '#6a4a33', fabric: '#8d998a', fabricWarm: '#ece6da', cushion: '#99a596', white: '#f3f2ee', lam: '#e8e1d5', lamDark: '#7d7568', quartz: '#efede8', metal: '#45494c', steel: '#b8bdc0', black: '#232628', green: '#5d8a55', pot: '#b9805c', rug: '#cdbfa5', blanket: '#6f8fa0', ceramic: '#fbfbfa', glass: '#bcd7e0', door: '#d9c7a8', mainDoor: '#6d5a48', hsDoor: '#8a8f93', outside: '#dad7d0', tile: '#e2e6e2', slab: '#cfcec8' };
+const C3 = { wood: '#a9774e', woodLight: '#d4b58e', woodDark: '#6a4a33', fabric: '#8d998a', fabricWarm: '#ece6da', cushion: '#99a596', white: '#f3f2ee', lam: '#e8e1d5', lamDark: '#7d7568', quartz: '#efede8', metal: '#45494c', steel: '#b8bdc0', black: '#232628', green: '#5d8a55', pot: '#b9805c', rug: '#cdbfa5', blanket: '#6f8fa0', ceramic: '#fbfbfa', glass: '#bcd7e0', door: '#d9c7a8', mainDoor: '#6d5a48', hsDoor: '#8a8f93', outside: '#ebe6dc', tile: '#e2e6e2', slab: '#cfcec8' };
 function loadScript(src) { return new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => rej(new Error(src)); document.head.appendChild(el); }); }
 function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#ffffff'; }
 
@@ -2347,7 +2434,7 @@ async function init3D() {
   PERF.max = PERF.pr = Math.min(1.5, window.devicePixelRatio || 1); renderer.setPixelRatio(PERF.pr);
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(40, 1, 0.03, 200);
   controls = new THREE.OrbitControls(camera, cv);
@@ -3653,7 +3740,7 @@ function applyTOD(render = true) {
   renderer.toneMappingExposure = phase === 'night' ? 1.12 : 1.04;
   nlKey = ''; placeNightLights();
   if (fxOn()) { scene.environment = fxEnv(phase); hemiL.intensity *= 0.3; fillL.intensity *= 0.4; if (phase !== 'night') renderer.toneMappingExposure = 0.92; } else scene.environment = null; // the room light comes from the environment map instead
-  scene.background = new THREE.Color(phase === 'night' ? '#161c29' : phase === 'sunset' ? '#e7d9cf' : cssVar('--stage'));
+  scene.background = new THREE.Color(phase === 'night' ? '#161c29' : phase === 'sunset' ? '#e7d9cf' : stageBg());
   if (dome) { dome.material.map = panoTex(phase); dome.material.needsUpdate = true; }
   if (nbGroup) nbGroup.children.forEach(m => { m.material.emissiveIntensity = phase === 'night' ? 0.9 : phase === 'sunset' ? 0.25 : 0; });
   UI.tod = Object.keys(TOD_HOURS).find(k => TOD_HOURS[k] === UI.hour) || 'custom';
@@ -3837,6 +3924,8 @@ function pbox(parent, x, y, w, h, z0, z1, m, tag, r) {
   if (tag) { mesh.userData = tag; if ((tag.wall || tag.cwall) && wallMeshes) wallMeshes.push(mesh); if (tag.wall || tag.cwall || tag.cut) { mesh.userData.o = { sy: mesh.scale.y, py: mesh.position.y }; CUTTABLE.push(mesh); } }
   parent.add(mesh); return mesh;
 }
+function stageDark() { return /^#1/.test(cssVar('--stage').trim()); }
+function stageBg() { return stageDark() ? cssVar('--stage') : '#ecebe6'; } // soft warm studio grey behind the model
 function faceMat(px, py) {
   const r = roomAt(px, py);
   if (!r) return mat(C3.outside);
@@ -3845,7 +3934,8 @@ function faceMat(px, py) {
   return mat(p && p.c ? p.c : '#efeee9');
 }
 function wallMats(x, y, w, h, kind, hl) {
-  const top = mat(hl && kind === 'part' ? cssVar('--accent') : hl && kind === 'wet' ? cssVar('--warn') : kind === 'struct' ? '#4f5652' : kind === 'ext' ? '#7a827c' : '#a7aea8');
+  // overview: warm plaster tops, like a cut-away model; the Walls tool and Hacking layer colour them by kind instead
+  const top = mat(!hl ? (stageDark() ? '#6f706c' : '#f2eee6') : kind === 'part' ? cssVar('--accent') : kind === 'wet' ? cssVar('--warn') : kind === 'struct' ? '#4f5652' : kind === 'ext' ? '#7a827c' : '#a7aea8', { rough: 0.9 });
   return [faceMat(x + w + 40, y + h / 2), faceMat(x - 40, y + h / 2), top, top, faceMat(x + w / 2, y + h + 40), faceMat(x + w / 2, y - 40)];
 }
 function disposeOwn(g) { g.traverse(o => { if (o.userData && o.userData.ownGeo && o.geometry) o.geometry.dispose(); }); while (g.children.length) g.remove(g.children[0]); }
@@ -3859,7 +3949,8 @@ function buildStatic() {
   staticKey = key;
   restoreFaded(); disposeOwn(gStatic); wallMeshes = []; CUTTABLE = [];
   const H = UI.low ? 1100 : S.rates.ceiling;
-  const ground = groundMesh = pbox(gStatic, -6000, -6000, 25000, 21000, -400, -380, mat(cssVar('--ground'), { rough: 1 })); ground.castShadow = false; ground.visible = UI.cam !== 'walk';
+  const ground = groundMesh = pbox(gStatic, -6000, -6000, 25000, 21000, -400, -380, mat(stageDark() ? cssVar('--ground') : stageBg(), { rough: 1 })); ground.castShadow = false;
+  if (!stageDark()) { ground.material = new THREE.ShadowMaterial({ opacity: 0.16 }); ground.receiveShadow = true; } // only the building's soft shadow shows, as on a studio sweep ground.visible = UI.cam !== 'walk';
   ROOMS.forEach(r => {
     const shape = new THREE.Shape(r.poly.map(([x, y]) => new THREE.Vector2(x, -y)));
     const slab = new THREE.ExtrudeGeometry(shape, { depth: 360, bevelEnabled: false }); slab.rotateX(-Math.PI / 2); slab.translate(0, -381, 0);
@@ -3946,7 +4037,7 @@ function winFrame(horiz, s0, s1, c, z0, z1) {
 
 /* common corridor and lift lobby outside the front door */
 function buildCorridor(H) {
-  const tile = mat('#d3d5cf', { rough: 0.6 }), slab = mat('#c6c8c2'), wall = mat('#e7e3da'), cap = mat('#8d9590', { rough: 0.4 }), steel = mat('#aeb5b8', { metal: 0.4, rough: 0.35 }), dark = mat('#5e6467');
+  const tile = mat('#e2dfd8', { rough: 0.6 }), slab = mat('#d6d3cc'), wall = mat('#ece7de'), cap = mat('#d9d4ca', { rough: 0.6 }), steel = mat('#aeb5b8', { metal: 0.4, rough: 0.35 }), dark = mat('#5e6467');
   const A = ALCOVE, C = CORRIDOR;
   [A, C].forEach(r => { const f = pbox(gStatic, r.x, r.y, r.w, r.h, -360, -1, slab, { corridor: true }); const t = pbox(gStatic, r.x, r.y, r.w, r.h, -1, 2, tile, { corridor: true }); if (t) t.castShadow = false; });
   // parapet and handrail along the open side of the corridor
@@ -4063,7 +4154,7 @@ function buildCeilings() {
 }
 
 /* furniture: one cached group per item, rebuilt only when its shape changes */
-const ITEMS3D = new Map();
+const ITEMS3D = new Map(), ART_TEX = new Map();
 function buildItem(it) {
   const t = CAT[it.type], w = it.w, d = it.d, g = new THREE.Group();
   const P = Object.assign({}, C3), set = swatchSet(it);
@@ -4269,6 +4360,19 @@ function buildItem(it) {
       B(0, 1310, 0, 30, 1600, d, P.wood); B(w - 30, 1310, 0, w, 1600, d * 0.6, P.wood); for (let y = 350; y < 1300; y += 230) B(w - 30, y, d * 0.65, w, y + 30, d * 0.95, P.wood); break; }
     case 'bench': { B(0, 0, 0, w, 380, d, P.wood); B(20, 380, 20, w - 20, 450, d - 20, C3.cushion); break; }
     case 'tvwall': { B(0, 1000, 0, w, 1000 + w * 0.5625, 40, C3.black, { rough: 0.3 }); break; }
+    case 'art': case 'art2': { const ah = itemH(it), cy = +it.elev || 1500, fr = it.fr || '#2d2f31', fw = Math.min(35, w * 0.04), panes = t.icon === 'art2' ? 2 : 1, gap = panes > 1 ? w * 0.08 : 0, pw = (w - gap) / panes;
+      for (let k = 0; k < panes; k++) { const x0 = k * (pw + gap), y0 = cy - ah / 2;
+        B(x0, y0, 0, x0 + pw, y0 + ah, d, fr, { r: 4, rough: 0.5 });
+        const iw = pw - fw * 2, ih = ah - fw * 2, key = [it.art || 'arches', (it.ac || []).join(), k, Math.round(iw), Math.round(ih), it.img ? it.img.length : 0].join('|');
+        let tex = ART_TEX.get(key);
+        if (!tex) { const cv2 = document.createElement('canvas'), sc = 512 / Math.max(iw, ih); cv2.width = Math.max(16, Math.round(iw * sc)); cv2.height = Math.max(16, Math.round(ih * sc)); const g2 = cv2.getContext('2d');
+          tex = new THREE.CanvasTexture(cv2); tex.anisotropy = 4; if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+          if (it.img) { g2.fillStyle = '#eee'; g2.fillRect(0, 0, cv2.width, cv2.height); const im = new Image(); im.onload = () => { const r = Math.max(cv2.width / im.width, cv2.height / im.height); g2.drawImage(im, (cv2.width - im.width * r) / 2, (cv2.height - im.height * r) / 2, im.width * r, im.height * r); tex.needsUpdate = true; requestRender(); }; im.src = it.img; }
+          else drawArt(g2, k === 1 && !it.img ? ({ arches: 'sun', sun: 'arches', blocks: 'leaves', leaves: 'lines', lines: 'blocks' })[it.art || 'arches'] : (it.art || 'arches'), cv2.width, cv2.height, it.ac);
+          ART_TEX.set(key, tex); }
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(iw, ih), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
+        mesh.position.set(x0 + pw / 2 - w / 2, cy, d + 1 - d / 2); g.add(mesh); }
+      break; }
     case 'console': { B(0, 760, 0, w, 790, d, P.woodLight); B(30, 0, 30, 70, 760, d - 30, P.woodDark); B(w - 70, 0, 30, w - 30, 760, d - 30, P.woodDark); B(30, 120, 30, w - 30, 140, d - 30, P.woodDark); break; }
     case 'floorlamp': { Cy(w / 2, d / 2, Math.min(w, d) * 0.3, 0, 25, C3.metal); Cy(w / 2, d / 2, 12, 25, 1450, C3.metal); const sh = new THREE.Mesh(UNIT_CYL, glowMat); sh.scale.set(Math.min(w, d) * 0.42, 320, Math.min(w, d) * 0.42); sh.position.set(0, 1560, 0); sh.castShadow = true; g.add(sh); break; }
     case 'piano': { B(0, 0, 0, w, 1250, d * 0.45, C3.black, { rough: 0.25 }); B(0, 650, 0, w, 760, d * 0.9, C3.black, { rough: 0.25 }); B(40, 760, d * 0.5, w - 40, 780, d * 0.88, C3.white, { rough: 0.3 }); B(60, 0, d * 0.5, 120, 650, d * 0.9, C3.black); B(w - 120, 0, d * 0.5, w - 60, 650, d * 0.9, C3.black); break; }
@@ -4293,7 +4397,7 @@ function syncItems() {
   gItems.visible = UI.show.furn;
   S.items.forEach(it => {
     seen.add(it.id);
-    const sig = [it.type, it.w, it.d, S.rates.ceiling, it.col || '', it.h || '', UI.look || ''].join('|');
+    const sig = [it.type, it.w, it.d, S.rates.ceiling, it.col || '', it.h || '', UI.look || '', it.art || '', (it.ac || []).join(), it.fr || '', it.elev || '', it.img ? it.img.length + it.img.slice(-24) : ''].join('|');
     let e = ITEMS3D.get(it.id);
     if (!e || e.sig !== sig) { if (e) gItems.remove(e.g); e = { sig, g: buildItem(it) }; ITEMS3D.set(it.id, e); gItems.add(e.g); changed = true; }
     e.g.visible = UI.layer === 'hack' ? false : UI.layer === 'elec' ? !!CAT[it.type].elec : (CAT[it.type].elec !== 'ceil' || (UI.cam === 'walk' && !UI.low));
@@ -4637,7 +4741,7 @@ function toggleWall(id) { mutate(() => { const cur = S.walls[id] && S.walls[id].
 /* ---------------- Selection bar ---------------- */
 const thumb = (type, cls = '') => { const t = CAT[type]; return `<svg viewBox="${-60} ${-60} ${t.w + 120} ${t.d + 120}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g class="item ${t.rate ? 'built' : ''} ${cls}">${drawItem(type, t.w, t.d)}</g></svg>`; };
 function floorSwatch(r) { const st = S.rooms[r.id]; return patSpec(r, st).c[0]; }
-function renderSelBar() {
+function renderSelBar() { if (typeof renderStyles === "function") setTimeout(renderStyles);
   renderInsp();
   const bar = $('#selbar'), sel = UI.sel;
   if (!sel || (sel.kind === 'item' && !selItem())) { bar.hidden = true; return; }
@@ -4683,6 +4787,7 @@ function renderSelBar() {
     <button class="btn sm ${rem ? 'primary' : 'danger'}" data-sb="wall">${rem ? 'Restore wall' : 'Remove wall'}</button>${close}`;
 }
 $('#selbar').addEventListener('click', e => {
+  if (artClick(e)) return;
   const b = e.target.closest('[data-sb]'); if (!b) return;
   const k = b.dataset.sb;
   if (k === 'close') return select(null);
@@ -4698,6 +4803,7 @@ $('#selbar').addEventListener('click', e => {
   if (k === 'wall') return toggleWall(UI.sel.id);
 });
 $('#selbar').addEventListener('change', e => {
+  if (artChange(e)) return;
   const it = selItem(); if (!it) return;
   if (e.target.id === 'sb-h') return mutate(() => { it.h = Math.max(10, +e.target.value || it.h || 750); });
   if (e.target.id === 'sb-price') return mutate(() => { it.price = Math.max(0, +e.target.value || 0); });
@@ -4714,8 +4820,25 @@ function sbExtra(it) {
     ${t.custom ? `<label>Name <input id="sb-label" value="${esc(it.label || '')}" style="width:130px"></label><label>H <input type="number" inputmode="numeric" id="sb-h" min="10" step="10" value="${Math.round(it.h || 750)}" aria-label="Height in mm"></label>` : ''}
     ${set ? `<span>${set === 'fabric' ? 'Fabric' : set === 'lam' ? 'Laminate' : set === 'wood' ? 'Wood' : 'Colour'}</span>${sw}` : (t.custom ? '' : '<span>This item has no finish options.</span>')}
     ${set === 'lam' ? '<button class="btn sm" data-sb="col-all">Use on all carpentry</button>' : ''}
+    ${t.art ? artPanel(it) : ''}
   </div>`;
 }
+
+function artPanel(it) {
+  const cur = it.img ? 'img' : (it.art || 'arches');
+  return `<div class="insp-sec art-sec"><p class="vtitle">Artwork</p><div class="art-pick">${ART_KINDS.map(([k, n]) => `<button data-art="${k}" title="${n}" aria-label="${n}" aria-pressed="${cur === k}" style="background-image:url(${artURL(k, it.ac)})"></button>`).join('')}
+    ${it.img ? `<button data-art="img" title="Your picture" aria-pressed="true" style="background-image:url(${it.img})"></button>` : ''}<label title="Use a photo of your own artwork">Your<br>photo<input type="file" accept="image/*" class="art-file"></label></div></div>
+    <div class="insp-sec art-sec"><p class="vtitle">Frame</p><span class="swatches">${FRAMES.map(([n, c]) => `<button class="sw" data-frame="${c}" title="${n}" aria-label="${n}" aria-pressed="${(it.fr || '#2d2f31') === c}" style="background:${c}"></button>`).join('')}</span></div>
+    <div class="insp-sec art-sec"><label class="vtitle">Centre height, mm <input type="number" class="input art-elev" min="300" max="2400" step="50" value="${Math.round(+it.elev || 1500)}" style="width:90px"></label><p class="insp-note">1,450 to 1,550 is eye level; over a sofa or bed, keep the bottom 200 to 300 above it. Height above is the frame’s own height.</p></div>`;
+}
+function artClick(e) { const it = selItem(); if (!it) return false; const a = e.target.closest('[data-art]'), f = e.target.closest('[data-frame]');
+  if (a && a.dataset.art !== 'img') { mutate(() => { it.art = a.dataset.art; delete it.img; delete it.styleArt; }); return true; }
+  if (f) { mutate(() => { it.fr = f.dataset.frame; delete it.styleArt; }); return true; } return false; }
+function artChange(e) { const it = selItem(); if (!it) return false;
+  if (e.target.classList.contains('art-elev')) { mutate(() => { it.elev = Math.max(300, Math.min(2400, +e.target.value || 1500)); }); return true; }
+  if (e.target.classList.contains('art-file') && e.target.files[0]) { const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const sc = Math.min(1, 640 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      const url = c.toDataURL('image/jpeg', 0.8); mutate(() => { it.img = url; delete it.styleArt; }); toast('Your picture is on the wall. It stays on this device.'); }; im.src = fr.result; }; fr.readAsDataURL(e.target.files[0]); return true; }
+  return false; }
 
 /* ---------------- Inspector (desktop): the selected piece, its size, the space around it, and what to swap it for ---------------- */
 function spaceAround(it) { // free floor to the nearest wall or other furniture on each side, in mm
@@ -4742,12 +4865,14 @@ function renderInsp() {
       <label><span>Depth</span><input type="number" inputmode="numeric" id="in-d" min="100" step="10" value="${Math.round(it.d)}"></label>
       <label><span>Height</span><input type="number" inputmode="numeric" id="in-h" min="10" step="10" value="${Math.round(itemH(it))}"></label></div>
       <div class="insp-rot"><label><span>Angle</span><input id="in-rot" value="${it.rot}°" readonly></label><button class="btn sm" data-in="rotl" title="Rotate left (Shift+R)"><svg class="ic sm"><use href="#i-rotl"/></svg>90°</button><button class="btn sm" data-in="rotr" title="Rotate right (R)"><svg class="ic sm"><use href="#i-rotr"/></svg>90°</button></div></div>
-    ${t.under || t.elec ? '' : `<div class="insp-sec"><p class="vtitle">Space around it, mm</p><div class="insp-sa">${cell('t', 't')}${cell('l', 'l')}<i class="sa-box"></i>${cell('r', 'r')}${cell('b', 'b')}</div><p class="insp-note">To the nearest wall or furniture. Under 600 is hard to walk past; 800 is comfortable.</p></div>`}
+    ${t.under || t.elec || t.over ? '' : `<div class="insp-sec"><p class="vtitle">Space around it, mm</p><div class="insp-sa">${cell('t', 't')}${cell('l', 'l')}<i class="sa-box"></i>${cell('r', 'r')}${cell('b', 'b')}</div><p class="insp-note">To the nearest wall or furniture. Under 600 is hard to walk past; 800 is comfortable.</p></div>`}
     ${set ? `<div class="insp-sec"><p class="vtitle">${set === 'fabric' ? 'Fabric' : set === 'lam' ? 'Laminate' : set === 'wood' ? 'Wood' : 'Colour'}</p><span class="swatches">${SWATCHES[set].map(([n, c]) => `<button class="sw" data-col="${c}" title="${esc(n)}" aria-label="${esc(n)}" aria-pressed="${(it.col || '') === c}" style="background:${c}"></button>`).join('')}</span></div>` : ''}
+    ${t.art ? artPanel(it) : ''}
     ${alts.length ? `<div class="insp-sec"><p class="vtitle">Swap for</p><select class="input" id="in-swap"><option value="">${esc(t.name)}</option>${alts.map(([k, c]) => `<option value="${k}">${esc(c.name)} · ${mmf(c.w)} × ${mmf(c.d)}</option>`).join('')}</select></div>` : ''}
     <div class="insp-acts"><button class="btn" data-in="dup"><svg class="ic sm"><use href="#i-copy"/></svg>Duplicate</button><button class="btn danger" data-in="del"><svg class="ic sm"><use href="#i-trash"/></svg>Delete</button></div>`;
 }
 $('#insp').addEventListener('click', e => {
+  if (artClick(e)) return;
   const b = e.target.closest('[data-in], [data-col]'); if (!b) return;
   if (b.dataset.col != null) { const it = selItem(); if (it) mutate(() => { it.col = b.dataset.col || undefined; }); return; }
   const k = b.dataset.in;
@@ -4758,6 +4883,7 @@ $('#insp').addEventListener('click', e => {
   if (k === 'del') return deleteSel();
 });
 $('#insp').addEventListener('change', e => {
+  if (artChange(e)) return;
   const it = selItem(); if (!it) return; const id = e.target.id, v = +e.target.value;
   if (id === 'in-w') return mutate(() => { const f = fp(it), cx = f.x + f.w / 2, cy = f.y + f.h / 2; it.w = Math.max(100, v || it.w); const g = fp(it); it.x = cx - g.w / 2; it.y = cy - g.h / 2; });
   if (id === 'in-d') return mutate(() => { const f = fp(it), cx = f.x + f.w / 2, cy = f.y + f.h / 2; it.d = Math.max(100, v || it.d); const g = fp(it); it.x = cx - g.w / 2; it.y = cy - g.h / 2; });
@@ -4848,7 +4974,7 @@ function furnishShell() {
     <p class="hint">Click to place an item, or drag it into a room. Sizes are width × depth × height.</p></div>
     <div id="fur-flat"${UI.furTab === 'flat' ? '' : ' hidden'}></div>`;
 }
-const CAT_ORDER = ['Bedroom', 'Living & dining', 'Study', 'Kitchen & yard', 'Bath', 'Built-in', 'Electrical'];
+const CAT_ORDER = ['Bedroom', 'Living & dining', 'Art', 'Study', 'Kitchen & yard', 'Bath', 'Built-in', 'Electrical'];
 function renderCatalogue() {
   const list = $('#cat-list'); if (!list) return;
   const nFurn = S.items.filter(i => { const t = CAT[i.type]; return t && !t.elec; }).length, nEl = $('#fur-n'); if (nEl) nEl.textContent = nFurn;
@@ -5041,7 +5167,7 @@ $('#area-pop').addEventListener('click', e => {
   if (e.target.closest('[data-areaclose]')) { $('#area-pop').hidden = true; $('#area-chip').setAttribute('aria-expanded', 'false'); return; }
   const u = e.target.closest('[data-units]'); if (u) { UI.units = u.dataset.units; saveUI(); LABELS.forEach(L => { L.el.innerHTML = labelText(L); L.w = 0; }); renderPlan(); renderTop(); renderAreaPop(); if (UI.tool) renderDrawer(); renderSelBar(); }
 });
-function renderTop() {
+function renderTop() { if (typeof renderStyles === "function") setTimeout(renderStyles);
   { const a = areaStats(); $('#area-main').textContent = fmtArea(a.total); $('#area-sub').textContent = `${fmtArea(a.free)} free floor`; renderAreaPop(); }
   $('#undo').disabled = !undoStack.length || UI.before; $('#redo').disabled = !redoStack.length || UI.before;
   const dn = DS.list[DS.active].name;
